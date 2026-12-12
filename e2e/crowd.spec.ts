@@ -1,10 +1,30 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/test";
 
-test("players write their own questions, which are then played in random order with the author's name", async ({
+function silentWav() {
+  const rate = 8000;
+  const data = Buffer.alloc(rate * 2);
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(data.length, 40);
+  return Buffer.concat([header, data]);
+}
+
+test("player-made sessions keep shared host media through authoring and play", async ({
   page,
   browser,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "My sessions" }).click();
   await page.getByRole("button", { name: "New session", exact: true }).click();
@@ -12,11 +32,29 @@ test("players write their own questions, which are then played in random order w
     .getByRole("dialog")
     .getByRole("button", { name: "Players write the questions", exact: true })
     .click();
+  await page.getByLabel("Shared background image").setInputFiles({
+    name: "shared.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="blue"/></svg>',
+    ),
+  });
+  await page.getByLabel("Shared session music").setInputFiles({
+    name: "theme.wav",
+    mimeType: "audio/wav",
+    buffer: silentWav(),
+  });
   await page
     .getByRole("dialog")
     .getByRole("button", { name: /Multiple choice/ })
     .click();
   await expect(page.locator(".host-lobby")).toBeVisible();
+  await expect(page.locator(".stage-bg")).toHaveAttribute("data-stage-bg", "");
+  const audio = page.locator('audio[data-testid="session-music"]');
+  await expect(audio).toHaveCount(1);
+  await expect
+    .poll(() => audio.evaluate((element: HTMLAudioElement) => !element.paused))
+    .toBe(true);
   await page
     .getByRole("button", { name: "Invite audience", exact: true })
     .click();
@@ -40,6 +78,9 @@ test("players write their own questions, which are then played in random order w
     await expect(
       player.getByRole("heading", { name: "Welcome, everyone.", exact: true }),
     ).toBeVisible();
+    await expect(
+      player.locator('audio[data-testid="session-music"]'),
+    ).toHaveCount(0);
     players.push({ name, page: player });
   }
   await expect(page.locator(".lobby-count strong")).toHaveText("2");

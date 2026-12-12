@@ -125,20 +125,23 @@ export function useSessionMusic({
     }
   }, [isLive, trackUrl, fadeTo]);
 
-  function setTrack(file: File | null) {
+  function setTrack(file: File | null, targetSessionId = sessionId) {
     if (file && !file.type.startsWith("audio/")) {
       notify("Choose an audio file.");
       return;
     }
     setTracks((current) => {
-      const previous = current[sessionId];
+      const previous = current[targetSessionId];
       if (previous && previous.url !== playing.current)
         URL.revokeObjectURL(previous.url);
-      const { [sessionId]: _removed, ...rest } = current;
+      const { [targetSessionId]: _removed, ...rest } = current;
       return file
         ? {
             ...rest,
-            [sessionId]: { url: URL.createObjectURL(file), name: file.name },
+            [targetSessionId]: {
+              url: URL.createObjectURL(file),
+              name: file.name,
+            },
           }
         : rest;
     });

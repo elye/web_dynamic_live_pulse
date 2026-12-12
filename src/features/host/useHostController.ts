@@ -265,7 +265,10 @@ export function useHostController() {
       setBusy(false);
     }
   }
-  async function startCrowdSession(crowdKind: Kind) {
+  async function startCrowdSession(
+    crowdKind: Kind,
+    media?: { background?: File | null; music?: File | null },
+  ) {
     setBusy(true);
     setError("");
     try {
@@ -278,6 +281,8 @@ export function useHostController() {
         questions: created.questions,
         crowdKind,
       });
+      if (media?.background) setBackground(media.background, created.id);
+      if (media?.music) music.setTrack(media.music, created.id);
       const credentials = { code: reply.state!.code, token: reply.token! };
       live.saveCredentials({ ...credentials, sessionId: created.id });
       setSessions((items) => [
@@ -367,8 +372,7 @@ export function useHostController() {
     updateSession({ questions });
     setSelected(to);
   }
-  function setBackground(file: File | null) {
-    const id = session.id;
+  function setBackground(file: File | null, id = session.id) {
     if (file && !file.type.startsWith("image/")) {
       setNotice("Choose an image file.");
       return;

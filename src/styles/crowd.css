@@ -8,6 +8,54 @@
   line-height: 1.6;
 }
 
+.crowd-media {
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.crowd-media h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+
+.crowd-media h3 span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.crowd-media p {
+  margin: 0 0 12px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.crowd-media-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.crowd-media-fields label {
+  min-width: 0;
+}
+
+.crowd-media-fields input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  font-size: 11px;
+}
+
+@media (max-width: 540px) {
+  .crowd-media-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
 .question-types > button:disabled {
   opacity: 0.6;
 }

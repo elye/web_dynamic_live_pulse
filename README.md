@@ -52,7 +52,7 @@ Add a **Peer praise** question and write the prompt participants should answer, 
 
 ### Player-made questions
 
-Instead of building the questions yourself, select **New session**, then **Players write the questions**, and pick a question type (any type that collects a response, such as multiple choice, quiz, word cloud, or slider). Then:
+Instead of building the questions yourself, select **New session**, then **Players write the questions**, and pick a question type (any type that collects a response, such as multiple choice, quiz, word cloud, or slider). Before choosing a type, the host can optionally select one shared background image and music track for the whole player-made session. The image appears on the host presentation stage; music loops on the host device while the room is live. Neither is shown or played on participants' phones, included in JSON exports, or kept after reloading the page. Then:
 
 1. Players join the lobby as usual.
 2. Select **Ask players to write questions**. Every player's screen switches to a form for that question type (the quiz form includes the correct answer, the slider form the range, and so on). Players can edit their question until the game starts.

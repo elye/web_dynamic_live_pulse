@@ -65,9 +65,10 @@ export function QuestionEditor({
         {hasMoreSettings && showMore && (
           <div id="editor-more-settings" className="editor-more-settings">
             <ScoringOptions {...section} />
-            {traitsOf(draft.type).collectsAnswers && (
-              <StickyQuestionEditor {...section} />
-            )}
+            {traitsOf(draft.type).collectsAnswers &&
+              !traitsOf(draft.type).scored && (
+                <StickyQuestionEditor {...section} />
+              )}
             {settings.map((Section, index) => (
               <Section key={index} {...section} />
             ))}

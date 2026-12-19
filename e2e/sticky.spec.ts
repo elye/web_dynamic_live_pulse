@@ -198,3 +198,16 @@ test("late joiners answer sticky questions before rejoining the live slide", asy
     await context.close();
   }
 });
+
+test("scored questions cannot be marked sticky", async ({ page }) => {
+  await gotoStudio(page);
+  await page
+    .getByRole("button", { name: "Customize question 3", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "More settings", exact: true })
+    .click();
+  await expect(
+    page.getByRole("checkbox", { name: "Ask late joiners", exact: true }),
+  ).toHaveCount(0);
+});

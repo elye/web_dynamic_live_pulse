@@ -334,6 +334,7 @@ export function joinRoom(room, name, token, now = Date.now()) {
           (question) =>
             question?.sticky === true &&
             traitsOf(question.type).collectsAnswers &&
+            !traitsOf(question.type).scored &&
             !room.votes.get(question.id).has(memberToken),
         )
         .map((question) => question.id)
@@ -549,7 +550,8 @@ export function reactRoom(room, token, now = Date.now()) {
 }
 
 function queueUnansweredStickyQuestion(room, question, now) {
-  if (question.sticky !== true || !traitsOf(question.type).collectsAnswers)
+  const traits = traitsOf(question.type);
+  if (question.sticky !== true || !traits.collectsAnswers || traits.scored)
     return;
   for (const memberToken of room.participants.keys()) {
     const votes = room.votes.get(question.id);

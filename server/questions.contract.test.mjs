@@ -102,6 +102,21 @@ for (const kind of kinds) {
   });
 }
 
+test("legacy scored sticky flags are ignored on import and export", () => {
+  const quiz = createQuestion("quiz", newId);
+  const session = JSON.parse(
+    serializeSession({ ...newSession("blank"), questions: [quiz] }),
+  );
+  session.questions[0].sticky = true;
+
+  const imported = importSession(JSON.stringify(session));
+  assert.equal(imported.questions[0].sticky, undefined);
+  assert.equal(
+    JSON.parse(serializeSession(imported)).questions[0].sticky,
+    undefined,
+  );
+});
+
 for (const kind of kinds) {
   test(`${kind}: JSON import rejects a malformed question`, () => {
     const session = JSON.parse(

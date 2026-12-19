@@ -132,7 +132,7 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
           showRanking: raw.showRanking !== false,
         }
       : {}),
-    ...(raw.sticky === true ? { sticky: true } : {}),
+    ...(raw.sticky === true && !traits.scored ? { sticky: true } : {}),
     options,
     correct,
   };
@@ -154,7 +154,7 @@ export function serializeQuestion(question: QuestionRecord): RawQuestion {
           showRanking: question.showRanking !== false,
         }
       : {}),
-    ...(question.sticky === true ? { sticky: true } : {}),
+    ...(question.sticky === true && !traits.scored ? { sticky: true } : {}),
     ...(traits.revealMode
       ? { revealMode: question.revealMode ?? traits.defaultRevealMode }
       : {}),

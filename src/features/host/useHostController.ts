@@ -11,18 +11,30 @@ import {
 } from "../../model";
 import { useFullscreen } from "../../hooks/useFullscreen";
 import type { CoverOptions } from "./studio/background";
+import { traitsOf } from "../../questions";
 import { useSessionMusic } from "./useSessionMusic";
 
 export function useHostController() {
   const [sessions, setSessions] = useState<Session[]>(() => {
     const saved = readStored<Session[] | null>("pulse:sessions", null);
-    return Array.isArray(saved) &&
-      saved.every(
+    if (
+      !Array.isArray(saved) ||
+      !saved.every(
         (session) =>
           Array.isArray(session.questions) && session.questions.length,
       )
-      ? saved
-      : [newSession()];
+    )
+      return [newSession()];
+    return saved.map((session) => ({
+      ...session,
+      questions: session.questions.map((question) => {
+        if (!question.sticky || !traitsOf(question.type).scored)
+          return question;
+        const normalized = { ...question };
+        delete normalized.sticky;
+        return normalized;
+      }),
+    }));
   });
   const [sessionId, setSessionId] = useState(() =>
     readStored<string>("pulse:selected", ""),

@@ -73,8 +73,8 @@ export function QuestionRail() {
           ? {
               ...item,
               revealMode,
-              ...(!canBeRequired(item) && item.sticky
-                ? { sticky: undefined }
+              ...(!canBeRequired(item) && item.required
+                ? { required: undefined }
                 : {}),
             }
           : item,
@@ -294,7 +294,7 @@ export function QuestionRail() {
                       )}
                     </span>
                   )}
-                  {item.sticky && (
+                  {item.required && (
                     <span
                       className={`thumbnail-required ${revealClass}`}
                       role="img"

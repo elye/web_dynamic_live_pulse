@@ -221,8 +221,8 @@ export function createRoom(title, questions, crowdKind, nameless = false) {
     started: false,
     accepting: false,
     presented: new Set(),
-    stickyQueues: new Map(),
-    stickyOpenedAt: new Map(),
+    requiredQueues: new Map(),
+    requiredOpenedAt: new Map(),
     revealed: false,
     /** The host has hidden the live responses of an on-the-fly question. */
     hidden: false,
@@ -326,25 +326,25 @@ export function joinRoom(room, name, token, now = Date.now()) {
     nameChanged: false,
   });
   assignNewPeerPraisePlayer(room, memberToken);
-  const stickyQueue = room.started
+  const requiredQueue = room.started
     ? [...room.presented]
         .map((questionId) =>
           room.questions.find((question) => question.id === questionId),
         )
         .filter(
           (question) =>
-            question?.sticky === true &&
+            question?.required === true &&
             canBeRequired(question) &&
             !room.votes.get(question.id).has(memberToken),
         )
         .map((question) => question.id)
     : [];
-  room.stickyQueues.set(memberToken, stickyQueue);
-  if (stickyQueue.length) {
-    const questionId = stickyQueue[0];
-    const questionTimes = room.stickyOpenedAt.get(questionId) ?? new Map();
+  room.requiredQueues.set(memberToken, requiredQueue);
+  if (requiredQueue.length) {
+    const questionId = requiredQueue[0];
+    const questionTimes = room.requiredOpenedAt.get(questionId) ?? new Map();
     questionTimes.set(memberToken, now);
-    room.stickyOpenedAt.set(questionId, questionTimes);
+    room.requiredOpenedAt.set(questionId, questionTimes);
   }
   return memberToken;
 }
@@ -418,11 +418,11 @@ function buildCrowdQuestions(room) {
 export function submitVote(room, token, questionId, value, now = Date.now()) {
   if (!room.participants.has(token))
     throw new Error("Join the room before responding.");
-  const stickyQueue = room.stickyQueues.get(token) ?? [];
-  if (stickyQueue.length && stickyQueue[0] !== questionId)
+  const requiredQueue = room.requiredQueues.get(token) ?? [];
+  if (requiredQueue.length && requiredQueue[0] !== questionId)
     throw new Error("Answer the required question first.");
-  const stickyBackfill = stickyQueue[0] === questionId;
-  const question = stickyBackfill
+  const requiredBackfill = requiredQueue[0] === questionId;
+  const question = requiredBackfill
     ? room.questions.find((item) => item.id === questionId)
     : room.questions[room.active];
   if (!question || !traitsOf(question.type).collectsAnswers)
@@ -430,8 +430,8 @@ export function submitVote(room, token, questionId, value, now = Date.now()) {
   if (
     !room.started ||
     room.ended ||
-    (stickyBackfill
-      ? question.sticky !== true || !room.presented.has(question.id)
+    (requiredBackfill
+      ? question.required !== true || !room.presented.has(question.id)
       : !room.accepting || question.id !== questionId)
   )
     throw new Error("This question is no longer accepting responses.");
@@ -447,17 +447,17 @@ export function submitVote(room, token, questionId, value, now = Date.now()) {
   }
   room.answeredAt.get(question.id).set(token, now);
   if (
-    stickyBackfill &&
+    requiredBackfill &&
     (!holdsSeveralSubmissions(question) ||
       votes.get(token).length >= submissionLimit(question))
   ) {
-    stickyQueue.shift();
-    const nextStickyQuestionId = stickyQueue[0];
-    if (nextStickyQuestionId) {
+    requiredQueue.shift();
+    const nextRequiredQuestionId = requiredQueue[0];
+    if (nextRequiredQuestionId) {
       const questionTimes =
-        room.stickyOpenedAt.get(nextStickyQuestionId) ?? new Map();
+        room.requiredOpenedAt.get(nextRequiredQuestionId) ?? new Map();
       questionTimes.set(token, now);
-      room.stickyOpenedAt.set(nextStickyQuestionId, questionTimes);
+      room.requiredOpenedAt.set(nextRequiredQuestionId, questionTimes);
     }
   }
 }
@@ -482,7 +482,7 @@ export function scoreAnswer(room, question, token) {
   let points = 1000;
   if (question.competitive) {
     const opened =
-      room.stickyOpenedAt.get(question.id)?.get(token) ??
+      room.requiredOpenedAt.get(question.id)?.get(token) ??
       room.openedAt.get(question.id);
     const answered = room.answeredAt.get(question.id).get(token);
     const elapsed =
@@ -499,11 +499,11 @@ export function scoreAnswer(room, question, token) {
 export function submitUpvote(room, token, questionId, entrantToken) {
   if (!room.participants.has(token))
     throw new Error("Join the room before responding.");
-  const stickyQueue = room.stickyQueues.get(token) ?? [];
-  if (stickyQueue.length && stickyQueue[0] !== questionId)
+  const requiredQueue = room.requiredQueues.get(token) ?? [];
+  if (requiredQueue.length && requiredQueue[0] !== questionId)
     throw new Error("Answer the required question first.");
-  const stickyBackfill = stickyQueue[0] === questionId;
-  const question = stickyBackfill
+  const requiredBackfill = requiredQueue[0] === questionId;
+  const question = requiredBackfill
     ? room.questions.find((item) => item.id === questionId)
     : room.questions[room.active];
   if (!question || !traitsOf(question.type).upvotes)
@@ -511,8 +511,8 @@ export function submitUpvote(room, token, questionId, entrantToken) {
   if (
     !room.started ||
     room.ended ||
-    (stickyBackfill
-      ? question.sticky !== true || !room.presented.has(question.id)
+    (requiredBackfill
+      ? question.required !== true || !room.presented.has(question.id)
       : !room.accepting || question.id !== questionId)
   )
     throw new Error("This question is no longer accepting responses.");
@@ -549,23 +549,23 @@ export function reactRoom(room, token, now = Date.now()) {
   return true;
 }
 
-function queueUnansweredStickyQuestion(room, question, now) {
-  if (question.sticky !== true || !canBeRequired(question)) return;
+function queueUnansweredRequiredQuestion(room, question, now) {
+  if (question.required !== true || !canBeRequired(question)) return;
   for (const memberToken of room.participants.keys()) {
     const votes = room.votes.get(question.id);
     const answered = holdsSeveralSubmissions(question)
       ? (votes.get(memberToken)?.length ?? 0) >= submissionLimit(question)
       : votes.has(memberToken);
     if (answered) continue;
-    const queue = room.stickyQueues.get(memberToken) ?? [];
+    const queue = room.requiredQueues.get(memberToken) ?? [];
     if (queue.includes(question.id)) continue;
     const wasEmpty = queue.length === 0;
     queue.push(question.id);
-    room.stickyQueues.set(memberToken, queue);
+    room.requiredQueues.set(memberToken, queue);
     if (wasEmpty) {
-      const questionTimes = room.stickyOpenedAt.get(question.id) ?? new Map();
+      const questionTimes = room.requiredOpenedAt.get(question.id) ?? new Map();
       questionTimes.set(memberToken, now);
-      room.stickyOpenedAt.set(question.id, questionTimes);
+      room.requiredOpenedAt.set(question.id, questionTimes);
     }
   }
 }
@@ -608,7 +608,7 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
     if (!Number.isInteger(index) || index < 0 || index >= room.questions.length)
       throw new Error("Question not found.");
     if (index !== room.active)
-      queueUnansweredStickyQuestion(room, room.questions[room.active], now);
+      queueUnansweredRequiredQuestion(room, room.questions[room.active], now);
     room.active = index;
     room.presented.add(room.questions[room.active].id);
     room.accepting = traitsOf(room.questions[room.active].type).collectsAnswers;
@@ -637,11 +637,12 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
     room.upvotes.get(current.id).clear();
     room.answeredAt.get(current.id).clear();
     room.openedAt.delete(current.id);
-    const stickyTimes = new Map();
-    for (const [memberToken, questionIds] of room.stickyQueues)
-      if (questionIds.includes(current.id)) stickyTimes.set(memberToken, now);
-    if (stickyTimes.size) room.stickyOpenedAt.set(current.id, stickyTimes);
-    else room.stickyOpenedAt.delete(current.id);
+    const requiredTimes = new Map();
+    for (const [memberToken, questionIds] of room.requiredQueues)
+      if (questionIds.includes(current.id)) requiredTimes.set(memberToken, now);
+    if (requiredTimes.size)
+      room.requiredOpenedAt.set(current.id, requiredTimes);
+    else room.requiredOpenedAt.delete(current.id);
     room.resets.set(current.id, (room.resets.get(current.id) ?? 0) + 1);
     room.accepting = true;
     room.revealed = false;
@@ -744,8 +745,8 @@ export function snapshot(room, host = false, token) {
     title: room.title,
     nameless: room.nameless === true,
     active: room.active,
-    stickyQuestionIds:
-      !host && token ? [...(room.stickyQueues.get(token) ?? [])] : [],
+    requiredQuestionIds:
+      !host && token ? [...(room.requiredQueues.get(token) ?? [])] : [],
     started: room.started,
     accepting: room.accepting,
     revealed: room.revealed,
@@ -783,7 +784,7 @@ export function snapshot(room, host = false, token) {
         !host &&
         token &&
         (index === room.active ||
-          room.stickyQueues.get(token)?.[0] === question.id) &&
+          room.requiredQueues.get(token)?.[0] === question.id) &&
         traitsOf(question.type).assignsTargets
           ? room.participants.get(
               room.peerPraiseTargets.get(question.id)?.get(token),

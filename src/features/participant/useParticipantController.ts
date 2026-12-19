@@ -55,18 +55,19 @@ export function useParticipantController() {
     answers,
     reset,
   } = live;
-  const stickyQuestionId = liveRoom?.stickyQuestionIds?.[0];
-  const stickyQuestionIndex = stickyQuestionId
-    ? (liveRoom?.questions.findIndex((item) => item.id === stickyQuestionId) ??
-      -1)
+  const requiredQuestionId = liveRoom?.requiredQuestionIds?.[0];
+  const requiredQuestionIndex = requiredQuestionId
+    ? (liveRoom?.questions.findIndex(
+        (item) => item.id === requiredQuestionId,
+      ) ?? -1)
     : -1;
-  const isStickyBackfill =
-    stickyQuestionIndex >= 0 && stickyQuestionIndex !== liveRoom?.active;
+  const isRequiredBackfill =
+    requiredQuestionIndex >= 0 && requiredQuestionIndex !== liveRoom?.active;
   const room =
-    liveRoom && isStickyBackfill
+    liveRoom && isRequiredBackfill
       ? {
           ...liveRoom,
-          active: stickyQuestionIndex,
+          active: requiredQuestionIndex,
           accepting: true,
           revealed: false,
           hidden: false,
@@ -318,7 +319,7 @@ export function useParticipantController() {
     submitted,
     answers,
     question,
-    isStickyBackfill,
+    isRequiredBackfill,
     currentUpvoted,
     currentAnswer,
     value,

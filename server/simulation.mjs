@@ -132,9 +132,9 @@ export function startSimulation(
     if (!room.started || room.ended) return false;
     let changed = false;
     for (const token of bots) {
-      const stickyQuestionId = room.stickyQueues.get(token)?.[0];
-      const question = stickyQuestionId
-        ? room.questions.find((item) => item.id === stickyQuestionId)
+      const requiredQuestionId = room.requiredQueues.get(token)?.[0];
+      const question = requiredQuestionId
+        ? room.questions.find((item) => item.id === requiredQuestionId)
         : room.accepting
           ? room.questions[room.active]
           : undefined;

@@ -107,16 +107,16 @@ test("scored questions can be required in every reveal mode", () => {
     const requiredQuiz = {
       ...createQuestion("quiz", newId),
       revealMode,
-      sticky: true,
+      required: true,
     };
     const requiredSession = JSON.parse(
       serializeSession({ ...newSession("blank"), questions: [requiredQuiz] }),
     );
     const requiredImport = importSession(JSON.stringify(requiredSession));
-    assert.equal(requiredImport.questions[0].sticky, true, revealMode);
+    assert.equal(requiredImport.questions[0].required, true, revealMode);
     assert.equal(requiredImport.questions[0].revealMode, revealMode);
     assert.equal(
-      JSON.parse(serializeSession(requiredImport)).questions[0].sticky,
+      JSON.parse(serializeSession(requiredImport)).questions[0].required,
       true,
       revealMode,
     );

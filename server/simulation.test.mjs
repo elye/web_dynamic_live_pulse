@@ -119,12 +119,12 @@ test("players join over the window, flagged as simulated, and answer every quest
 });
 
 test("simulated players already in the lobby finish a required question after the host advances", async () => {
-  const room = createRoom("Sticky rehearsal", [
+  const room = createRoom("Required rehearsal", [
     {
       type: "poll",
       title: "Required question",
       options: ["A", "B"],
-      sticky: true,
+      required: true,
     },
     { type: "poll", title: "Live question", options: ["A", "B"] },
   ]);
@@ -138,12 +138,12 @@ test("simulated players already in the lobby finish a required question after th
     await wait(20);
     assert.equal(room.participants.size, 3);
     assert.ok(
-      [...room.stickyQueues.values()].every((queue) => queue.length === 0),
+      [...room.requiredQueues.values()].every((queue) => queue.length === 0),
     );
     controlRoom(room, room.hostToken, "start");
     controlRoom(room, room.hostToken, "select", 1);
     assert.ok(
-      [...room.stickyQueues.values()].every(
+      [...room.requiredQueues.values()].every(
         (queue) => queue[0] === room.questions[0].id,
       ),
     );
@@ -157,12 +157,12 @@ test("simulated players already in the lobby finish a required question after th
 });
 
 test("simulated late joiners complete a required question even if the host advances while they are answering", async () => {
-  const room = createRoom("Sticky rehearsal", [
+  const room = createRoom("Required rehearsal", [
     {
       type: "poll",
       title: "Required question",
       options: ["A", "B"],
-      sticky: true,
+      required: true,
     },
     { type: "poll", title: "Live question", options: ["A", "B"] },
   ]);
@@ -177,12 +177,12 @@ test("simulated late joiners complete a required question even if the host advan
     await wait(50);
     controlRoom(room, room.hostToken, "select", 1);
     await wait(1200);
-    const stickyVotes = room.votes.get(room.questions[0].id);
+    const requiredVotes = room.votes.get(room.questions[0].id);
     const liveVotes = room.votes.get(room.questions[1].id);
-    assert.equal(stickyVotes.size, 3);
+    assert.equal(requiredVotes.size, 3);
     assert.equal(liveVotes.size, 3);
     assert.ok(
-      [...room.stickyQueues.values()].every((queue) => queue.length === 0),
+      [...room.requiredQueues.values()].every((queue) => queue.length === 0),
     );
   } finally {
     simulation.stop();

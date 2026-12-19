@@ -5,7 +5,7 @@ import { useParticipant } from "../ParticipantContext";
 
 /** `finale` keeps the room banner and progress but drops the question itself (podium and suspense slides). */
 export function QuestionHeader({ finale = false }: { finale?: boolean }) {
-  const { live, room, question, isStickyBackfill } = useParticipant();
+  const { live, room, question, isRequiredBackfill } = useParticipant();
   if (!room || !question) return null;
   const { Header } = inputOf(question.type);
   return (
@@ -27,15 +27,15 @@ export function QuestionHeader({ finale = false }: { finale?: boolean }) {
       {finale ? null : (
         <>
           <span className="eyebrow">
-            {question.sticky && (
+            {question.required && (
               <span
-                className={`participant-required-status ${isStickyBackfill ? "previous" : "current"}`}
+                className={`participant-required-status ${isRequiredBackfill ? "previous" : "current"}`}
                 role="status"
-                aria-label={`Required question, ${isStickyBackfill ? "presented earlier" : "current"}`}
+                aria-label={`Required question, ${isRequiredBackfill ? "presented earlier" : "current"}`}
               >
                 <Pin size={12} />
                 <strong>Required</strong>
-                <span>{isStickyBackfill ? "Presented" : "Current"}</span>
+                <span>{isRequiredBackfill ? "Presented" : "Current"}</span>
               </span>
             )}
             QUESTION {room.active + 1} OF {room.questions.length} ·{" "}

@@ -57,7 +57,7 @@ export function QuestionEditor({
       : false;
     setDraft({
       ...draft,
-      sticky: required || undefined,
+      required: required || undefined,
       ...(hideResults ? { revealMode: "afterSession" } : {}),
     });
   }

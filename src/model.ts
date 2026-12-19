@@ -58,7 +58,7 @@ export type Room = {
   nameless: boolean;
   active: number;
   /** Participant-specific required questions waiting to be answered before the live slide. */
-  stickyQuestionIds?: string[];
+  requiredQuestionIds?: string[];
   started: boolean;
   accepting: boolean;
   revealed: boolean;

@@ -14,7 +14,7 @@ export function RequiredQuestionEditor({
         <input
           type="checkbox"
           aria-label="Require an answer"
-          checked={draft.sticky === true}
+          checked={draft.required === true}
           onChange={(event) => onRequiredChange(event.target.checked)}
         />
         <span>

@@ -111,7 +111,7 @@ export function QuestionStage({
             (eyebrow ?? "A LITTLE CHECK-IN, A BIG CONNECTION")
           )}
         </span>
-        {code && question.sticky && (
+        {code && question.required && (
           <span
             className="stage-required-badge"
             role="note"

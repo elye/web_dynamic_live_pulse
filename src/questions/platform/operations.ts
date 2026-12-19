@@ -104,9 +104,9 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
     );
   if (raw.showRanking !== undefined && typeof raw.showRanking !== "boolean")
     throw new Error("Show ranking must be true or false.");
-  if (raw.sticky !== undefined && typeof raw.sticky !== "boolean")
-    throw new Error('The "sticky" field must be true or false.');
-  if (raw.sticky === true && !traits.collectsAnswers)
+  if (raw.required !== undefined && typeof raw.required !== "boolean")
+    throw new Error('The "required" field must be true or false.');
+  if (raw.required === true && !traits.collectsAnswers)
     throw new Error(
       "Only questions that accept responses can be marked required.",
     );
@@ -134,8 +134,8 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
           showRanking: raw.showRanking !== false,
         }
       : {}),
-    ...(raw.sticky === true && canBeRequired({ type: definition.kind })
-      ? { sticky: true }
+    ...(raw.required === true && canBeRequired({ type: definition.kind })
+      ? { required: true }
       : {}),
     options,
     correct,
@@ -158,8 +158,8 @@ export function serializeQuestion(question: QuestionRecord): RawQuestion {
           showRanking: question.showRanking !== false,
         }
       : {}),
-    ...(question.sticky === true && canBeRequired(question)
-      ? { sticky: true }
+    ...(question.required === true && canBeRequired(question)
+      ? { required: true }
       : {}),
     ...(traits.revealMode
       ? { revealMode: question.revealMode ?? traits.defaultRevealMode }

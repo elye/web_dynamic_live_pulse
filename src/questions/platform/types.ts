@@ -50,8 +50,8 @@ export type QuestionRecord = {
   matchOptions?: string[];
   /** Match questions, in a running room: the list-B item (by pair index) shown at each position. */
   matchShuffle?: number[];
-  /** Legacy stored flag for required questions asked of late joiners and unanswered participants. */
-  sticky?: boolean;
+  /** Whether late joiners and unanswered participants must complete this question. */
+  required?: boolean;
   /** Name of the player who wrote this question (player-made sessions only). */
   author?: string;
   /** The participant-specific name assigned for a peer praise question. */

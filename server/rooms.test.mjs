@@ -28,38 +28,61 @@ const questions = [
 ];
 
 test("title and description slides never accept responses and preserve content", () => {
-  const slide = { type: "slide", title: "Agenda", description: "Welcome\nToday's topics", options: [] };
+  const slide = {
+    type: "slide",
+    title: "Agenda",
+    description: "Welcome\nToday's topics",
+    options: [],
+  };
   const room = createRoom("Workshop", [slide, ...questions]);
   const token = joinRoom(room, "Alex");
   controlRoom(room, room.hostToken, "start");
   assert.equal(room.accepting, false);
   assert.equal(snapshot(room).questions[0].description, slide.description);
-  assert.throws(() => submitVote(room, token, room.questions[0].id, "hello"), /does not accept/);
-  assert.throws(() => controlRoom(room, room.hostToken, "toggle"), /does not accept/);
-  assert.throws(() => controlRoom(room, room.hostToken, "reveal"), /no results/);
+  assert.throws(
+    () => submitVote(room, token, room.questions[0].id, "hello"),
+    /does not accept/,
+  );
+  assert.throws(
+    () => controlRoom(room, room.hostToken, "toggle"),
+    /does not accept/,
+  );
+  assert.throws(
+    () => controlRoom(room, room.hostToken, "reveal"),
+    /no results/,
+  );
   controlRoom(room, room.hostToken, "select", 1);
   assert.equal(room.accepting, true);
   submitVote(room, token, room.questions[1].id, 1);
   controlRoom(room, room.hostToken, "select", 0);
   assert.equal(room.accepting, false);
   assert.deepEqual(snapshot(room, true).questions[0].results, []);
-  assert.throws(() => createRoom("Invalid", [{ ...slide, sticky: true }]), /can be marked required/);
-  assert.throws(() => createRoom("Invalid", [{ ...slide, description: "" }]), /description/);
-  assert.throws(() => createRoom("Invalid", [{ ...slide, description: "a".repeat(2001) }]), /description/);
+  assert.throws(
+    () => createRoom("Invalid", [{ ...slide, required: true }]),
+    /can be marked required/,
+  );
+  assert.throws(
+    () => createRoom("Invalid", [{ ...slide, description: "" }]),
+    /description/,
+  );
+  assert.throws(
+    () => createRoom("Invalid", [{ ...slide, description: "a".repeat(2001) }]),
+    /description/,
+  );
   rooms.delete(room.code);
 });
 
 test("participants who miss a required question can answer it after the presenter advances", () => {
-  const room = createRoom("Sticky catch-up", [
-    { type: "poll", title: "Sticky", options: ["A", "B"], sticky: true },
+  const room = createRoom("Required catch-up", [
+    { type: "poll", title: "Required", options: ["A", "B"], required: true },
     { type: "poll", title: "Live", options: ["A", "B"] },
   ]);
   const player = joinRoom(room, "Player");
   controlRoom(room, room.hostToken, "start");
-  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, []);
+  assert.deepEqual(snapshot(room, false, player).requiredQuestionIds, []);
 
   controlRoom(room, room.hostToken, "select", 1);
-  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, [
+  assert.deepEqual(snapshot(room, false, player).requiredQuestionIds, [
     room.questions[0].id,
   ]);
   assert.throws(
@@ -67,28 +90,38 @@ test("participants who miss a required question can answer it after the presente
     /required question first/,
   );
   submitVote(room, player, room.questions[0].id, 0);
-  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, []);
+  assert.deepEqual(snapshot(room, false, player).requiredQuestionIds, []);
   submitVote(room, player, room.questions[1].id, 1);
   assert.equal(room.votes.get(room.questions[1].id).get(player), 1);
   rooms.delete(room.code);
 });
 
 test("new participants answer previously presented required questions before returning to the live question", () => {
-  const room = createRoom("Sticky", [
+  const room = createRoom("Required", [
     {
       type: "poll",
-      title: "First sticky",
+      title: "First required",
       options: ["A", "B"],
-      sticky: true,
+      required: true,
     },
-    { type: "poll", title: "Second sticky", options: ["A", "B"], sticky: true },
-    { type: "poll", title: "Third sticky", options: ["A", "B"], sticky: true },
-    { type: "poll", title: "Current", options: ["A", "B"], sticky: true },
+    {
+      type: "poll",
+      title: "Second required",
+      options: ["A", "B"],
+      required: true,
+    },
+    {
+      type: "poll",
+      title: "Third required",
+      options: ["A", "B"],
+      required: true,
+    },
+    { type: "poll", title: "Current", options: ["A", "B"], required: true },
     {
       type: "poll",
       title: "Not presented yet",
       options: ["A", "B"],
-      sticky: true,
+      required: true,
     },
   ]);
   const existing = joinRoom(room, "Existing");
@@ -99,7 +132,7 @@ test("new participants answer previously presented required questions before ret
   controlRoom(room, room.hostToken, "select", 3);
 
   const late = joinRoom(room, "Late", undefined, 2000);
-  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
+  assert.deepEqual(snapshot(room, false, late).requiredQuestionIds, [
     room.questions[0].id,
     room.questions[2].id,
     room.questions[1].id,
@@ -110,18 +143,18 @@ test("new participants answer previously presented required questions before ret
     /required question first/,
   );
   submitVote(room, late, room.questions[0].id, 0, 3000);
-  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
+  assert.deepEqual(snapshot(room, false, late).requiredQuestionIds, [
     room.questions[2].id,
     room.questions[1].id,
     room.questions[3].id,
   ]);
   submitVote(room, late, room.questions[2].id, 0, 3100);
   submitVote(room, late, room.questions[1].id, 1, 3200);
-  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
+  assert.deepEqual(snapshot(room, false, late).requiredQuestionIds, [
     room.questions[3].id,
   ]);
   submitVote(room, late, room.questions[3].id, 1, 3300);
-  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, []);
+  assert.deepEqual(snapshot(room, false, late).requiredQuestionIds, []);
   assert.equal(room.votes.get(room.questions[3].id).get(late), 1);
   rooms.delete(room.code);
 });
@@ -134,14 +167,14 @@ test("scored questions in live mode remain required after the presenter advances
       options: ["A", "B"],
       correct: 1,
       revealMode: "live",
-      sticky: true,
+      required: true,
     },
     { type: "poll", title: "Current", options: ["A", "B"] },
   ]);
   const player = joinRoom(room, "Player");
   controlRoom(room, room.hostToken, "start");
   controlRoom(room, room.hostToken, "select", 1);
-  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, [
+  assert.deepEqual(snapshot(room, false, player).requiredQuestionIds, [
     room.questions[0].id,
   ]);
   assert.throws(
@@ -149,7 +182,7 @@ test("scored questions in live mode remain required after the presenter advances
     /required question first/,
   );
   submitVote(room, player, room.questions[0].id, 1);
-  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, []);
+  assert.deepEqual(snapshot(room, false, player).requiredQuestionIds, []);
   rooms.delete(room.code);
 });
 
@@ -163,18 +196,21 @@ test("after-session quizzes are required and reveal results only to the presente
       multiple: true,
       corrects: [1],
       revealMode: "afterSession",
-      sticky: true,
+      required: true,
     },
     { type: "poll", title: "Current", options: ["A", "B"] },
   ]);
   const player = joinRoom(room, "Player");
   controlRoom(room, room.hostToken, "start");
-  assert.equal(room.questions[0].sticky, true);
+  assert.equal(room.questions[0].required, true);
   submitVote(room, player, room.questions[0].id, [0]);
   assert.deepEqual(snapshot(room, true).questions[0].results, []);
   assert.deepEqual(snapshot(room, false, player).questions[0].results, []);
   assert.equal(snapshot(room, false, player).questions[0].correct, null);
-  assert.throws(() => controlRoom(room, room.hostToken, "reveal"), /after the session ends/);
+  assert.throws(
+    () => controlRoom(room, room.hostToken, "reveal"),
+    /after the session ends/,
+  );
   controlRoom(room, room.hostToken, "ranking");
   const rankedPlayerQuestion = snapshot(room, false, player).questions[0];
   assert.equal(rankedPlayerQuestion.correct, null);
@@ -184,11 +220,11 @@ test("after-session quizzes are required and reveal results only to the presente
 
   controlRoom(room, room.hostToken, "select", 1);
   const late = joinRoom(room, "Late", undefined, 2000);
-  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
+  assert.deepEqual(snapshot(room, false, late).requiredQuestionIds, [
     room.questions[0].id,
   ]);
   submitVote(room, late, room.questions[0].id, [1], 3000);
-  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, []);
+  assert.deepEqual(snapshot(room, false, late).requiredQuestionIds, []);
 
   controlRoom(room, room.hostToken, "end");
   const hostQuestion = snapshot(room, true).questions[0];
@@ -203,9 +239,9 @@ test("after-session quizzes are required and reveal results only to the presente
   rooms.delete(room.code);
 });
 
-test("late joiners can answer and upvote a sticky Q&A question", () => {
-  const room = createRoom("Sticky Q&A", [
-    { type: "qna", title: "Questions", options: [], sticky: true },
+test("late joiners can answer and upvote a required Q&A question", () => {
+  const room = createRoom("Required Q&A", [
+    { type: "qna", title: "Questions", options: [], required: true },
     { type: "poll", title: "Current", options: ["A", "B"] },
   ]);
   const existing = joinRoom(room, "Existing");
@@ -218,13 +254,18 @@ test("late joiners can answer and upvote a sticky Q&A question", () => {
   submitUpvote(room, late, room.questions[0].id, existing);
   assert.equal(snapshot(room, true).questions[0].results[0].count, 1);
   submitVote(room, late, room.questions[0].id, "New question?", 2500);
-  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, []);
+  assert.deepEqual(snapshot(room, false, late).requiredQuestionIds, []);
   rooms.delete(room.code);
 });
 
 test("reveal mode defaults to live without an answer and onDone with one, hides results until reveal, and shows live results on the fly", () => {
   const room = createRoom("Modes", [
-    { type: "poll", title: "Hidden?", options: ["A", "B"], revealMode: "onDone" },
+    {
+      type: "poll",
+      title: "Hidden?",
+      options: ["A", "B"],
+      revealMode: "onDone",
+    },
     { type: "poll", title: "Live?", options: ["A", "B"], revealMode: "live" },
     { type: "qna", title: "Ask", options: [] },
     { type: "slide", title: "Hi", description: "Welcome", options: [] },
@@ -235,7 +276,10 @@ test("reveal mode defaults to live without an answer and onDone with one, hides 
     ["onDone", "live", undefined, undefined, "live"],
   );
   assert.throws(
-    () => createRoom("Bad", [{ type: "poll", title: "x", options: ["A", "B"], revealMode: "soon" }]),
+    () =>
+      createRoom("Bad", [
+        { type: "poll", title: "x", options: ["A", "B"], revealMode: "soon" },
+      ]),
     /Reveal mode/,
   );
   const token = joinRoom(room, "Alex");
@@ -247,10 +291,16 @@ test("reveal mode defaults to live without an answer and onDone with one, hides 
   controlRoom(room, room.hostToken, "reveal");
   assert.equal(snapshot(room).questions[0].results[0].count, 1);
   controlRoom(room, room.hostToken, "select", 1);
-  assert.deepEqual(snapshot(room).questions[1].results.map((item) => item.count), [0, 0]);
+  assert.deepEqual(
+    snapshot(room).questions[1].results.map((item) => item.count),
+    [0, 0],
+  );
   submitVote(room, token, room.questions[1].id, 1);
   audience = snapshot(room).questions[1];
-  assert.deepEqual(audience.results.map((item) => item.count), [0, 1]);
+  assert.deepEqual(
+    audience.results.map((item) => item.count),
+    [0, 1],
+  );
   assert.equal(snapshot(room).revealed, false);
   assert.equal(audience.correct, null);
   rooms.delete(room.code);
@@ -313,11 +363,17 @@ test("peerpraise assignments are private, avoid self when possible, and reveal a
 test("competition mode scores correctness plus speed and only applies to quiz and true-or-false", () => {
   const base = { options: ["A", "B"], correct: 0 };
   assert.throws(
-    () => createRoom("Bad", [{ type: "poll", title: "P", options: ["A", "B"], competitive: true }]),
+    () =>
+      createRoom("Bad", [
+        { type: "poll", title: "P", options: ["A", "B"], competitive: true },
+      ]),
     /can be competitive/,
   );
   assert.throws(
-    () => createRoom("Bad", [{ type: "quiz", title: "Q", ...base, competitive: "yes" }]),
+    () =>
+      createRoom("Bad", [
+        { type: "quiz", title: "Q", ...base, competitive: "yes" },
+      ]),
     /can be competitive/,
   );
   const room = createRoom("Race", [
@@ -341,11 +397,17 @@ test("competition mode scores correctness plus speed and only applies to quiz an
   controlRoom(room, room.hostToken, "toggle", undefined, 30000);
   submitVote(room, late, race.id, 0, 90000);
   controlRoom(room, room.hostToken, "reveal", undefined, 91000);
-  const scores = Object.fromEntries(snapshot(room).leaderboard.map((entry) => [entry.name, entry.score]));
+  const scores = Object.fromEntries(
+    snapshot(room).leaderboard.map((entry) => [entry.name, entry.score]),
+  );
   assert.deepEqual(scores, { Fast: 950, Slow: 750, Late: 500, Wrong: 0 });
   controlRoom(room, room.hostToken, "select", 1, 92000);
   submitVote(room, slow, casual.id, 0, 93000);
-  assert.equal(snapshot(room, true).leaderboard.find((entry) => entry.name === "Slow").score, 1750);
+  assert.equal(
+    snapshot(room, true).leaderboard.find((entry) => entry.name === "Slow")
+      .score,
+    1750,
+  );
   rooms.delete(room.code);
   // Speed-based scoring is the default; it must be switched off explicitly.
   const plain = createRoom("Plain", [{ type: "quiz", title: "Q", ...base }]);
@@ -361,9 +423,21 @@ test("questions with answers default to hidden, ranking and podium steps are con
     { type: "truefalse", title: "Q2", ...base, showRanking: false },
     { type: "cloud", title: "Cloud", options: [] },
   ]);
-  assert.deepEqual(room.questions.map((question) => question.revealMode), ["onDone", "onDone", "live"]);
-  assert.deepEqual(room.questions.map((question) => question.showRanking), [true, false, undefined]);
-  assert.throws(() => createRoom("Bad", [{ type: "quiz", title: "Q", ...base, showRanking: "yes" }]), /Show ranking/);
+  assert.deepEqual(
+    room.questions.map((question) => question.revealMode),
+    ["onDone", "onDone", "live"],
+  );
+  assert.deepEqual(
+    room.questions.map((question) => question.showRanking),
+    [true, false, undefined],
+  );
+  assert.throws(
+    () =>
+      createRoom("Bad", [
+        { type: "quiz", title: "Q", ...base, showRanking: "yes" },
+      ]),
+    /Show ranking/,
+  );
   const ann = joinRoom(room, "Ann");
   controlRoom(room, room.hostToken, "start", undefined, 1000);
   submitVote(room, ann, room.questions[0].id, 0, 2000);
@@ -385,10 +459,15 @@ test("questions with answers default to hidden, ranking and podium steps are con
   assert.equal(state.ranking, false);
   assert.equal(state.leaderboard[0].name, "Ann");
   rooms.delete(room.code);
-  const plain = createRoom("Plain", [{ type: "cloud", title: "C", options: [] }]);
+  const plain = createRoom("Plain", [
+    { type: "cloud", title: "C", options: [] },
+  ]);
   controlRoom(plain, plain.hostToken, "start");
   assert.equal(snapshot(plain).scored, false);
-  assert.throws(() => controlRoom(plain, plain.hostToken, "podium"), /no questions with answers/);
+  assert.throws(
+    () => controlRoom(plain, plain.hostToken, "podium"),
+    /no questions with answers/,
+  );
   rooms.delete(plain.code);
 });
 
@@ -415,18 +494,28 @@ test("hearts reach only the host over websockets and do not use up the request b
   const host = connect(url, { transports: ["websocket"], forceNew: true });
   const guest = connect(url, { transports: ["websocket"], forceNew: true });
   try {
-    const created = await host.timeout(3000).emitWithAck("room:create", { title: "Hearts", questions });
+    const created = await host
+      .timeout(3000)
+      .emitWithAck("room:create", { title: "Hearts", questions });
     const code = created.state.code;
-    const joined = await guest.timeout(3000).emitWithAck("room:join", { code, name: "Alex" });
+    const joined = await guest
+      .timeout(3000)
+      .emitWithAck("room:join", { code, name: "Alex" });
     let hostHearts = 0;
     let guestHearts = 0;
     host.on("room:heart", () => hostHearts++);
     guest.on("room:heart", () => guestHearts++);
-    const reply = await guest.timeout(3000).emitWithAck("room:react", { code, token: joined.token });
+    const reply = await guest
+      .timeout(3000)
+      .emitWithAck("room:react", { code, token: joined.token });
     assert.equal(reply.ok, true);
     assert.equal(reply.sent, true);
     const spam = await Promise.all(
-      Array.from({ length: 150 }, () => guest.timeout(3000).emitWithAck("room:react", { code, token: joined.token })),
+      Array.from({ length: 150 }, () =>
+        guest
+          .timeout(3000)
+          .emitWithAck("room:react", { code, token: joined.token }),
+      ),
     );
     assert.ok(spam.every((item) => item.ok));
     assert.ok(spam.filter((item) => item.sent).length <= 1);
@@ -511,7 +600,12 @@ test("participants can rename themselves once while the session is active", () =
   );
   rooms.delete(room.code);
 
-  const generatedRoom = createRoom("Generated podium", questions, undefined, true);
+  const generatedRoom = createRoom(
+    "Generated podium",
+    questions,
+    undefined,
+    true,
+  );
   joinRoom(generatedRoom);
   controlRoom(generatedRoom, generatedRoom.hostToken, "start");
   assert.equal(snapshot(generatedRoom, true).leaderboard[0].generated, true);
@@ -636,7 +730,10 @@ test("two truths and a lie has a fixed question, exactly 3 statements, and score
     () => createRoom("Invalid", [{ ...twotruths, options: ["A", "B", ""] }]),
     /exactly 3/,
   );
-  assert.throws(() => createRoom("Invalid", [{ ...twotruths, correct: 3 }]), /correct/);
+  assert.throws(
+    () => createRoom("Invalid", [{ ...twotruths, correct: 3 }]),
+    /correct/,
+  );
   const room = createRoom("Peer praise", [twotruths]);
   assert.equal(room.questions[0].title, twoTruthsTitle);
   const right = joinRoom(room, "Alex");
@@ -688,7 +785,13 @@ test("ranking questions collect a full permutation and score with Borda points",
 });
 
 test("multiple choice polls can allow several answers per participant", () => {
-  const poll = { type: "poll", title: "Pick any", options: ["A", "B", "C"], correct: null, multiple: true };
+  const poll = {
+    type: "poll",
+    title: "Pick any",
+    options: ["A", "B", "C"],
+    correct: null,
+    multiple: true,
+  };
   assert.throws(
     () => createRoom("Invalid", [{ ...questions[1], multiple: true }]),
     /multiple/i,
@@ -708,7 +811,10 @@ test("multiple choice polls can allow several answers per participant", () => {
   const question = snapshot(room, true).questions[0];
   assert.equal(question.multiple, true);
   assert.equal(question.responses, 2);
-  assert.deepEqual(question.results.map((item) => item.count), [2, 0, 1]);
+  assert.deepEqual(
+    question.results.map((item) => item.count),
+    [2, 0, 1],
+  );
   rooms.delete(room.code);
 });
 
@@ -716,7 +822,15 @@ test("multiple choice polls can allow several answers per participant", () => {
 function multiQuizRoom(extra = {}, optionCount = 4) {
   const options = ["A", "B", "C", "D", "E", "F"].slice(0, optionCount);
   const room = createRoom("Multi quiz", [
-    { type: "quiz", title: "Pick all", options, multiple: true, corrects: [0, 2], competitive: false, ...extra },
+    {
+      type: "quiz",
+      title: "Pick all",
+      options,
+      multiple: true,
+      corrects: [0, 2],
+      competitive: false,
+      ...extra,
+    },
   ]);
   const t0 = 1_000_000;
   controlRoom(room, room.hostToken, "start", undefined, t0);
@@ -735,11 +849,29 @@ function multiQuizRoom(extra = {}, optionCount = 4) {
 }
 
 test("multi-answer quiz definitions validate corrects and store them sorted and unique", () => {
-  const quiz = { type: "quiz", title: "Primes", options: ["2", "3", "4", "5"], multiple: true, corrects: [3, 0, 1, 1] };
-  assert.throws(() => createRoom("Invalid", [{ ...quiz, corrects: [] }]), /correct/i);
-  assert.throws(() => createRoom("Invalid", [{ ...quiz, corrects: [9] }]), /correct/i);
-  assert.throws(() => createRoom("Invalid", [{ ...quiz, corrects: [-1] }]), /correct/i);
-  assert.throws(() => createRoom("Invalid", [{ ...quiz, corrects: undefined }]), /correct/i);
+  const quiz = {
+    type: "quiz",
+    title: "Primes",
+    options: ["2", "3", "4", "5"],
+    multiple: true,
+    corrects: [3, 0, 1, 1],
+  };
+  assert.throws(
+    () => createRoom("Invalid", [{ ...quiz, corrects: [] }]),
+    /correct/i,
+  );
+  assert.throws(
+    () => createRoom("Invalid", [{ ...quiz, corrects: [9] }]),
+    /correct/i,
+  );
+  assert.throws(
+    () => createRoom("Invalid", [{ ...quiz, corrects: [-1] }]),
+    /correct/i,
+  );
+  assert.throws(
+    () => createRoom("Invalid", [{ ...quiz, corrects: undefined }]),
+    /correct/i,
+  );
   const room = createRoom("Multi quiz", [quiz]);
   assert.deepEqual(room.questions[0].corrects, [0, 1, 3]);
   assert.equal(room.questions[0].correct, 0);
@@ -750,7 +882,10 @@ test("multi-answer quiz votes must be a non-empty list of distinct valid options
   const { room, question } = multiQuizRoom();
   const token = joinRoom(room, "Alex");
   for (const bad of [0, [], [0, 0], [4], [-1], ["0"], null])
-    assert.throws(() => submitVote(room, token, question.id, bad), /one or more/);
+    assert.throws(
+      () => submitVote(room, token, question.id, bad),
+      /one or more/,
+    );
   rooms.delete(room.code);
 });
 
@@ -779,7 +914,10 @@ test("multi-answer quiz: rounding of every share from 1/6 to 6/6", () => {
   const { room, play } = multiQuizRoom({ corrects: [0, 1, 2, 3, 4, 5] }, 6);
   const expected = [167, 333, 500, 667, 833, 1000]; // 1000 * n / 6, rounded
   expected.forEach((score, index) =>
-    assert.equal(play(Array.from({ length: index + 1 }, (_, i) => i)).score, score),
+    assert.equal(
+      play(Array.from({ length: index + 1 }, (_, i) => i)).score,
+      score,
+    ),
   );
   rooms.delete(room.code);
 });
@@ -789,7 +927,11 @@ test("multi-answer quiz: speed scoring is scaled by the share and rounded last",
   const { room, play } = multiQuizRoom({ corrects: [0, 1], competitive: true });
   assert.equal(play([0, 1], 3000).score, 925);
   assert.equal(play([0], 3000).score, 463, "925 / 2 = 462.5 rounds up");
-  assert.equal(play([0, 2], 3000).score, 0, "wrong option scores zero even when fast");
+  assert.equal(
+    play([0, 2], 3000).score,
+    0,
+    "wrong option scores zero even when fast",
+  );
   // Slow answers keep the 500 base: half of it is 250.
   assert.equal(play([1], 60_000).score, 250);
   rooms.delete(room.code);
@@ -811,7 +953,9 @@ test("multi-answer quiz: the leaderboard uses the partial scores", () => {
   play([0, 1]);
   play([0, 3]);
   controlRoom(room, room.hostToken, "reveal");
-  const board = Object.fromEntries(snapshot(room, true).leaderboard.map((e) => [e.name, e.score]));
+  const board = Object.fromEntries(
+    snapshot(room, true).leaderboard.map((e) => [e.name, e.score]),
+  );
   assert.deepEqual(board, { P0: 1000, P1: 667, P2: 0 });
   rooms.delete(room.code);
 });
@@ -823,20 +967,35 @@ test("multi-answer quiz: results count every selected option, right or wrong", (
   play([0]);
   play([0, 2]);
   play([3, 1]);
-  const counts = () => snapshot(room, true).questions[0].results.map((item) => item.count);
+  const counts = () =>
+    snapshot(room, true).questions[0].results.map((item) => item.count);
   assert.deepEqual(counts(), [2, 2, 2, 1], "A=2, B=2, C=2, D=1");
-  assert.equal(snapshot(room, true).questions[0].responses, 4, "counted per player, not per pick");
+  assert.equal(
+    snapshot(room, true).questions[0].responses,
+    4,
+    "counted per player, not per pick",
+  );
   // Hidden from players until revealed, then visible with the correct answers.
   assert.deepEqual(snapshot(room).questions[0].results, []);
   assert.deepEqual(snapshot(room).questions[0].corrects, []);
   controlRoom(room, room.hostToken, "reveal");
-  assert.deepEqual(snapshot(room).questions[0].results.map((item) => item.count), [2, 2, 2, 1]);
+  assert.deepEqual(
+    snapshot(room).questions[0].results.map((item) => item.count),
+    [2, 2, 2, 1],
+  );
   assert.deepEqual(snapshot(room).questions[0].corrects, [0, 2]);
   rooms.delete(room.code);
 });
 
 test("multi-answer poll: results count every selected option and responses count players", () => {
-  const room = createRoom("Poll", [{ type: "poll", title: "Pick any", options: ["A", "B", "C"], multiple: true }]);
+  const room = createRoom("Poll", [
+    {
+      type: "poll",
+      title: "Pick any",
+      options: ["A", "B", "C"],
+      multiple: true,
+    },
+  ]);
   const a = joinRoom(room, "A");
   const b = joinRoom(room, "B");
   const c = joinRoom(room, "C");
@@ -846,23 +1005,56 @@ test("multi-answer poll: results count every selected option and responses count
   submitVote(room, b, id, [1]);
   submitVote(room, c, id, [2, 1]);
   const [question] = snapshot(room, true).questions;
-  assert.deepEqual(question.results.map((item) => item.count), [1, 3, 2]);
+  assert.deepEqual(
+    question.results.map((item) => item.count),
+    [1, 3, 2],
+  );
   assert.equal(question.responses, 3);
   rooms.delete(room.code);
 });
 
 test("many options validates its limits, colours and the Others box", () => {
-  const options = (count, text = "x") => Array.from({ length: count }, (_, index) => `${text}${index}`);
-  const make = (extra) => ({ type: "manyoptions", title: "Pick", options: options(12), ...extra });
+  const options = (count, text = "x") =>
+    Array.from({ length: count }, (_, index) => `${text}${index}`);
+  const make = (extra) => ({
+    type: "manyoptions",
+    title: "Pick",
+    options: options(12),
+    ...extra,
+  });
   rooms.delete(createRoom("Ok", [make({ others: true })]).code);
   rooms.delete(createRoom("Max", [make({ options: options(30) })]).code);
-  assert.throws(() => createRoom("Few", [make({ options: ["only"] })]), /options/);
-  assert.throws(() => createRoom("Many", [make({ options: options(31) })]), /options/);
-  assert.throws(() => createRoom("Long", [make({ options: ["a".repeat(31), "b"] })]), /30 characters/);
-  assert.throws(() => createRoom("Colour", [make({ voteColors: [{ min: 1, color: "#ffffff" }] })]), /colour/i);
-  assert.throws(() => createRoom("Colour", [make({ voteColors: [{ min: 0, color: "red" }] })]), /colour/i);
+  assert.throws(
+    () => createRoom("Few", [make({ options: ["only"] })]),
+    /options/,
+  );
+  assert.throws(
+    () => createRoom("Many", [make({ options: options(31) })]),
+    /options/,
+  );
+  assert.throws(
+    () => createRoom("Long", [make({ options: ["a".repeat(31), "b"] })]),
+    /30 characters/,
+  );
+  assert.throws(
+    () =>
+      createRoom("Colour", [
+        make({ voteColors: [{ min: 1, color: "#ffffff" }] }),
+      ]),
+    /colour/i,
+  );
+  assert.throws(
+    () =>
+      createRoom("Colour", [make({ voteColors: [{ min: 0, color: "red" }] })]),
+    /colour/i,
+  );
   const room = createRoom("Colours", [
-    make({ voteColors: [{ min: 0, color: "#AA0000" }, { min: 5, color: "#00BB00" }] }),
+    make({
+      voteColors: [
+        { min: 0, color: "#AA0000" },
+        { min: 5, color: "#00BB00" },
+      ],
+    }),
   ]);
   assert.deepEqual(room.questions[0].voteColors, [
     { min: 0, color: "#aa0000" },
@@ -873,8 +1065,18 @@ test("many options validates its limits, colours and the Others box", () => {
 
 test("many options counts votes per box in order, with an optional Others box", () => {
   const room = createRoom("Many", [
-    { type: "manyoptions", title: "Pick", options: ["A", "B", "C"], others: true },
-    { type: "manyoptions", title: "Any", options: ["A", "B", "C"], multiple: true },
+    {
+      type: "manyoptions",
+      title: "Pick",
+      options: ["A", "B", "C"],
+      others: true,
+    },
+    {
+      type: "manyoptions",
+      title: "Any",
+      options: ["A", "B", "C"],
+      multiple: true,
+    },
   ]);
   const a = joinRoom(room, "A");
   const b = joinRoom(room, "B");
@@ -886,23 +1088,37 @@ test("many options counts votes per box in order, with an optional Others box", 
   assert.throws(() => submitVote(room, c, single, 4), /option/i);
   assert.throws(() => submitVote(room, c, single, [0, 1]), /option|answer/i);
   let [question] = snapshot(room, true).questions;
-  assert.deepEqual(question.results.map((item) => [item.text, item.count]), [
+  assert.deepEqual(
+    question.results.map((item) => [item.text, item.count]),
+    [
     ["A", 1],
     ["B", 0],
     ["C", 0],
     ["Others", 1],
-  ]);
+    ],
+  );
   controlRoom(room, room.hostToken, "select", 1);
   submitVote(room, a, multiple, [0, 2]);
   submitVote(room, b, multiple, [2]);
   assert.throws(() => submitVote(room, c, multiple, [3]), /option/i);
   question = snapshot(room, true).questions[1];
-  assert.deepEqual(question.results.map((item) => item.count), [1, 0, 2]);
+  assert.deepEqual(
+    question.results.map((item) => item.count),
+    [1, 0, 2],
+  );
   rooms.delete(room.code);
 });
 
 test("single-answer quizzes still score all or nothing", () => {
-  const room = createRoom("Single", [{ type: "quiz", title: "One", options: ["A", "B"], correct: 1, competitive: false }]);
+  const room = createRoom("Single", [
+    {
+      type: "quiz",
+      title: "One",
+      options: ["A", "B"],
+      correct: 1,
+      competitive: false,
+    },
+  ]);
   const right = joinRoom(room, "Right");
   const wrong = joinRoom(room, "Wrong");
   controlRoom(room, room.hostToken, "start");
@@ -1042,7 +1258,12 @@ test("slider questions require a valid range and aggregate average plus distribu
 });
 
 test("Q&A questions let anyone submit and upvote entries, with live results before reveal", () => {
-  const qna = { type: "qna", title: "Ask us anything", options: [], correct: null };
+  const qna = {
+    type: "qna",
+    title: "Ask us anything",
+    options: [],
+    correct: null,
+  };
   const room = createRoom("Office hours", [qna]);
   const firstToken = joinRoom(room, "Alex");
   const secondToken = joinRoom(room, "Sam");
@@ -1052,18 +1273,38 @@ test("Q&A questions let anyone submit and upvote entries, with live results befo
     () => submitUpvote(room, firstToken, room.questions[0].id, firstToken),
     /no longer exists/,
   );
-  submitVote(room, firstToken, room.questions[0].id, "What's next for the roadmap?");
+  submitVote(
+    room,
+    firstToken,
+    room.questions[0].id,
+    "What's next for the roadmap?",
+  );
   submitVote(room, secondToken, room.questions[0].id, "Can we see a demo?");
   // Results are visible live, before any reveal, unlike other question types.
   assert.equal(snapshot(room).questions[0].results.length, 2);
   assert.equal(snapshot(room).questions[0].responses, 2);
-  assert.equal(submitUpvote(room, secondToken, room.questions[0].id, firstToken), true);
-  assert.equal(submitUpvote(room, thirdToken, room.questions[0].id, firstToken), true);
-  assert.equal(submitUpvote(room, secondToken, room.questions[0].id, secondToken), true);
+  assert.equal(
+    submitUpvote(room, secondToken, room.questions[0].id, firstToken),
+    true,
+  );
+  assert.equal(
+    submitUpvote(room, thirdToken, room.questions[0].id, firstToken),
+    true,
+  );
+  assert.equal(
+    submitUpvote(room, secondToken, room.questions[0].id, secondToken),
+    true,
+  );
   // Toggling the same upvote again removes it.
-  assert.equal(submitUpvote(room, secondToken, room.questions[0].id, secondToken), false);
+  assert.equal(
+    submitUpvote(room, secondToken, room.questions[0].id, secondToken),
+    false,
+  );
   assert.deepEqual(
-    snapshot(room).questions[0].results.map(({ text, count }) => ({ text, count })),
+    snapshot(room).questions[0].results.map(({ text, count }) => ({
+      text,
+      count,
+    })),
     [
       { text: "What's next for the roadmap?", count: 2 },
       { text: "Can we see a demo?", count: 0 },
@@ -1125,8 +1366,14 @@ test("websocket host and audience complete a live round and reconnect", async ()
     });
     assert.equal(renamedAgain.ok, false);
     assert.match(renamedAgain.error, /only be changed once/);
-    const started = new Promise((resolve) => audience.once("room:state", resolve));
-    await request(host, "room:control", { code, token: created.token, action: "start" });
+    const started = new Promise((resolve) =>
+      audience.once("room:state", resolve),
+    );
+    await request(host, "room:control", {
+      code,
+      token: created.token,
+      action: "start",
+    });
     assert.equal((await started).started, true);
 
     test("welcome lobby lists names without tokens and only the host can open voting", () => {
@@ -1141,13 +1388,23 @@ test("websocket host and audience complete a live round and reconnect", async ()
       assert.deepEqual(state.participantNames, ["Alex", "Sam"]);
       assert.equal(JSON.stringify(state).includes(token), false);
       assert.equal(state.questions[0].correct, null);
-      assert.throws(() => submitVote(room, token, room.questions[0].id, 1), /no longer/);
+      assert.throws(
+        () => submitVote(room, token, room.questions[0].id, 1),
+        /no longer/,
+      );
       assert.throws(() => controlRoom(room, token, "start"), /host/);
-      for (const action of ["toggle", "select", "reveal"]) assert.throws(() => controlRoom(room, room.hostToken, action, 1), /Start the questions/);
+      for (const action of ["toggle", "select", "reveal"])
+        assert.throws(
+          () => controlRoom(room, room.hostToken, action, 1),
+          /Start the questions/,
+        );
       controlRoom(room, room.hostToken, "start");
       assert.equal(snapshot(room).started, true);
       assert.equal(snapshot(room).accepting, true);
-      assert.throws(() => controlRoom(room, room.hostToken, "start"), /already started/);
+      assert.throws(
+        () => controlRoom(room, room.hostToken, "start"),
+        /already started/,
+      );
       submitVote(room, token, room.questions[0].id, 1);
       rooms.delete(room.code);
     });
@@ -1258,13 +1515,38 @@ test("player-made questions: collect one per player, shuffle, credit the author,
   const sam = joinRoom(room, "Sam");
   const kim = joinRoom(room, "Kim");
   const mine = (title) => ({ title, options: ["Yes", "No"], correct: 0 });
-  assert.throws(() => submitAuthored(room, alex, mine("Too early?")), /host to open/);
-  assert.throws(() => controlRoom(room, room.hostToken, "start"), /write their questions first/);
+  assert.throws(
+    () => submitAuthored(room, alex, mine("Too early?")),
+    /host to open/,
+  );
+  assert.throws(
+    () => controlRoom(room, room.hostToken, "start"),
+    /write their questions first/,
+  );
   controlRoom(room, room.hostToken, "collect");
   assert.deepEqual(snapshot(room).crowd.waiting, ["Alex", "Sam", "Kim"]);
-  assert.throws(() => controlRoom(room, room.hostToken, "start"), /at least one/);
-  assert.throws(() => submitAuthored(room, alex, { title: "", options: ["a", "b"], correct: 0 }), /title/);
-  assert.throws(() => submitAuthored(room, alex, { title: "x", options: ["a", "b"], correct: 5 }), /correct/);
+  assert.throws(
+    () => controlRoom(room, room.hostToken, "start"),
+    /at least one/,
+  );
+  assert.throws(
+    () =>
+      submitAuthored(room, alex, {
+        title: "",
+        options: ["a", "b"],
+        correct: 0,
+      }),
+    /title/,
+  );
+  assert.throws(
+    () =>
+      submitAuthored(room, alex, {
+        title: "x",
+        options: ["a", "b"],
+        correct: 5,
+      }),
+    /correct/,
+  );
   submitAuthored(room, alex, mine("Draft"));
   submitAuthored(room, alex, mine("Alex's question"));
   submitAuthored(room, sam, mine("Sam's question"));
@@ -1275,14 +1557,22 @@ test("player-made questions: collect one per player, shuffle, credit the author,
   assert.equal(room.started, true);
   const snap = snapshot(room, true);
   assert.deepEqual(snap.questions.map((q) => q.author).sort(), ["Alex", "Sam"]);
-  assert.deepEqual(snap.questions.map((q) => q.title).sort(), ["Alex's question", "Sam's question"]);
-  assert.throws(() => submitAuthored(room, kim, mine("Late")), /already in play/);
+  assert.deepEqual(snap.questions.map((q) => q.title).sort(), [
+    "Alex's question",
+    "Sam's question",
+  ]);
+  assert.throws(
+    () => submitAuthored(room, kim, mine("Late")),
+    /already in play/,
+  );
   const authorToken = { Alex: alex, Sam: sam }[room.questions[0].author];
   const otherToken = authorToken === alex ? sam : alex;
   submitVote(room, authorToken, room.questions[0].id, 0);
   submitVote(room, otherToken, room.questions[0].id, 0);
   submitVote(room, kim, room.questions[0].id, 0);
-  const scores = Object.fromEntries(snapshot(room, true).leaderboard.map((e) => [e.name, e.score]));
+  const scores = Object.fromEntries(
+    snapshot(room, true).leaderboard.map((e) => [e.name, e.score]),
+  );
   assert.equal(scores[room.participants.get(authorToken).name], 0);
   assert.ok(scores[room.participants.get(otherToken).name] >= 990);
   assert.ok(scores.Kim >= 990);
@@ -1294,11 +1584,19 @@ test("players see their own rank beyond the top 10, and the podium waits on a su
   const room = createRoom("Crowd", [
     { type: "quiz", title: "Q", options: ["A", "B"], correct: 0 },
   ]);
-  const tokens = Array.from({ length: 12 }, (_, index) => joinRoom(room, `P${index}`));
+  const tokens = Array.from({ length: 12 }, (_, index) =>
+    joinRoom(room, `P${index}`),
+  );
   controlRoom(room, room.hostToken, "start", undefined, 1000);
   tokens.forEach((token, index) => {
     // The first eleven are right; later answers score less.
-    submitVote(room, token, room.questions[0].id, index === 11 ? 1 : 0, 2000 + index * 1000);
+    submitVote(
+      room,
+      token,
+      room.questions[0].id,
+      index === 11 ? 1 : 0,
+      2000 + index * 1000,
+    );
   });
   controlRoom(room, room.hostToken, "ranking");
   assert.equal(snapshot(room, false, tokens[0]).leaderboard.length, 10);
@@ -1322,12 +1620,20 @@ test("players see their own rank beyond the top 10, and the podium waits on a su
 
 test("resetting a question clears only its responses and reopens it", () => {
   const room = createRoom("Reset", [
-    { type: "poll", title: "Hidden?", options: ["A", "B"], revealMode: "onDone" },
+    {
+      type: "poll",
+      title: "Hidden?",
+      options: ["A", "B"],
+      revealMode: "onDone",
+    },
     { type: "poll", title: "Other", options: ["A", "B"] },
     { type: "slide", title: "Hi", description: "Welcome", options: [] },
   ]);
   const token = joinRoom(room, "Alex");
-  assert.throws(() => controlRoom(room, room.hostToken, "reset"), /Start the questions/);
+  assert.throws(
+    () => controlRoom(room, room.hostToken, "reset"),
+    /Start the questions/,
+  );
   controlRoom(room, room.hostToken, "start");
   submitVote(room, token, room.questions[0].id, 0);
   controlRoom(room, room.hostToken, "select", 1);
@@ -1344,6 +1650,9 @@ test("resetting a question clears only its responses and reopens it", () => {
   assert.equal(snapshot(room, true).questions[0].responses, 0);
   submitVote(room, token, room.questions[0].id, 1);
   controlRoom(room, room.hostToken, "select", 2);
-  assert.throws(() => controlRoom(room, room.hostToken, "reset"), /no responses/);
+  assert.throws(
+    () => controlRoom(room, room.hostToken, "reset"),
+    /no responses/,
+  );
   rooms.delete(room.code);
 });

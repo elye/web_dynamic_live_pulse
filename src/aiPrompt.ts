@@ -103,8 +103,8 @@ EVERY QUESTION HAS
 - "options": string[] (rules depend on the type)
 - "correct": number | null (rules depend on the type)
 - Optional "revealMode": "live" (Show on the fly), "onDone" (Hide then Show: hidden until the host reveals results), or "afterSession" (Don't show to participants; hidden from the presenter during play and available only to the presenter after the session ends).
-- Optional "sticky": true is the compatibility field for a **Required** question. Use it on any question that collects responses, including scored questions in any reveal mode, when the user wants late joiners and anyone who has not answered to complete it before continuing. The selected "revealMode" still controls whether responses and answers may be visible to them. If the user asks for several Required questions, participants get them in presentation order before the current question.
-Other type-specific fields depend on the type, as listed below. Only use the fields a type lists, plus the optional "sticky" compatibility field when the question is eligible for Required.
+- Optional "required": true marks a question as **Required**. Use it on any question that collects responses, including scored questions in any reveal mode, when the user wants late joiners and anyone who has not answered to complete it before continuing. The selected "revealMode" still controls whether responses and answers may be visible to them. If the user asks for several Required questions, participants get them in presentation order before the current question.
+Other type-specific fields depend on the type, as listed below. Only use the fields a type lists, plus the optional "required" field when the question is eligible for Required.
 
 SLIDE TYPES (${allKinds.length} available)
 ${types}

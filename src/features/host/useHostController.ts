@@ -11,7 +11,6 @@ import {
 } from "../../model";
 import { useFullscreen } from "../../hooks/useFullscreen";
 import type { CoverOptions } from "./studio/background";
-import { traitsOf } from "../../questions";
 import { useSessionMusic } from "./useSessionMusic";
 
 export function useHostController() {
@@ -25,16 +24,7 @@ export function useHostController() {
       )
     )
       return [newSession()];
-    return saved.map((session) => ({
-      ...session,
-      questions: session.questions.map((question) => {
-        if (!question.sticky || !traitsOf(question.type).scored)
-          return question;
-        const normalized = { ...question };
-        delete normalized.sticky;
-        return normalized;
-      }),
-    }));
+    return saved;
   });
   const [sessionId, setSessionId] = useState(() =>
     readStored<string>("pulse:selected", ""),

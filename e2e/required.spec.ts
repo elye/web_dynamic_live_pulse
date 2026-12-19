@@ -225,19 +225,19 @@ test("late joiners answer required questions before rejoining the live slide", a
     .locator(".thumbnail-reveal")
     .first()
     .boundingBox();
-  const stickyPin = await page
+  const requiredPin = await page
     .locator(".thumbnail-required")
     .first()
     .boundingBox();
   expect(revealBadge).not.toBeNull();
-  expect(stickyPin).not.toBeNull();
-  expect(stickyPin!.x).toBeGreaterThanOrEqual(
+  expect(requiredPin).not.toBeNull();
+  expect(requiredPin!.x).toBeGreaterThanOrEqual(
     revealBadge!.x + revealBadge!.width,
   );
   expect(
-    stickyPin!.x - (revealBadge!.x + revealBadge!.width),
+    requiredPin!.x - (revealBadge!.x + revealBadge!.width),
   ).toBeLessThanOrEqual(6);
-  const [revealStyle, stickyStyle] = await Promise.all([
+  const [revealStyle, requiredStyle] = await Promise.all([
     page
       .locator(".thumbnail-reveal")
       .first()
@@ -253,7 +253,7 @@ test("late joiners answer required questions before rejoining the live slide", a
         return { backgroundColor, color };
       }),
   ]);
-  expect(stickyStyle).toEqual(revealStyle);
+  expect(requiredStyle).toEqual(revealStyle);
 
   await page.getByRole("button", { name: "Present live", exact: true }).click();
   await page

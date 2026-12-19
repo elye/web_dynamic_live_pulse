@@ -102,6 +102,27 @@ for (const kind of kinds) {
   });
 }
 
+test("scored questions can be required in every reveal mode", () => {
+  for (const revealMode of ["live", "onDone", "afterSession"]) {
+    const requiredQuiz = {
+      ...createQuestion("quiz", newId),
+      revealMode,
+      sticky: true,
+    };
+    const requiredSession = JSON.parse(
+      serializeSession({ ...newSession("blank"), questions: [requiredQuiz] }),
+    );
+    const requiredImport = importSession(JSON.stringify(requiredSession));
+    assert.equal(requiredImport.questions[0].sticky, true, revealMode);
+    assert.equal(requiredImport.questions[0].revealMode, revealMode);
+    assert.equal(
+      JSON.parse(serializeSession(requiredImport)).questions[0].sticky,
+      true,
+      revealMode,
+    );
+  }
+});
+
 for (const kind of kinds) {
   test(`${kind}: JSON import rejects a malformed question`, () => {
     const session = JSON.parse(

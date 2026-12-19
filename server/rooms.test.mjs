@@ -43,8 +43,182 @@ test("title and description slides never accept responses and preserve content",
   controlRoom(room, room.hostToken, "select", 0);
   assert.equal(room.accepting, false);
   assert.deepEqual(snapshot(room, true).questions[0].results, []);
+  assert.throws(() => createRoom("Invalid", [{ ...slide, sticky: true }]), /can be marked required/);
   assert.throws(() => createRoom("Invalid", [{ ...slide, description: "" }]), /description/);
   assert.throws(() => createRoom("Invalid", [{ ...slide, description: "a".repeat(2001) }]), /description/);
+  rooms.delete(room.code);
+});
+
+test("participants who miss a required question can answer it after the presenter advances", () => {
+  const room = createRoom("Sticky catch-up", [
+    { type: "poll", title: "Sticky", options: ["A", "B"], sticky: true },
+    { type: "poll", title: "Live", options: ["A", "B"] },
+  ]);
+  const player = joinRoom(room, "Player");
+  controlRoom(room, room.hostToken, "start");
+  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, []);
+
+  controlRoom(room, room.hostToken, "select", 1);
+  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, [
+    room.questions[0].id,
+  ]);
+  assert.throws(
+    () => submitVote(room, player, room.questions[1].id, 1),
+    /required question first/,
+  );
+  submitVote(room, player, room.questions[0].id, 0);
+  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, []);
+  submitVote(room, player, room.questions[1].id, 1);
+  assert.equal(room.votes.get(room.questions[1].id).get(player), 1);
+  rooms.delete(room.code);
+});
+
+test("new participants answer previously presented required questions before returning to the live question", () => {
+  const room = createRoom("Sticky", [
+    {
+      type: "poll",
+      title: "First sticky",
+      options: ["A", "B"],
+      sticky: true,
+    },
+    { type: "poll", title: "Second sticky", options: ["A", "B"], sticky: true },
+    { type: "poll", title: "Third sticky", options: ["A", "B"], sticky: true },
+    { type: "poll", title: "Current", options: ["A", "B"], sticky: true },
+    {
+      type: "poll",
+      title: "Not presented yet",
+      options: ["A", "B"],
+      sticky: true,
+    },
+  ]);
+  const existing = joinRoom(room, "Existing");
+  controlRoom(room, room.hostToken, "start");
+  submitVote(room, existing, room.questions[0].id, 0);
+  controlRoom(room, room.hostToken, "select", 2);
+  controlRoom(room, room.hostToken, "select", 1);
+  controlRoom(room, room.hostToken, "select", 3);
+
+  const late = joinRoom(room, "Late", undefined, 2000);
+  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
+    room.questions[0].id,
+    room.questions[2].id,
+    room.questions[1].id,
+    room.questions[3].id,
+  ]);
+  assert.throws(
+    () => submitVote(room, late, room.questions[3].id, 0),
+    /required question first/,
+  );
+  submitVote(room, late, room.questions[0].id, 0, 3000);
+  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
+    room.questions[2].id,
+    room.questions[1].id,
+    room.questions[3].id,
+  ]);
+  submitVote(room, late, room.questions[2].id, 0, 3100);
+  submitVote(room, late, room.questions[1].id, 1, 3200);
+  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
+    room.questions[3].id,
+  ]);
+  submitVote(room, late, room.questions[3].id, 1, 3300);
+  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, []);
+  assert.equal(room.votes.get(room.questions[3].id).get(late), 1);
+  rooms.delete(room.code);
+});
+
+test("scored questions in live mode remain required after the presenter advances", () => {
+  const room = createRoom("Scored required questions", [
+    {
+      type: "quiz",
+      title: "Scored",
+      options: ["A", "B"],
+      correct: 1,
+      revealMode: "live",
+      sticky: true,
+    },
+    { type: "poll", title: "Current", options: ["A", "B"] },
+  ]);
+  const player = joinRoom(room, "Player");
+  controlRoom(room, room.hostToken, "start");
+  controlRoom(room, room.hostToken, "select", 1);
+  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, [
+    room.questions[0].id,
+  ]);
+  assert.throws(
+    () => submitVote(room, player, room.questions[1].id, 0),
+    /required question first/,
+  );
+  submitVote(room, player, room.questions[0].id, 1);
+  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, []);
+  rooms.delete(room.code);
+});
+
+test("after-session quizzes are required and reveal results only to the presenter after ending", () => {
+  const room = createRoom("Private quiz", [
+    {
+      type: "quiz",
+      title: "Private answer",
+      options: ["A", "B"],
+      correct: 1,
+      multiple: true,
+      corrects: [1],
+      revealMode: "afterSession",
+      sticky: true,
+    },
+    { type: "poll", title: "Current", options: ["A", "B"] },
+  ]);
+  const player = joinRoom(room, "Player");
+  controlRoom(room, room.hostToken, "start");
+  assert.equal(room.questions[0].sticky, true);
+  submitVote(room, player, room.questions[0].id, [0]);
+  assert.deepEqual(snapshot(room, true).questions[0].results, []);
+  assert.deepEqual(snapshot(room, false, player).questions[0].results, []);
+  assert.equal(snapshot(room, false, player).questions[0].correct, null);
+  assert.throws(() => controlRoom(room, room.hostToken, "reveal"), /after the session ends/);
+  controlRoom(room, room.hostToken, "ranking");
+  const rankedPlayerQuestion = snapshot(room, false, player).questions[0];
+  assert.equal(rankedPlayerQuestion.correct, null);
+  assert.deepEqual(rankedPlayerQuestion.corrects, []);
+  assert.deepEqual(rankedPlayerQuestion.results, []);
+  assert.deepEqual(snapshot(room, true).questions[0].results, []);
+
+  controlRoom(room, room.hostToken, "select", 1);
+  const late = joinRoom(room, "Late", undefined, 2000);
+  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
+    room.questions[0].id,
+  ]);
+  submitVote(room, late, room.questions[0].id, [1], 3000);
+  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, []);
+
+  controlRoom(room, room.hostToken, "end");
+  const hostQuestion = snapshot(room, true).questions[0];
+  const playerQuestion = snapshot(room, false, player).questions[0];
+  assert.deepEqual(hostQuestion.results, [
+    { text: "A", count: 1 },
+    { text: "B", count: 1 },
+  ]);
+  assert.equal(playerQuestion.correct, null);
+  assert.deepEqual(playerQuestion.results, []);
+  assert.deepEqual(playerQuestion.corrects, []);
+  rooms.delete(room.code);
+});
+
+test("late joiners can answer and upvote a sticky Q&A question", () => {
+  const room = createRoom("Sticky Q&A", [
+    { type: "qna", title: "Questions", options: [], sticky: true },
+    { type: "poll", title: "Current", options: ["A", "B"] },
+  ]);
+  const existing = joinRoom(room, "Existing");
+  controlRoom(room, room.hostToken, "start");
+  submitVote(room, existing, room.questions[0].id, "Earlier question?");
+  controlRoom(room, room.hostToken, "select", 1);
+  const late = joinRoom(room, "Late", undefined, 2000);
+  const entry = snapshot(room, false, late).questions[0].results[0];
+  assert.equal(entry.id, existing);
+  submitUpvote(room, late, room.questions[0].id, existing);
+  assert.equal(snapshot(room, true).questions[0].results[0].count, 1);
+  submitVote(room, late, room.questions[0].id, "New question?", 2500);
+  assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, []);
   rooms.delete(room.code);
 });
 

@@ -162,6 +162,6 @@ export const match = defineQuestion({
     purpose:
       "A scored matching quiz: you supply the pairs, the app jumbles the second list, and each participant drags it into place beside the first. Use it for people and years, animals and types, or countries and capitals.",
     rules:
-      'options: 2-6 strings for list A (max 100 characters each). matchOptions: exactly the same number of different, nonempty strings for list B (max 100 characters each), where matchOptions[i] is the correct partner of options[i]; keep them in matching order, the app jumbles list B for players. correct: null. Optional competitive (boolean, default true) and showRanking (boolean, default true); revealMode is "live" or "onDone" (default "onDone"). Points are proportional to the number of pairs a participant gets right.',
+      'options: 2-6 strings for list A (max 100 characters each). matchOptions: exactly the same number of different, nonempty strings for list B (max 100 characters each), where matchOptions[i] is the correct partner of options[i]; keep them in matching order, the app jumbles list B for players. correct: null. Optional competitive (boolean, default true) and showRanking (boolean, default true); revealMode is "live", "onDone" or "afterSession" (default "onDone"; "afterSession" keeps results private until the session ends, then presenter-only). Points are proportional to the number of pairs a participant gets right.',
   },
 });

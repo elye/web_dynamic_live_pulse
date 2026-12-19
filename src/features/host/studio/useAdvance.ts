@@ -32,6 +32,7 @@ export function useAdvance() {
   if (live && room.started) {
     const showFirst =
       hasRevealMode(question.type) &&
+      question.revealMode !== "afterSession" &&
       (question.revealMode !== "live" || canCompete(question.type)) &&
       !room.revealed;
     const showRanking =

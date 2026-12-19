@@ -78,7 +78,14 @@ export function ResultsPage({ room }: { room: Room | null }) {
                   {question.author ? ` · by ${question.author}` : ""}
                 </span>
                 <h2>{question.title}</h2>
-                <ResultsVisual question={question} reveal />
+                {question.revealMode === "afterSession" && !room.ended ? (
+                  <p className="muted">
+                    Results are private until the session ends. Only the
+                    presenter can review them afterward.
+                  </p>
+                ) : (
+                  <ResultsVisual question={question} reveal />
+                )}
               </section>
             ))}
           {room.leaderboard.some((entry) => entry.score > 0) && (

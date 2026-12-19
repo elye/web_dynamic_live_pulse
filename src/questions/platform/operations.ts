@@ -21,7 +21,7 @@ export type ParseEnv = {
   canonical?: boolean;
 };
 
-const revealModes: RevealMode[] = ["live", "onDone"];
+const revealModes: RevealMode[] = ["live", "onDone", "afterSession"];
 
 const guardedSettings = new Set(
   kinds.flatMap((kind) => definitionOf(kind).settings ?? []),
@@ -33,6 +33,8 @@ export const traitsOf = (type: string) =>
 export const hasRevealMode = (type: string) => traitsOf(type).revealMode;
 /** Only questions with a correct answer can be scored and ranked. */
 export const canCompete = (type: string) => traitsOf(type).scored;
+export const canBeRequired = (question: Pick<QuestionRecord, "type">) =>
+  traitsOf(question.type).collectsAnswers;
 export const defaultRevealMode = (type: string) =>
   traitsOf(type).defaultRevealMode;
 
@@ -91,7 +93,7 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
     raw.revealMode !== undefined &&
     !(revealModes as unknown[]).includes(raw.revealMode)
   )
-    throw new Error('Reveal mode must be "live" or "onDone".');
+    throw new Error('Reveal mode must be "live", "onDone" or "afterSession".');
   if (
     raw.competitive !== undefined &&
     (typeof raw.competitive !== "boolean" ||
@@ -102,6 +104,15 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
     );
   if (raw.showRanking !== undefined && typeof raw.showRanking !== "boolean")
     throw new Error("Show ranking must be true or false.");
+  if (raw.sticky !== undefined && typeof raw.sticky !== "boolean")
+    throw new Error('The "sticky" field must be true or false.');
+  if (raw.sticky === true && !traits.collectsAnswers)
+    throw new Error(
+      "Only questions that accept responses can be marked required.",
+    );
+  const revealMode = traits.revealMode
+    ? ((raw.revealMode as RevealMode | undefined) ?? traits.defaultRevealMode)
+    : undefined;
   let correct: number | null = null;
   if (taken !== undefined) correct = taken;
   else if (traits.scored) {
@@ -116,17 +127,15 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
     type: definition.kind as Kind,
     title,
     ...fields,
-    ...(traits.revealMode
-      ? {
-          revealMode:
-            (raw.revealMode as RevealMode) ?? traits.defaultRevealMode,
-        }
-      : {}),
+    ...(revealMode ? { revealMode } : {}),
     ...(traits.scored
       ? {
           competitive: raw.competitive !== false,
           showRanking: raw.showRanking !== false,
         }
+      : {}),
+    ...(raw.sticky === true && canBeRequired({ type: definition.kind })
+      ? { sticky: true }
       : {}),
     options,
     correct,
@@ -148,6 +157,9 @@ export function serializeQuestion(question: QuestionRecord): RawQuestion {
           competitive: question.competitive !== false,
           showRanking: question.showRanking !== false,
         }
+      : {}),
+    ...(question.sticky === true && canBeRequired(question)
+      ? { sticky: true }
       : {}),
     ...(traits.revealMode
       ? { revealMode: question.revealMode ?? traits.defaultRevealMode }

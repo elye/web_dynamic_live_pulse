@@ -291,10 +291,97 @@ textarea {
   font-size: 7px;
 }
 
-.reveal-mode-editor {
+.reveal-mode-editor,
+.required-question-editor {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.required-question-editor legend {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.required-question-editor label {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.required-question-editor input[type="checkbox"] {
+  accent-color: #386a4e;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.required-question-editor span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.required-question-editor b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.required-question-editor small {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.prompt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #1d352d66;
+  backdrop-filter: blur(3px);
+}
+
+.prompt-card {
+  width: min(420px, 100%);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 24px 100px #142a3333;
+}
+
+.prompt-card h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.prompt-card p {
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-overlay {
+    backdrop-filter: none;
+  }
 }
 
 .reveal-mode-editor label {
@@ -322,9 +409,23 @@ textarea {
   gap: 2px;
 }
 
+.reveal-mode-editor b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .reveal-mode-editor small {
   font-size: 11px;
   opacity: 0.65;
+}
+
+.reveal-icon-hide-then-show {
+  color: #c2410c;
+}
+
+.reveal-icon-dont-show {
+  color: #b23a2a;
 }
 
 .competitive-toggle {

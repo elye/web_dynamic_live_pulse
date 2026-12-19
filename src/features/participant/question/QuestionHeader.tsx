@@ -1,10 +1,11 @@
+import { Pin } from "lucide-react";
 import { canCompete, labels } from "../../../model";
 import { inputOf } from "../../../questions/ui/inputRegistry";
 import { useParticipant } from "../ParticipantContext";
 
 /** `finale` keeps the room banner and progress but drops the question itself (podium and suspense slides). */
 export function QuestionHeader({ finale = false }: { finale?: boolean }) {
-  const { live, room, question } = useParticipant();
+  const { live, room, question, isStickyBackfill } = useParticipant();
   if (!room || !question) return null;
   const { Header } = inputOf(question.type);
   return (
@@ -26,6 +27,17 @@ export function QuestionHeader({ finale = false }: { finale?: boolean }) {
       {finale ? null : (
         <>
           <span className="eyebrow">
+            {question.sticky && (
+              <span
+                className={`participant-required-status ${isStickyBackfill ? "previous" : "current"}`}
+                role="status"
+                aria-label={`Required question, ${isStickyBackfill ? "presented earlier" : "current"}`}
+              >
+                <Pin size={12} />
+                <strong>Required</strong>
+                <span>{isStickyBackfill ? "Presented" : "Current"}</span>
+              </span>
+            )}
             QUESTION {room.active + 1} OF {room.questions.length} ·{" "}
             {labels[question.type]}
           </span>

@@ -1,4 +1,4 @@
-import { Eye, FileText, Users, Zap } from "lucide-react";
+import { Clock, Eye, EyeOff, FileText, Pin, Users, Zap } from "lucide-react";
 import { useRef } from "react";
 import { JoinQr } from "../../components/JoinQr";
 import { icons } from "../../constants/kinds";
@@ -44,9 +44,23 @@ export function QuestionStage({
   useFitLines(title, ".slide-only", 2, 28, 56, question.title);
   const { eyebrow, subtitle } = metaOf(question.type);
   const traits = traitsOf(question.type);
-  const hiddenNote = hidden
-    ? "The host has hidden the responses for now."
-    : "Results stay hidden until the host clicks Reveal results.";
+  const showStyle = hasRevealMode(question.type)
+    ? (question.revealMode ?? traits.defaultRevealMode)
+    : undefined;
+  const showStyleLabel =
+    showStyle === "afterSession"
+      ? "No results"
+      : showStyle === "onDone"
+        ? "Wait for results"
+        : showStyle === "live"
+          ? "Live results"
+          : undefined;
+  const hiddenNote =
+    question.revealMode === "afterSession"
+      ? "Responses stay private during the session and are available to the presenter once it ends."
+      : hidden
+        ? "The host has hidden the responses for now."
+        : "Results stay hidden until the host clicks Reveal results.";
   const responseSummary = `${question.responses || 0} of ${totalPlayers} ${totalPlayers === 1 ? "player" : "players"} responded`;
   return (
     <section
@@ -54,11 +68,29 @@ export function QuestionStage({
     >
       {code && showQr && <JoinQr code={code} nameless={nameless} />}
       <div className="stage-top">
-        <span className="stage-kind">
-          <Icon size={15} />
-          {labels[question.type]}
-        </span>
-        <span>
+        <div className="stage-top-leading">
+          <span className="stage-kind">
+            <Icon size={15} />
+            {labels[question.type]}
+          </span>
+          {showStyle && showStyleLabel && (
+            <span
+              className={`stage-show-style ${showStyle}`}
+              aria-label={`Show style: ${showStyleLabel}`}
+              data-testid="stage-show-style"
+            >
+              {showStyle === "afterSession" ? (
+                <EyeOff size={12} />
+              ) : showStyle === "onDone" ? (
+                <Clock size={12} />
+              ) : (
+                <Eye size={12} />
+              )}
+              {showStyleLabel}
+            </span>
+          )}
+        </div>
+        <span className="stage-top-context">
           {preview
             ? "LET’S CHECK IN"
             : code
@@ -79,6 +111,17 @@ export function QuestionStage({
             (eyebrow ?? "A LITTLE CHECK-IN, A BIG CONNECTION")
           )}
         </span>
+        {code && question.sticky && (
+          <span
+            className="stage-required-badge"
+            role="note"
+            aria-label="Required. Participants who have not answered must answer before continuing."
+            title="Participants who have not answered must answer before continuing."
+          >
+            <Pin size={18} />
+            Required
+          </span>
+        )}
         <h2 ref={title}>{question.title}</h2>
         {subtitle?.(question)}
       </div>

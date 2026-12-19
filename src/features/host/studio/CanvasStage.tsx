@@ -71,7 +71,10 @@ export function CanvasStage() {
         nameless={isLive ? room.nameless : false}
         index={currentIndex}
         total={questionList.length}
-        reveal={room?.revealed}
+        reveal={
+          room?.revealed &&
+          (room.ended || question.revealMode !== "afterSession")
+        }
         hidden={isLive && room?.hidden}
         totalPlayers={isLive ? room.participants : 0}
         showQr={session.showQr !== false}

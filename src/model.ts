@@ -10,6 +10,7 @@ import {
 } from "./questions/index.ts";
 
 export {
+  canBeRequired,
   canCompete,
   defaultRevealMode,
   defaultVoteColors,
@@ -34,7 +35,7 @@ export type {
   VoteColor,
 } from "./questions/index.ts";
 
-export const revealModes: RevealMode[] = ["live", "onDone"];
+export const revealModes: RevealMode[] = ["live", "onDone", "afterSession"];
 
 export type Session = {
   id: string;
@@ -56,6 +57,8 @@ export type Room = {
   /** Participants receive generated names and the welcome lobby shows only a count. */
   nameless: boolean;
   active: number;
+  /** Participant-specific required questions waiting to be answered before the live slide. */
+  stickyQuestionIds?: string[];
   started: boolean;
   accepting: boolean;
   revealed: boolean;

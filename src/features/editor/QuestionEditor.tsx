@@ -1,11 +1,14 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Modal } from "../../components/Modal";
+import { usePrompt } from "../../components/usePrompt";
 import { canCompete, hasRevealMode, type Question } from "../../model";
+import { traitsOf } from "../../questions";
 import { editorOf } from "../../questions/ui/editorRegistry";
 import { isDraftSavable } from "./editorTypes";
 import { RevealModeEditor } from "./sections/RevealModeEditor";
 import { ScoringOptions } from "./sections/ScoringOptions";
+import { RequiredQuestionEditor } from "./sections/RequiredQuestionEditor";
 import { TitleFields } from "./sections/TitleFields";
 import { TypeSelect } from "./sections/TypeSelect";
 
@@ -21,6 +24,7 @@ export function QuestionEditor({
 }) {
   const [draft, setDraft] = useState(question);
   const [showMore, setShowMore] = useState(false);
+  const { ask, prompt } = usePrompt();
   const section = { draft, setDraft };
   const {
     Title = TitleFields,
@@ -29,7 +33,10 @@ export function QuestionEditor({
   } = editorOf(draft.type);
 
   const hasMoreSettings =
-    canCompete(draft.type) || hasRevealMode(draft.type) || settings.length > 0;
+    canCompete(draft.type) ||
+    hasRevealMode(draft.type) ||
+    traitsOf(draft.type).collectsAnswers ||
+    settings.length > 0;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -37,8 +44,27 @@ export function QuestionEditor({
     onClose();
   }
 
+  async function setRequired(required: boolean) {
+    const scored = traitsOf(draft.type).scored;
+    const shouldAskToHideResults =
+      required && scored && draft.revealMode !== "afterSession";
+    const hideResults = shouldAskToHideResults
+      ? await ask({
+          title: "Change results visibility?",
+          message:
+            "Do you want to change to Don't show result? This will prevent late joiner from seeing the result before playing",
+        })
+      : false;
+    setDraft({
+      ...draft,
+      sticky: required || undefined,
+      ...(hideResults ? { revealMode: "afterSession" } : {}),
+    });
+  }
+
   return (
     <Modal title="Edit question" onClose={onClose}>
+      {prompt}
       <form onSubmit={submit} className="editor-form">
         <TypeSelect {...section} />
         <Title {...section} />
@@ -60,6 +86,12 @@ export function QuestionEditor({
         {hasMoreSettings && showMore && (
           <div id="editor-more-settings" className="editor-more-settings">
             <ScoringOptions {...section} />
+            {traitsOf(draft.type).collectsAnswers && (
+              <RequiredQuestionEditor
+                {...section}
+                onRequiredChange={setRequired}
+              />
+            )}
             {settings.map((Section, index) => (
               <Section key={index} {...section} />
             ))}

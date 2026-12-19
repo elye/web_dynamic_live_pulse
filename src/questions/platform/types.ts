@@ -1,6 +1,6 @@
 /** The shared vocabulary of the question platform. Nothing here knows about a specific question type. */
 
-export type RevealMode = "live" | "onDone";
+export type RevealMode = "live" | "onDone" | "afterSession";
 export type PollDisplay = "list" | "pie" | "stacked" | "bar";
 export type VoteColor = { min: number; color: string };
 
@@ -50,6 +50,8 @@ export type QuestionRecord = {
   matchOptions?: string[];
   /** Match questions, in a running room: the list-B item (by pair index) shown at each position. */
   matchShuffle?: number[];
+  /** Legacy stored flag for required questions asked of late joiners and unanswered participants. */
+  sticky?: boolean;
   /** Name of the player who wrote this question (player-made sessions only). */
   author?: string;
   /** The participant-specific name assigned for a peer praise question. */

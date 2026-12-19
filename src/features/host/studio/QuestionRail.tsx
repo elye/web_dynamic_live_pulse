@@ -1,10 +1,12 @@
 import {
   Check,
+  Clock,
   Copy,
   Eye,
   EyeOff,
   GripVertical,
   ListChecks,
+  Pin,
   Plus,
   Settings2,
   Trash2,
@@ -15,6 +17,7 @@ import { IconButton } from "../../../components/IconButton";
 import { Modal } from "../../../components/Modal";
 import { icons } from "../../../constants/kinds";
 import {
+  canBeRequired,
   createId,
   hasRevealMode,
   labels,
@@ -66,11 +69,25 @@ export function QuestionRail() {
   function setCheckedRevealMode(revealMode: RevealMode) {
     updateSession({
       questions: session.questions.map((item) =>
-        revealCheckedIds.includes(item.id) ? { ...item, revealMode } : item,
+        revealCheckedIds.includes(item.id)
+          ? {
+              ...item,
+              revealMode,
+              ...(!canBeRequired(item) && item.sticky
+                ? { sticky: undefined }
+                : {}),
+            }
+          : item,
       ),
     });
+    const action =
+      revealMode === "live"
+        ? "show live"
+        : revealMode === "afterSession"
+          ? "don't show to participants"
+          : "hide then show";
     setNotice(
-      `${revealCheckedIds.length} ${revealCheckedIds.length === 1 ? "question" : "questions"} set to ${revealMode === "live" ? "show live" : "hide first"}`,
+      `${revealCheckedIds.length} ${revealCheckedIds.length === 1 ? "question" : "questions"} set to ${action}`,
     );
   }
   function deleteChecked() {
@@ -143,8 +160,18 @@ export function QuestionRail() {
               disabled={!revealCheckedIds.length}
               onClick={() => setCheckedRevealMode("onDone")}
             >
-              <EyeOff size={12} />
-              Hide first
+              <Clock className="reveal-icon-hide-then-show" size={12} />
+              Hide then Show
+            </button>
+            <button
+              type="button"
+              className="rail-reveal-selected after-session"
+              title="Keep responses private until the session ends, then show them only to the presenter"
+              disabled={!revealCheckedIds.length}
+              onClick={() => setCheckedRevealMode("afterSession")}
+            >
+              <EyeOff className="reveal-icon-dont-show" size={12} />
+              Don't show
             </button>
             <button
               type="button"
@@ -166,6 +193,12 @@ export function QuestionRail() {
           const isChecked = checkedIds.includes(item.id);
           const revealable = hasRevealMode(item.type);
           const showsLive = item.revealMode === "live";
+          const showsAfterSession = item.revealMode === "afterSession";
+          const revealClass = showsLive
+            ? "live"
+            : showsAfterSession
+              ? "after-session"
+              : "hidden";
           return (
             <div className="question-item" key={item.id}>
               <button
@@ -232,20 +265,43 @@ export function QuestionRail() {
                   {labels[item.type]}
                   {revealable && (
                     <span
-                      className={`thumbnail-reveal ${showsLive ? "live" : "hidden"}`}
+                      className={`thumbnail-reveal ${revealClass}`}
                       role="img"
                       aria-label={
                         showsLive
                           ? "Responses show live"
-                          : "Responses hidden first"
+                          : showsAfterSession
+                            ? "Presenter-only results after session"
+                            : "Responses hidden until shown"
                       }
                       title={
                         showsLive
                           ? "Responses show live"
-                          : "Responses hidden until revealed"
+                          : showsAfterSession
+                            ? "Responses are private until the session ends"
+                            : "Responses hidden until revealed"
                       }
                     >
-                      {showsLive ? <Eye size={12} /> : <EyeOff size={12} />}
+                      {showsLive ? (
+                        <Eye size={12} />
+                      ) : showsAfterSession ? (
+                        <EyeOff className="reveal-icon-dont-show" size={12} />
+                      ) : (
+                        <Clock
+                          className="reveal-icon-hide-then-show"
+                          size={12}
+                        />
+                      )}
+                    </span>
+                  )}
+                  {item.sticky && (
+                    <span
+                      className={`thumbnail-required ${revealClass}`}
+                      role="img"
+                      aria-label="Required question"
+                      title="Must be answered by late joiners and anyone who has not answered"
+                    >
+                      <Pin size={12} />
                     </span>
                   )}
                 </span>

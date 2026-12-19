@@ -79,6 +79,6 @@ export const quiz = defineQuestion({
   prompt: {
     purpose: "Multiple choice quiz with one correct answer. Scored and ranked.",
     rules:
-      'options: 2-6 strings (max 100 characters each). "correct": zero-based index of the right option (REQUIRED). Optional: competitive (boolean, default true = faster answers score more), showRanking (boolean, default true), revealMode ("live" or "onDone", default "onDone"). Optional multiple (boolean, default false): when true, more than one option is correct, "corrects" (array of zero-based indexes, REQUIRED) lists them all, "correct" must be the smallest of them, and players earn points in proportion to the correct options selected (any wrong option selected scores 0).',
+      'options: 2-6 strings (max 100 characters each). "correct": zero-based index of the right option (REQUIRED). Optional: competitive (boolean, default true = faster answers score more), showRanking (boolean, default true), revealMode ("live", "onDone" or "afterSession", default "onDone"; "afterSession" keeps results private until the session ends, then presenter-only). Optional multiple (boolean, default false): when true, more than one option is correct, "corrects" (array of zero-based indexes, REQUIRED) lists them all, "correct" must be the smallest of them, and players earn points in proportion to the correct options selected (any wrong option selected scores 0).',
   },
 });

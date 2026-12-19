@@ -10,6 +10,7 @@ test("session JSON round-trips all question types without credentials, results, 
   original.hostedRooms = [{ code: "123456", token: "private-host-token" }];
   original.questions[0].results = [{ text: "private response", count: 1 }];
   original.questions[1].pollDisplay = "pie";
+  original.questions[0].sticky = true;
   const json = serializeSession(original);
   for (const secret of [
     original.id,
@@ -26,6 +27,7 @@ test("session JSON round-trips all question types without credentials, results, 
   assert.equal(restored.hostedRooms, undefined);
   assert.equal(restored.questions[2].correct, 1);
   assert.equal(restored.questions[1].pollDisplay, "pie");
+  assert.equal(restored.questions[0].sticky, true);
   assert.equal(restored.nameless, true);
   assert.equal(restored.dark, true);
   assert.equal(importSession(serializeSession(newSession())).dark, false);
@@ -66,6 +68,13 @@ test("malformed and invalid backups are rejected without partial imports", () =>
         questions: [{ ...valid.questions[1], pollDisplay: "donut" }],
       },
       /pollDisplay/,
+    ],
+    [
+      {
+        ...valid,
+        questions: [{ ...valid.questions[0], sticky: "yes" }],
+      },
+      /sticky" field must be true or false/,
     ],
   ];
   for (const [input, message] of invalid)

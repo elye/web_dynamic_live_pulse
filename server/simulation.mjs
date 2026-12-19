@@ -129,34 +129,34 @@ export function startSimulation(
   }
 
   function answerDue(time) {
-    const question = room.questions[room.active];
-    if (
-      !question ||
-      !traitsOf(question.type).collectsAnswers ||
-      !room.started ||
-      !room.accepting
-    )
-      return false;
-    const votes = room.votes.get(question.id);
-    // A reset starts a new round, so simulated players answer again.
-    const planKey = `${question.id}:${room.resets?.get(question.id) ?? 0}`;
-    let plan = plans.get(planKey);
-    if (!plan) plans.set(planKey, (plan = new Map()));
-    const allowed = submissionLimit(question);
-    for (const token of bots) {
-      if (plan.has(token)) continue;
-      const given = holdsSeveralSubmissions(question)
-        ? (votes.get(token)?.length ?? 0)
-        : votes.has(token)
-          ? 1
-          : 0;
-      plan.set(token, {
-        at: time + 300 + random() * answerWindow,
-        left: allowed - given,
-      });
-    }
+    if (!room.started || room.ended) return false;
     let changed = false;
-    for (const [token, entry] of plan) {
+    for (const token of bots) {
+      const stickyQuestionId = room.stickyQueues.get(token)?.[0];
+      const question = stickyQuestionId
+        ? room.questions.find((item) => item.id === stickyQuestionId)
+        : room.accepting
+          ? room.questions[room.active]
+          : undefined;
+      if (!question || !traitsOf(question.type).collectsAnswers) continue;
+      const votes = room.votes.get(question.id);
+      // A reset starts a new round, so simulated players answer again.
+      const planKey = `${question.id}:${room.resets?.get(question.id) ?? 0}`;
+      let plan = plans.get(planKey);
+      if (!plan) plans.set(planKey, (plan = new Map()));
+      let entry = plan.get(token);
+      if (!entry) {
+        const given = holdsSeveralSubmissions(question)
+          ? (votes.get(token)?.length ?? 0)
+          : votes.has(token)
+            ? 1
+            : 0;
+        entry = {
+          at: time + 300 + random() * answerWindow,
+          left: submissionLimit(question) - given,
+        };
+        plan.set(token, entry);
+      }
       if (entry.left <= 0 || entry.at > time) continue;
       try {
         submitVote(room, token, question.id, simulatedAnswer(question, random));

@@ -46,7 +46,34 @@ export function useParticipantController() {
   const [upvoteOwner, setUpvoteOwner] = useState({ id: "", round: 0 });
   const [reactionTap, setReactionTap] = useState({ kind: "", count: 0 });
   const live = useLive("audience", joinedCode);
-  const { room, connected, error, setError, submitted, answers, reset } = live;
+  const {
+    room: liveRoom,
+    connected,
+    error,
+    setError,
+    submitted,
+    answers,
+    reset,
+  } = live;
+  const stickyQuestionId = liveRoom?.stickyQuestionIds?.[0];
+  const stickyQuestionIndex = stickyQuestionId
+    ? (liveRoom?.questions.findIndex((item) => item.id === stickyQuestionId) ??
+      -1)
+    : -1;
+  const isStickyBackfill = stickyQuestionIndex >= 0;
+  const room =
+    liveRoom && isStickyBackfill
+      ? {
+          ...liveRoom,
+          active: stickyQuestionIndex,
+          accepting: true,
+          revealed: false,
+          hidden: false,
+          ranking: false,
+          suspense: false,
+          podium: false,
+        }
+      : liveRoom;
   // A host reset starts a new round, which discards the drafts and upvotes of the old one.
   const round = reset.count;
   const answerQuestion = answerOwner.round === round ? answerOwner.id : "";
@@ -290,6 +317,7 @@ export function useParticipantController() {
     submitted,
     answers,
     question,
+    isStickyBackfill,
     currentUpvoted,
     currentAnswer,
     value,

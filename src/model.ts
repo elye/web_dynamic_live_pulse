@@ -56,6 +56,8 @@ export type Room = {
   /** Participants receive generated names and the welcome lobby shows only a count. */
   nameless: boolean;
   active: number;
+  /** Participant-specific sticky questions waiting to be answered before the live slide. */
+  stickyQuestionIds?: string[];
   started: boolean;
   accepting: boolean;
   revealed: boolean;

@@ -24,7 +24,12 @@ const questions = [
     correct: 1,
   },
   { type: "poll", title: "Many?", options: ["A", "B", "C"], multiple: true },
-  { type: "manyoptions", title: "Boxes", options: ["A", "B", "C"], others: true },
+  {
+    type: "manyoptions",
+    title: "Boxes",
+    options: ["A", "B", "C"],
+    others: true,
+  },
   {
     type: "manyoptions",
     title: "Any boxes",
@@ -107,6 +112,78 @@ test("players join over the window, flagged as simulated, and answer every quest
       assert.ok(answered >= 40, `${question.type}: ${answered}`);
     }
     assert.equal(snapshot(room, true).participants, 40);
+  } finally {
+    simulation.stop();
+    rooms.delete(room.code);
+  }
+});
+
+test("simulated players already in the lobby finish a sticky question after the host advances", async () => {
+  const room = createRoom("Sticky rehearsal", [
+    {
+      type: "poll",
+      title: "Sticky question",
+      options: ["A", "B"],
+      sticky: true,
+    },
+    { type: "poll", title: "Live question", options: ["A", "B"] },
+  ]);
+  const simulation = startSimulation(room, 3, {
+    random: () => 0,
+    joinWindow: 0,
+    answerWindow: 0,
+    interval: 5,
+  });
+  try {
+    await wait(20);
+    assert.equal(room.participants.size, 3);
+    assert.ok(
+      [...room.stickyQueues.values()].every((queue) => queue.length === 0),
+    );
+    controlRoom(room, room.hostToken, "start");
+    controlRoom(room, room.hostToken, "select", 1);
+    assert.ok(
+      [...room.stickyQueues.values()].every(
+        (queue) => queue[0] === room.questions[0].id,
+      ),
+    );
+    await wait(1200);
+    assert.equal(room.votes.get(room.questions[0].id).size, 3);
+    assert.equal(room.votes.get(room.questions[1].id).size, 3);
+  } finally {
+    simulation.stop();
+    rooms.delete(room.code);
+  }
+});
+
+test("simulated late joiners complete a sticky question even if the host advances while they are answering", async () => {
+  const room = createRoom("Sticky rehearsal", [
+    {
+      type: "poll",
+      title: "Sticky question",
+      options: ["A", "B"],
+      sticky: true,
+    },
+    { type: "poll", title: "Live question", options: ["A", "B"] },
+  ]);
+  controlRoom(room, room.hostToken, "start");
+  const simulation = startSimulation(room, 3, {
+    random: () => 0,
+    joinWindow: 0,
+    answerWindow: 0,
+    interval: 5,
+  });
+  try {
+    await wait(50);
+    controlRoom(room, room.hostToken, "select", 1);
+    await wait(1200);
+    const stickyVotes = room.votes.get(room.questions[0].id);
+    const liveVotes = room.votes.get(room.questions[1].id);
+    assert.equal(stickyVotes.size, 3);
+    assert.equal(liveVotes.size, 3);
+    assert.ok(
+      [...room.stickyQueues.values()].every((queue) => queue.length === 0),
+    );
   } finally {
     simulation.stop();
     rooms.delete(room.code);

@@ -102,6 +102,10 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
     );
   if (raw.showRanking !== undefined && typeof raw.showRanking !== "boolean")
     throw new Error("Show ranking must be true or false.");
+  if (raw.sticky !== undefined && typeof raw.sticky !== "boolean")
+    throw new Error("Sticky must be true or false.");
+  if (raw.sticky === true && !traits.collectsAnswers)
+    throw new Error("Only questions that accept responses can be sticky.");
   let correct: number | null = null;
   if (taken !== undefined) correct = taken;
   else if (traits.scored) {
@@ -128,6 +132,7 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
           showRanking: raw.showRanking !== false,
         }
       : {}),
+    ...(raw.sticky === true ? { sticky: true } : {}),
     options,
     correct,
   };
@@ -149,6 +154,7 @@ export function serializeQuestion(question: QuestionRecord): RawQuestion {
           showRanking: question.showRanking !== false,
         }
       : {}),
+    ...(question.sticky === true ? { sticky: true } : {}),
     ...(traits.revealMode
       ? { revealMode: question.revealMode ?? traits.defaultRevealMode }
       : {}),

@@ -219,6 +219,9 @@ export function createRoom(title, questions, crowdKind, nameless = false) {
     active: 0,
     started: false,
     accepting: false,
+    presented: new Set(),
+    stickyQueues: new Map(),
+    stickyOpenedAt: new Map(),
     revealed: false,
     /** The host has hidden the live responses of an on-the-fly question. */
     hidden: false,
@@ -303,7 +306,7 @@ function assignNewPeerPraisePlayer(room, token) {
   }
 }
 
-export function joinRoom(room, name, token) {
+export function joinRoom(room, name, token, now = Date.now()) {
   if (token && room.participants.has(token)) {
     const member = room.participants.get(token);
     member.generated ??= room.nameless === true;
@@ -322,6 +325,26 @@ export function joinRoom(room, name, token) {
     nameChanged: false,
   });
   assignNewPeerPraisePlayer(room, memberToken);
+  const stickyQueue = room.started
+    ? [...room.presented]
+        .map((questionId) =>
+          room.questions.find((question) => question.id === questionId),
+        )
+        .filter(
+          (question) =>
+            question?.sticky === true &&
+            traitsOf(question.type).collectsAnswers &&
+            !room.votes.get(question.id).has(memberToken),
+        )
+        .map((question) => question.id)
+    : [];
+  room.stickyQueues.set(memberToken, stickyQueue);
+  if (stickyQueue.length) {
+    const questionId = stickyQueue[0];
+    const questionTimes = room.stickyOpenedAt.get(questionId) ?? new Map();
+    questionTimes.set(memberToken, now);
+    room.stickyOpenedAt.set(questionId, questionTimes);
+  }
   return memberToken;
 }
 
@@ -394,14 +417,21 @@ function buildCrowdQuestions(room) {
 export function submitVote(room, token, questionId, value, now = Date.now()) {
   if (!room.participants.has(token))
     throw new Error("Join the room before responding.");
-  const question = room.questions[room.active];
-  if (!traitsOf(question.type).collectsAnswers)
+  const stickyQueue = room.stickyQueues.get(token) ?? [];
+  if (stickyQueue.length && stickyQueue[0] !== questionId)
+    throw new Error("Answer the sticky question first.");
+  const stickyBackfill = stickyQueue[0] === questionId;
+  const question = stickyBackfill
+    ? room.questions.find((item) => item.id === questionId)
+    : room.questions[room.active];
+  if (!question || !traitsOf(question.type).collectsAnswers)
     throw new Error("This slide does not accept responses.");
   if (
     !room.started ||
     room.ended ||
-    !room.accepting ||
-    question.id !== questionId
+    (stickyBackfill
+      ? question.sticky !== true || !room.presented.has(question.id)
+      : !room.accepting || question.id !== questionId)
   )
     throw new Error("This question is no longer accepting responses.");
   const votes = room.votes.get(question.id);
@@ -415,6 +445,20 @@ export function submitVote(room, token, questionId, value, now = Date.now()) {
     votes.set(token, parseAnswer(question, value));
   }
   room.answeredAt.get(question.id).set(token, now);
+  if (
+    stickyBackfill &&
+    (!holdsSeveralSubmissions(question) ||
+      votes.get(token).length >= submissionLimit(question))
+  ) {
+    stickyQueue.shift();
+    const nextStickyQuestionId = stickyQueue[0];
+    if (nextStickyQuestionId) {
+      const questionTimes =
+        room.stickyOpenedAt.get(nextStickyQuestionId) ?? new Map();
+      questionTimes.set(token, now);
+      room.stickyOpenedAt.set(nextStickyQuestionId, questionTimes);
+    }
+  }
 }
 
 /** Remembers when a question first started accepting answers; later resumes keep the original time. */
@@ -436,7 +480,9 @@ export function scoreAnswer(room, question, token) {
   if (!share) return 0;
   let points = 1000;
   if (question.competitive) {
-    const opened = room.openedAt.get(question.id);
+    const opened =
+      room.stickyOpenedAt.get(question.id)?.get(token) ??
+      room.openedAt.get(question.id);
     const answered = room.answeredAt.get(question.id).get(token);
     const elapsed =
       opened === undefined || answered === undefined
@@ -452,14 +498,21 @@ export function scoreAnswer(room, question, token) {
 export function submitUpvote(room, token, questionId, entrantToken) {
   if (!room.participants.has(token))
     throw new Error("Join the room before responding.");
-  const question = room.questions[room.active];
-  if (!traitsOf(question.type).upvotes)
+  const stickyQueue = room.stickyQueues.get(token) ?? [];
+  if (stickyQueue.length && stickyQueue[0] !== questionId)
+    throw new Error("Answer the sticky question first.");
+  const stickyBackfill = stickyQueue[0] === questionId;
+  const question = stickyBackfill
+    ? room.questions.find((item) => item.id === questionId)
+    : room.questions[room.active];
+  if (!question || !traitsOf(question.type).upvotes)
     throw new Error("This question does not accept upvotes.");
   if (
     !room.started ||
     room.ended ||
-    !room.accepting ||
-    question.id !== questionId
+    (stickyBackfill
+      ? question.sticky !== true || !room.presented.has(question.id)
+      : !room.accepting || question.id !== questionId)
   )
     throw new Error("This question is no longer accepting responses.");
   const votes = room.votes.get(question.id);
@@ -495,6 +548,28 @@ export function reactRoom(room, token, now = Date.now()) {
   return true;
 }
 
+function queueUnansweredStickyQuestion(room, question, now) {
+  if (question.sticky !== true || !traitsOf(question.type).collectsAnswers)
+    return;
+  for (const memberToken of room.participants.keys()) {
+    const votes = room.votes.get(question.id);
+    const answered = holdsSeveralSubmissions(question)
+      ? (votes.get(memberToken)?.length ?? 0) >= submissionLimit(question)
+      : votes.has(memberToken);
+    if (answered) continue;
+    const queue = room.stickyQueues.get(memberToken) ?? [];
+    if (queue.includes(question.id)) continue;
+    const wasEmpty = queue.length === 0;
+    queue.push(question.id);
+    room.stickyQueues.set(memberToken, queue);
+    if (wasEmpty) {
+      const questionTimes = room.stickyOpenedAt.get(question.id) ?? new Map();
+      questionTimes.set(memberToken, now);
+      room.stickyOpenedAt.set(question.id, questionTimes);
+    }
+  }
+}
+
 export function controlRoom(room, token, action, index, now = Date.now()) {
   authorize(room, token);
   if (room.ended)
@@ -523,6 +598,7 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
     }
     room.started = true;
     room.active = 0;
+    room.presented.add(room.questions[room.active].id);
     for (const question of room.questions)
       if (traitsOf(question.type).assignsTargets)
         assignPeerPraiseTargets(room, question);
@@ -531,7 +607,10 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
   } else if (action === "select") {
     if (!Number.isInteger(index) || index < 0 || index >= room.questions.length)
       throw new Error("Question not found.");
+    if (index !== room.active)
+      queueUnansweredStickyQuestion(room, room.questions[room.active], now);
     room.active = index;
+    room.presented.add(room.questions[room.active].id);
     room.accepting = traitsOf(room.questions[room.active].type).collectsAnswers;
     room.revealed = false;
     room.hidden = false;
@@ -558,6 +637,11 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
     room.upvotes.get(current.id).clear();
     room.answeredAt.get(current.id).clear();
     room.openedAt.delete(current.id);
+    const stickyTimes = new Map();
+    for (const [memberToken, questionIds] of room.stickyQueues)
+      if (questionIds.includes(current.id)) stickyTimes.set(memberToken, now);
+    if (stickyTimes.size) room.stickyOpenedAt.set(current.id, stickyTimes);
+    else room.stickyOpenedAt.delete(current.id);
     room.resets.set(current.id, (room.resets.get(current.id) ?? 0) + 1);
     room.accepting = true;
     room.revealed = false;
@@ -655,6 +739,8 @@ export function snapshot(room, host = false, token) {
     title: room.title,
     nameless: room.nameless === true,
     active: room.active,
+    stickyQuestionIds:
+      !host && token ? [...(room.stickyQueues.get(token) ?? [])] : [],
     started: room.started,
     accepting: room.accepting,
     revealed: room.revealed,
@@ -691,7 +777,8 @@ export function snapshot(room, host = false, token) {
       const assignedTo =
         !host &&
         token &&
-        index === room.active &&
+        (index === room.active ||
+          room.stickyQueues.get(token)?.[0] === question.id) &&
         traitsOf(question.type).assignsTargets
           ? room.participants.get(
               room.peerPraiseTargets.get(question.id)?.get(token),

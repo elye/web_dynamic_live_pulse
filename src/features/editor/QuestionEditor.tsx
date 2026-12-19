@@ -2,10 +2,12 @@ import { Check, ChevronDown } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Modal } from "../../components/Modal";
 import { canCompete, hasRevealMode, type Question } from "../../model";
+import { traitsOf } from "../../questions";
 import { editorOf } from "../../questions/ui/editorRegistry";
 import { isDraftSavable } from "./editorTypes";
 import { RevealModeEditor } from "./sections/RevealModeEditor";
 import { ScoringOptions } from "./sections/ScoringOptions";
+import { StickyQuestionEditor } from "./sections/StickyQuestionEditor";
 import { TitleFields } from "./sections/TitleFields";
 import { TypeSelect } from "./sections/TypeSelect";
 
@@ -29,7 +31,10 @@ export function QuestionEditor({
   } = editorOf(draft.type);
 
   const hasMoreSettings =
-    canCompete(draft.type) || hasRevealMode(draft.type) || settings.length > 0;
+    canCompete(draft.type) ||
+    hasRevealMode(draft.type) ||
+    traitsOf(draft.type).collectsAnswers ||
+    settings.length > 0;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -60,6 +65,9 @@ export function QuestionEditor({
         {hasMoreSettings && showMore && (
           <div id="editor-more-settings" className="editor-more-settings">
             <ScoringOptions {...section} />
+            {traitsOf(draft.type).collectsAnswers && (
+              <StickyQuestionEditor {...section} />
+            )}
             {settings.map((Section, index) => (
               <Section key={index} {...section} />
             ))}

@@ -102,7 +102,8 @@ EVERY QUESTION HAS
 - "title": string (1-200 characters)
 - "options": string[] (rules depend on the type)
 - "correct": number | null (rules depend on the type)
-Other fields depend on the type, as listed below. Only use the fields a type lists.
+- Optional "sticky": true on any response-collecting question to ask it to first-time participants who join after it has been presented. If the user asks for several sticky questions, participants get them in presentation order before the current question.
+Other type-specific fields depend on the type, as listed below. Only use the fields a type lists, plus the optional "sticky" field.
 
 SLIDE TYPES (${allKinds.length} available)
 ${types}

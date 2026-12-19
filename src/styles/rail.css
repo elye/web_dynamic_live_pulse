@@ -94,6 +94,16 @@
   opacity: 0.45;
 }
 
+.thumbnail-sticky {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: #e8eee4;
+  color: #386a4e;
+}
+
 .thumbnail-reveal {
   display: inline-flex;
   align-items: center;

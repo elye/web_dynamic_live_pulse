@@ -50,6 +50,8 @@ export type QuestionRecord = {
   matchOptions?: string[];
   /** Match questions, in a running room: the list-B item (by pair index) shown at each position. */
   matchShuffle?: number[];
+  /** Ask first-time participants who join after this question has been presented. */
+  sticky?: boolean;
   /** Name of the player who wrote this question (player-made sessions only). */
   author?: string;
   /** The participant-specific name assigned for a peer praise question. */

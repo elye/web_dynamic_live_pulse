@@ -46,17 +46,20 @@ export function QuestionEditor({
 
   async function setRequired(required: boolean) {
     const scored = traitsOf(draft.type).scored;
-    if (required && scored && draft.revealMode !== "afterSession") {
-      const confirmed = await ask({
-        title: "Change results visibility?",
-        message:
-          "Do you want to change to Don't show result? This will prevent late joiner from seeing the result before playing",
-      });
-      if (!confirmed) return;
-      setDraft({ ...draft, sticky: true, revealMode: "afterSession" });
-      return;
-    }
-    setDraft({ ...draft, sticky: required || undefined });
+    const shouldAskToHideResults =
+      required && scored && draft.revealMode !== "afterSession";
+    const hideResults = shouldAskToHideResults
+      ? await ask({
+          title: "Change results visibility?",
+          message:
+            "Do you want to change to Don't show result? This will prevent late joiner from seeing the result before playing",
+        })
+      : false;
+    setDraft({
+      ...draft,
+      sticky: required || undefined,
+      ...(hideResults ? { revealMode: "afterSession" } : {}),
+    });
   }
 
   return (

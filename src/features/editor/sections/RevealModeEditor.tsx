@@ -1,18 +1,11 @@
 import { Clock, Eye, EyeOff } from "lucide-react";
 import { hasRevealMode, type RevealMode } from "../../../model";
-import { traitsOf } from "../../../questions";
 import type { EditorSectionProps } from "../editorTypes";
 
 export function RevealModeEditor({ draft, setDraft }: EditorSectionProps) {
   if (!hasRevealMode(draft.type)) return null;
   function setMode(revealMode: RevealMode) {
-    setDraft({
-      ...draft,
-      revealMode,
-      ...(traitsOf(draft.type).scored && revealMode !== "afterSession"
-        ? { sticky: undefined }
-        : {}),
-    });
+    setDraft({ ...draft, revealMode });
   }
   return (
     <fieldset className="reveal-mode-editor">

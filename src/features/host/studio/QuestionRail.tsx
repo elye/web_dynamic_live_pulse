@@ -73,7 +73,7 @@ export function QuestionRail() {
           ? {
               ...item,
               revealMode,
-              ...(!canBeRequired({ type: item.type, revealMode }) && item.sticky
+              ...(!canBeRequired(item) && item.sticky
                 ? { sticky: undefined }
                 : {}),
             }

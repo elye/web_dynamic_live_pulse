@@ -126,15 +126,29 @@ test("new participants answer previously presented required questions before ret
   rooms.delete(room.code);
 });
 
-test("scored questions without after-session mode cannot be marked required", () => {
-  const room = createRoom("Scored questions are never sticky", [
-    { type: "quiz", title: "Scored", options: ["A", "B"], correct: 1, sticky: true },
+test("scored questions in live mode remain required after the presenter advances", () => {
+  const room = createRoom("Scored required questions", [
+    {
+      type: "quiz",
+      title: "Scored",
+      options: ["A", "B"],
+      correct: 1,
+      revealMode: "live",
+      sticky: true,
+    },
     { type: "poll", title: "Current", options: ["A", "B"] },
   ]);
   const player = joinRoom(room, "Player");
-  assert.equal(room.questions[0].sticky, undefined);
   controlRoom(room, room.hostToken, "start");
   controlRoom(room, room.hostToken, "select", 1);
+  assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, [
+    room.questions[0].id,
+  ]);
+  assert.throws(
+    () => submitVote(room, player, room.questions[1].id, 0),
+    /required question first/,
+  );
+  submitVote(room, player, room.questions[0].id, 1);
   assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, []);
   rooms.delete(room.code);
 });

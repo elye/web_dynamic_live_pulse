@@ -33,15 +33,8 @@ export const traitsOf = (type: string) =>
 export const hasRevealMode = (type: string) => traitsOf(type).revealMode;
 /** Only questions with a correct answer can be scored and ranked. */
 export const canCompete = (type: string) => traitsOf(type).scored;
-export const canBeRequired = (
-  question: Pick<QuestionRecord, "type" | "revealMode">,
-) => {
-  const traits = traitsOf(question.type);
-  return (
-    traits.collectsAnswers &&
-    (!traits.scored || question.revealMode === "afterSession")
-  );
-};
+export const canBeRequired = (question: Pick<QuestionRecord, "type">) =>
+  traitsOf(question.type).collectsAnswers;
 export const defaultRevealMode = (type: string) =>
   traitsOf(type).defaultRevealMode;
 
@@ -141,8 +134,7 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
           showRanking: raw.showRanking !== false,
         }
       : {}),
-    ...(raw.sticky === true &&
-    canBeRequired({ type: definition.kind, revealMode })
+    ...(raw.sticky === true && canBeRequired({ type: definition.kind })
       ? { sticky: true }
       : {}),
     options,

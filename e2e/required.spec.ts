@@ -1,7 +1,7 @@
 import { expect, test } from "./helpers/test";
 import { gotoStudio } from "./helpers/studio";
 
-test("requiring scored questions switches to don't show while other modes remain available", async ({
+test("scored questions can stay required in every reveal mode", async ({
   page,
 }) => {
   await gotoStudio(page);
@@ -37,14 +37,14 @@ test("requiring scored questions switches to don't show while other modes remain
       }),
     );
   expect(iconAlignment.every((difference) => difference < 1)).toBe(true);
+  const noShowMode = page.getByRole("radio", { name: /Don't show/ });
+  const hideThenShowMode = page.getByRole("radio", { name: /Hide then Show/ });
+  const liveMode = page.getByRole("radio", { name: /Show on the fly/ });
   const editorDialog = page.getByRole("dialog", { name: "Edit question" });
   const initialDialogHeight = await editorDialog.evaluate(
     (dialog) => dialog.getBoundingClientRect().height,
   );
 
-  const noShowMode = page.getByRole("radio", { name: /Don't show/ });
-  const hideThenShowMode = page.getByRole("radio", { name: /Hide then Show/ });
-  const liveMode = page.getByRole("radio", { name: /Show on the fly/ });
   await requiredCheckbox.click();
   const prompt = page.getByRole("alertdialog");
   await expect(prompt).toBeVisible();
@@ -54,7 +54,6 @@ test("requiring scored questions switches to don't show while other modes remain
   await expect(
     prompt.getByRole("button", { name: "No", exact: true }),
   ).toBeFocused();
-  await expect(hideThenShowMode).toBeChecked();
   const dialogHeightWithPrompt = await editorDialog.evaluate(
     (dialog) => dialog.getBoundingClientRect().height,
   );
@@ -63,23 +62,23 @@ test("requiring scored questions switches to don't show while other modes remain
   );
   await prompt.getByRole("button", { name: "No", exact: true }).click();
   await expect(prompt).toHaveCount(0);
-  await expect(requiredCheckbox).not.toBeChecked();
+  await expect(requiredCheckbox).toBeChecked();
   await expect(hideThenShowMode).toBeChecked();
+  await expect(noShowMode).not.toBeChecked();
 
+  for (const mode of [liveMode, noShowMode, hideThenShowMode]) {
+    await mode.check();
+    await expect(requiredCheckbox).toBeChecked();
+  }
+
+  await liveMode.check();
   await requiredCheckbox.click();
+  await expect(requiredCheckbox).not.toBeChecked();
+  await requiredCheckbox.click();
+  await expect(prompt).toBeVisible();
   await prompt.getByRole("button", { name: "Yes", exact: true }).click();
   await expect(noShowMode).toBeChecked();
   await expect(requiredCheckbox).toBeChecked();
-
-  await expect(hideThenShowMode).toBeEnabled();
-  await expect(liveMode).toBeEnabled();
-  await hideThenShowMode.check();
-  await expect(requiredCheckbox).not.toBeChecked();
-  await liveMode.check();
-  await expect(requiredCheckbox).not.toBeChecked();
-  await requiredCheckbox.click();
-  await prompt.getByRole("button", { name: "Yes", exact: true }).click();
-  await expect(noShowMode).toBeChecked();
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();
@@ -105,6 +104,9 @@ test("requiring scored questions switches to don't show while other modes remain
     .getByRole("button", { name: "More settings", exact: true })
     .click();
   await page.getByRole("radio", { name: /Hide then Show/ }).check();
+  await expect(
+    page.getByRole("checkbox", { name: "Require an answer", exact: true }),
+  ).toBeChecked();
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();

@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import {
   aggregateResults,
   authoredQuestion,
+  canBeRequired,
   canCompete,
   concealedFields,
   hasRevealMode,
@@ -333,8 +334,7 @@ export function joinRoom(room, name, token, now = Date.now()) {
         .filter(
           (question) =>
             question?.sticky === true &&
-            traitsOf(question.type).collectsAnswers &&
-            !traitsOf(question.type).scored &&
+            canBeRequired(question) &&
             !room.votes.get(question.id).has(memberToken),
         )
         .map((question) => question.id)
@@ -550,9 +550,7 @@ export function reactRoom(room, token, now = Date.now()) {
 }
 
 function queueUnansweredStickyQuestion(room, question, now) {
-  const traits = traitsOf(question.type);
-  if (question.sticky !== true || !traits.collectsAnswers || traits.scored)
-    return;
+  if (question.sticky !== true || !canBeRequired(question)) return;
   for (const memberToken of room.participants.keys()) {
     const votes = room.votes.get(question.id);
     const answered = holdsSeveralSubmissions(question)
@@ -658,8 +656,13 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
       throw new Error("This question has no responses to hide.");
     room.hidden = action === "hide";
   } else if (action === "reveal") {
-    if (!traitsOf(room.questions[room.active].type).collectsAnswers)
+    const question = room.questions[room.active];
+    if (!traitsOf(question.type).collectsAnswers)
       throw new Error("This slide has no results to reveal.");
+    if (question.revealMode === "afterSession")
+      throw new Error(
+        "These results are available to the presenter after the session ends.",
+      );
     room.revealed = true;
     room.hidden = false;
     room.accepting = false;
@@ -786,8 +789,20 @@ export function snapshot(room, host = false, token) {
               room.peerPraiseTargets.get(question.id)?.get(token),
             )?.name
           : undefined;
-      const unveiled =
-        host || (room.revealed && (index === room.active || room.ended));
+      const privateUntilEnd = question.revealMode === "afterSession";
+      const revealedToPlayers =
+        !privateUntilEnd &&
+        room.revealed &&
+        (index === room.active || room.ended);
+      const unveiled = host || revealedToPlayers;
+      const showResults = host
+        ? !privateUntilEnd || room.ended
+        : !privateUntilEnd &&
+          (traitsOf(question.type).resultsAlwaysVisible ||
+            (question.revealMode === "live" &&
+              index === room.active &&
+              !room.hidden) ||
+            (room.revealed && (index === room.active || room.ended)));
       return {
         ...question,
         ...(unveiled ? {} : concealedFields(question)),
@@ -795,10 +810,7 @@ export function snapshot(room, host = false, token) {
         correct: unveiled ? question.correct : null,
         ...(question.corrects
           ? {
-              corrects:
-                host || (room.revealed && (index === room.active || room.ended))
-                  ? question.corrects
-                  : [],
+              corrects: unveiled ? question.corrects : [],
             }
           : {}),
         responses: [...room.votes.get(question.id).values()].reduce(
@@ -806,15 +818,7 @@ export function snapshot(room, host = false, token) {
             total + (holdsSeveralSubmissions(question) ? stored.length : 1),
           0,
         ),
-        results:
-          host ||
-          traitsOf(question.type).resultsAlwaysVisible ||
-          (question.revealMode === "live" &&
-            index === room.active &&
-            !room.hidden) ||
-          (room.revealed && (index === room.active || room.ended))
-            ? results(room, question)
-            : [],
+        results: showResults ? results(room, question) : [],
       };
     }),
   };

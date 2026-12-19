@@ -41,6 +41,7 @@ export function LiveControls() {
       )}
       {traits.collectsAnswers &&
         !traits.resultsAlwaysVisible &&
+        question.revealMode !== "afterSession" &&
         (question.revealMode === "live" && !room.revealed ? (
           <button
             className="button secondary"

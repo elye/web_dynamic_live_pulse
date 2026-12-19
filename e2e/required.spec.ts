@@ -1,6 +1,60 @@
 import { expect, test } from "./helpers/test";
 import { gotoStudio } from "./helpers/studio";
 
+test("scored questions can be required only in after-session mode", async ({
+  page,
+}) => {
+  await gotoStudio(page);
+  await page
+    .getByRole("button", { name: "Edit question", exact: true })
+    .click();
+  await page.getByLabel("Question type").selectOption("quiz");
+  await page
+    .getByRole("button", { name: "More settings", exact: true })
+    .click();
+  await expect(
+    page.getByRole("checkbox", { name: "Require an answer" }),
+  ).toHaveCount(0);
+  await expect(
+    page.locator(".reveal-mode-editor .reveal-icon-hide-then-show"),
+  ).toHaveCSS("color", "rgb(194, 65, 12)");
+  await expect(
+    page.locator(".reveal-mode-editor .reveal-icon-dont-show"),
+  ).toHaveCSS("color", "rgb(178, 58, 42)");
+  const iconAlignment = await page
+    .locator(".reveal-mode-editor b svg")
+    .evaluateAll((icons) =>
+      icons.map((icon) => {
+        const iconBounds = icon.getBoundingClientRect();
+        const titleBounds = icon.parentElement!.getBoundingClientRect();
+        return Math.abs(
+          iconBounds.y +
+            iconBounds.height / 2 -
+            (titleBounds.y + titleBounds.height / 2),
+        );
+      }),
+    );
+  expect(iconAlignment.every((difference) => difference < 1)).toBe(true);
+  await page.getByRole("radio", { name: /Don't show/ }).check();
+  await page.getByRole("checkbox", { name: "Require an answer" }).check();
+  await page
+    .getByRole("button", { name: "Save question", exact: true })
+    .click();
+  await expect(page.locator(".thumbnail-required")).toHaveCount(1);
+  await expect(page.locator(".thumbnail-reveal.after-session")).toHaveAttribute(
+    "aria-label",
+    "Presenter-only results after session",
+  );
+  await expect(page.locator(".thumbnail-reveal.after-session")).toHaveCSS(
+    "background-color",
+    "rgb(248, 217, 212)",
+  );
+  await expect(page.locator(".thumbnail-reveal.after-session")).toHaveCSS(
+    "color",
+    "rgb(178, 58, 42)",
+  );
+});
+
 test("participants who miss a required question can answer it after the host advances", async ({
   page,
   browser,

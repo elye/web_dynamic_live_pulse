@@ -1,6 +1,6 @@
 /** The shared vocabulary of the question platform. Nothing here knows about a specific question type. */
 
-export type RevealMode = "live" | "onDone";
+export type RevealMode = "live" | "onDone" | "afterSession";
 export type PollDisplay = "list" | "pie" | "stacked" | "bar";
 export type VoteColor = { min: number; color: string };
 

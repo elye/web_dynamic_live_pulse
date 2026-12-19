@@ -90,6 +90,18 @@
   color: #b23a2a;
 }
 
+.rail-reveal-selected.after-session {
+  background: #e8e2f6;
+  border-color: #c9bce8;
+  color: #6849a3;
+}
+
+.thumbnail-reveal.after-session,
+.thumbnail-required.after-session {
+  background: #f8d9d4;
+  color: #b23a2a;
+}
+
 .rail-reveal-selected:disabled {
   opacity: 0.45;
 }
@@ -119,8 +131,8 @@
 
 .thumbnail-reveal.hidden,
 .thumbnail-required.hidden {
-  background: #f8d9d4;
-  color: #b23a2a;
+  background: #ffedd5;
+  color: #c2410c;
 }
 
 .rail-delete-selected {

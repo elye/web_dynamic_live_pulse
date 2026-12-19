@@ -10,6 +10,7 @@ import {
 } from "./questions/index.ts";
 
 export {
+  canBeRequired,
   canCompete,
   defaultRevealMode,
   defaultVoteColors,
@@ -34,7 +35,7 @@ export type {
   VoteColor,
 } from "./questions/index.ts";
 
-export const revealModes: RevealMode[] = ["live", "onDone"];
+export const revealModes: RevealMode[] = ["live", "onDone", "afterSession"];
 
 export type Session = {
   id: string;

@@ -27,7 +27,7 @@ test("selected questions can be deleted in bulk", async ({ page }) => {
   await expect(thumbnails).toHaveCount(1);
 });
 
-test("selected questions can switch between hide first and show live", async ({
+test("selected questions can switch between hide then show and show live", async ({
   page,
 }) => {
   await gotoStudio(page);
@@ -37,19 +37,29 @@ test("selected questions can switch between hide first and show live", async ({
 
   await page.getByRole("button", { name: "Show live", exact: true }).click();
   await expect(
-    page.getByRole("img", { name: "Responses hidden first" }),
+    page.getByRole("img", { name: "Responses hidden until shown" }),
   ).toHaveCount(0);
   const live = await page
     .getByRole("img", { name: "Responses show live" })
     .count();
   expect(live).toBeGreaterThan(0);
 
-  await page.getByRole("button", { name: "Hide first", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Hide then Show", exact: true })
+    .click();
   await expect(
     page.getByRole("img", { name: "Responses show live" }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("img", { name: "Responses hidden first" }),
+    page.getByRole("img", { name: "Responses hidden until shown" }),
   ).toHaveCount(live);
+  await expect(page.locator(".thumbnail-reveal.hidden").first()).toHaveCSS(
+    "background-color",
+    "rgb(255, 237, 213)",
+  );
+  await expect(page.locator(".thumbnail-reveal.hidden").first()).toHaveCSS(
+    "color",
+    "rgb(194, 65, 12)",
+  );
   await expect(thumbnails.first()).toBeVisible();
 });

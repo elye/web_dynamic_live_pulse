@@ -102,19 +102,30 @@ for (const kind of kinds) {
   });
 }
 
-test("legacy scored sticky flags are ignored on import and export", () => {
+test("scored questions can be required only in after-session mode", () => {
   const quiz = createQuestion("quiz", newId);
-  const session = JSON.parse(
+  const hiddenSession = JSON.parse(
     serializeSession({ ...newSession("blank"), questions: [quiz] }),
   );
-  session.questions[0].sticky = true;
-
-  const imported = importSession(JSON.stringify(session));
-  assert.equal(imported.questions[0].sticky, undefined);
+  hiddenSession.questions[0].sticky = true;
+  const hiddenImport = importSession(JSON.stringify(hiddenSession));
+  assert.equal(hiddenImport.questions[0].sticky, undefined);
   assert.equal(
-    JSON.parse(serializeSession(imported)).questions[0].sticky,
+    JSON.parse(serializeSession(hiddenImport)).questions[0].sticky,
     undefined,
   );
+
+  const requiredQuiz = {
+    ...createQuestion("quiz", newId),
+    revealMode: "afterSession",
+    sticky: true,
+  };
+  const requiredSession = JSON.parse(
+    serializeSession({ ...newSession("blank"), questions: [requiredQuiz] }),
+  );
+  const requiredImport = importSession(JSON.stringify(requiredSession));
+  assert.equal(requiredImport.questions[0].sticky, true);
+  assert.equal(requiredImport.questions[0].revealMode, "afterSession");
 });
 
 for (const kind of kinds) {

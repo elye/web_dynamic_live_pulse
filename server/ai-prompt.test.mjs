@@ -47,7 +47,8 @@ test("AI prompt documents required questions and explains surveys vs quizzes", (
     prompt.includes('Optional "sticky": true is the compatibility field'),
   );
   assert.ok(prompt.includes("**Required** question"));
-  assert.ok(prompt.includes("Never set it on a scored question."));
+  assert.ok(prompt.includes('"revealMode" is "afterSession"'));
+  assert.ok(prompt.includes('"afterSession"'));
   assert.ok(prompt.includes("presentation order before the current question"));
   assert.ok(prompt.includes("SURVEY vs QUIZ"));
   const { survey, quiz } = kindCategories();

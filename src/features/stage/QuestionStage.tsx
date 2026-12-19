@@ -44,9 +44,12 @@ export function QuestionStage({
   useFitLines(title, ".slide-only", 2, 28, 56, question.title);
   const { eyebrow, subtitle } = metaOf(question.type);
   const traits = traitsOf(question.type);
-  const hiddenNote = hidden
-    ? "The host has hidden the responses for now."
-    : "Results stay hidden until the host clicks Reveal results.";
+  const hiddenNote =
+    question.revealMode === "afterSession"
+      ? "Responses stay private during the session and are available to the presenter once it ends."
+      : hidden
+        ? "The host has hidden the responses for now."
+        : "Results stay hidden until the host clicks Reveal results.";
   const responseSummary = `${question.responses || 0} of ${totalPlayers} ${totalPlayers === 1 ? "player" : "players"} responded`;
   return (
     <section

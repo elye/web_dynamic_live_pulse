@@ -1,7 +1,12 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Modal } from "../../components/Modal";
-import { canCompete, hasRevealMode, type Question } from "../../model";
+import {
+  canBeRequired,
+  canCompete,
+  hasRevealMode,
+  type Question,
+} from "../../model";
 import { traitsOf } from "../../questions";
 import { editorOf } from "../../questions/ui/editorRegistry";
 import { isDraftSavable } from "./editorTypes";
@@ -65,10 +70,7 @@ export function QuestionEditor({
         {hasMoreSettings && showMore && (
           <div id="editor-more-settings" className="editor-more-settings">
             <ScoringOptions {...section} />
-            {traitsOf(draft.type).collectsAnswers &&
-              !traitsOf(draft.type).scored && (
-                <RequiredQuestionEditor {...section} />
-              )}
+            {canBeRequired(draft) && <RequiredQuestionEditor {...section} />}
             {settings.map((Section, index) => (
               <Section key={index} {...section} />
             ))}

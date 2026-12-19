@@ -365,9 +365,23 @@ textarea {
   gap: 2px;
 }
 
+.reveal-mode-editor b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .reveal-mode-editor small {
   font-size: 11px;
   opacity: 0.65;
+}
+
+.reveal-icon-hide-then-show {
+  color: #c2410c;
+}
+
+.reveal-icon-dont-show {
+  color: #b23a2a;
 }
 
 .competitive-toggle {

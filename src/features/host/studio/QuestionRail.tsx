@@ -231,16 +231,6 @@ export function QuestionRail() {
                 <span className="thumbnail-caption">
                   <Icon size={13} />
                   {labels[item.type]}
-                  {item.sticky && (
-                    <span
-                      className="thumbnail-sticky"
-                      role="img"
-                      aria-label="Sticky question"
-                      title="Asked to late joiners"
-                    >
-                      <Pin size={12} />
-                    </span>
-                  )}
                   {revealable && (
                     <span
                       className={`thumbnail-reveal ${showsLive ? "live" : "hidden"}`}
@@ -257,6 +247,16 @@ export function QuestionRail() {
                       }
                     >
                       {showsLive ? <Eye size={12} /> : <EyeOff size={12} />}
+                    </span>
+                  )}
+                  {item.sticky && (
+                    <span
+                      className={`thumbnail-sticky ${showsLive ? "live" : "hidden"}`}
+                      role="img"
+                      aria-label="Sticky question"
+                      title="Shown to late joiners and anyone who has not answered"
+                    >
+                      <Pin size={12} />
                     </span>
                   )}
                 </span>

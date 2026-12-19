@@ -100,8 +100,6 @@
   justify-content: center;
   padding: 2px 4px;
   border-radius: 999px;
-  background: #e8eee4;
-  color: #386a4e;
 }
 
 .thumbnail-reveal {
@@ -113,12 +111,14 @@
   border-radius: 999px;
 }
 
-.thumbnail-reveal.live {
+.thumbnail-reveal.live,
+.thumbnail-sticky.live {
   background: #d8f0d4;
   color: #2f7a2a;
 }
 
-.thumbnail-reveal.hidden {
+.thumbnail-reveal.hidden,
+.thumbnail-sticky.hidden {
   background: #f8d9d4;
   color: #b23a2a;
 }

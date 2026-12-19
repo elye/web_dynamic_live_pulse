@@ -60,7 +60,8 @@ export function useParticipantController() {
     ? (liveRoom?.questions.findIndex((item) => item.id === stickyQuestionId) ??
       -1)
     : -1;
-  const isStickyBackfill = stickyQuestionIndex >= 0;
+  const isStickyBackfill =
+    stickyQuestionIndex >= 0 && stickyQuestionIndex !== liveRoom?.active;
   const room =
     liveRoom && isStickyBackfill
       ? {

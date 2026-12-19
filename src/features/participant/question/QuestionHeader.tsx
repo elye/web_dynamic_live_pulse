@@ -1,3 +1,4 @@
+import { Pin } from "lucide-react";
 import { canCompete, labels } from "../../../model";
 import { inputOf } from "../../../questions/ui/inputRegistry";
 import { useParticipant } from "../ParticipantContext";
@@ -26,7 +27,15 @@ export function QuestionHeader({ finale = false }: { finale?: boolean }) {
       {finale ? null : (
         <>
           <span className="eyebrow">
-            {isStickyBackfill && <>STICKY QUESTION · </>}
+            {question.sticky && (
+              <span
+                className={`participant-sticky-status ${isStickyBackfill ? "previous" : "current"}`}
+                role="status"
+              >
+                <Pin size={11} />
+                {isStickyBackfill ? "Presented" : "Current"}
+              </span>
+            )}
             QUESTION {room.active + 1} OF {room.questions.length} ·{" "}
             {labels[question.type]}
           </span>

@@ -44,6 +44,7 @@ test("participants who miss a sticky question can answer it after the host advan
     await page
       .getByRole("button", { name: "Start questions", exact: true })
       .click();
+    await expect(participant.getByRole("status")).toHaveText("Current");
     await page
       .getByRole("button", { name: "Next question", exact: true })
       .last()
@@ -54,9 +55,7 @@ test("participants who miss a sticky question can answer it after the host advan
         exact: true,
       }),
     ).toBeVisible();
-    await expect(participant.locator(".eyebrow")).toContainText(
-      "STICKY QUESTION",
-    );
+    await expect(participant.getByRole("status")).toHaveText("Presented");
     await participant
       .getByRole("textbox", { name: /Your word or short phrase/ })
       .fill("Ready");
@@ -90,6 +89,43 @@ test("late joiners answer sticky questions before rejoining the live slide", asy
     .getByRole("button", { name: "Save question", exact: true })
     .click();
   await expect(page.locator(".thumbnail-sticky")).toHaveCount(1);
+  await expect(page.locator(".thumbnail-sticky")).toHaveAttribute(
+    "aria-label",
+    "Sticky question",
+  );
+  const revealBadge = await page
+    .locator(".thumbnail-reveal")
+    .first()
+    .boundingBox();
+  const stickyPin = await page
+    .locator(".thumbnail-sticky")
+    .first()
+    .boundingBox();
+  expect(revealBadge).not.toBeNull();
+  expect(stickyPin).not.toBeNull();
+  expect(stickyPin!.x).toBeGreaterThanOrEqual(
+    revealBadge!.x + revealBadge!.width,
+  );
+  expect(
+    stickyPin!.x - (revealBadge!.x + revealBadge!.width),
+  ).toBeLessThanOrEqual(6);
+  const [revealStyle, stickyStyle] = await Promise.all([
+    page
+      .locator(".thumbnail-reveal")
+      .first()
+      .evaluate((element) => {
+        const { backgroundColor, color } = getComputedStyle(element);
+        return { backgroundColor, color };
+      }),
+    page
+      .locator(".thumbnail-sticky")
+      .first()
+      .evaluate((element) => {
+        const { backgroundColor, color } = getComputedStyle(element);
+        return { backgroundColor, color };
+      }),
+  ]);
+  expect(stickyStyle).toEqual(revealStyle);
 
   await page.getByRole("button", { name: "Present live", exact: true }).click();
   await page
@@ -132,9 +168,7 @@ test("late joiners answer sticky questions before rejoining the live slide", asy
         exact: true,
       }),
     ).toBeVisible();
-    await expect(participant.locator(".eyebrow")).toContainText(
-      "STICKY QUESTION",
-    );
+    await expect(participant.getByRole("status")).toHaveText("Presented");
     await participant
       .getByRole("textbox", { name: /Your word or short phrase/ })
       .fill("Ready");

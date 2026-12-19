@@ -292,19 +292,19 @@ textarea {
 }
 
 .reveal-mode-editor,
-.sticky-question-editor {
+.required-question-editor {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.sticky-question-editor legend {
+.required-question-editor legend {
   font-size: 12px;
   font-weight: 700;
   margin-bottom: 8px;
 }
 
-.sticky-question-editor label {
+.required-question-editor label {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -315,7 +315,7 @@ textarea {
   cursor: pointer;
 }
 
-.sticky-question-editor input[type="checkbox"] {
+.required-question-editor input[type="checkbox"] {
   accent-color: #386a4e;
   width: 18px;
   height: 18px;
@@ -323,19 +323,19 @@ textarea {
   flex-shrink: 0;
 }
 
-.sticky-question-editor span {
+.required-question-editor span {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.sticky-question-editor b {
+.required-question-editor b {
   display: flex;
   align-items: center;
   gap: 5px;
 }
 
-.sticky-question-editor small {
+.required-question-editor small {
   font-size: 11px;
   opacity: 0.65;
 }

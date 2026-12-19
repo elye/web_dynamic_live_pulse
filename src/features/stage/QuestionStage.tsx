@@ -1,4 +1,4 @@
-import { Eye, FileText, Users, Zap } from "lucide-react";
+import { Eye, FileText, Pin, Users, Zap } from "lucide-react";
 import { useRef } from "react";
 import { JoinQr } from "../../components/JoinQr";
 import { icons } from "../../constants/kinds";
@@ -79,6 +79,17 @@ export function QuestionStage({
             (eyebrow ?? "A LITTLE CHECK-IN, A BIG CONNECTION")
           )}
         </span>
+        {code && question.sticky && (
+          <span
+            className="stage-required-badge"
+            role="note"
+            aria-label="Required. Participants who have not answered must answer before continuing."
+            title="Participants who have not answered must answer before continuing."
+          >
+            <Pin size={18} />
+            Required
+          </span>
+        )}
         <h2 ref={title}>{question.title}</h2>
         {subtitle?.(question)}
       </div>

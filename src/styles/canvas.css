@@ -129,9 +129,26 @@
 }
 
 .question-eyebrow {
+  display: block;
   font-size: 7px;
   opacity: 0.6;
   font-weight: 600;
+}
+
+.stage-required-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  margin: 10px auto 12px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #d8f0d4;
+  color: #2f7a2a;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1;
 }
 
 .stage-title h2 {

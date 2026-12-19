@@ -271,25 +271,25 @@
   margin-bottom: 16px;
 }
 
-.participant-sticky-status {
+.participant-required-status {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   margin-right: 7px;
-  padding: 3px 7px;
+  padding: 4px 8px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   vertical-align: middle;
   white-space: nowrap;
 }
 
-.participant-sticky-status.current {
+.participant-required-status.current {
   background: #e8eee4;
   color: #386a4e;
 }
 
-.participant-sticky-status.previous {
+.participant-required-status.previous {
   background: #fff0d5;
   color: #865d1e;
 }

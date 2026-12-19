@@ -94,7 +94,7 @@
   opacity: 0.45;
 }
 
-.thumbnail-sticky {
+.thumbnail-required {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -112,13 +112,13 @@
 }
 
 .thumbnail-reveal.live,
-.thumbnail-sticky.live {
+.thumbnail-required.live {
   background: #d8f0d4;
   color: #2f7a2a;
 }
 
 .thumbnail-reveal.hidden,
-.thumbnail-sticky.hidden {
+.thumbnail-required.hidden {
   background: #f8d9d4;
   color: #b23a2a;
 }

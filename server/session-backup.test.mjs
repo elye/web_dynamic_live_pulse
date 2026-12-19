@@ -74,7 +74,7 @@ test("malformed and invalid backups are rejected without partial imports", () =>
         ...valid,
         questions: [{ ...valid.questions[0], sticky: "yes" }],
       },
-      /sticky must be true or false/,
+      /sticky" field must be true or false/,
     ],
   ];
   for (const [input, message] of invalid)

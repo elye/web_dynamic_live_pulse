@@ -118,11 +118,11 @@ test("players join over the window, flagged as simulated, and answer every quest
   }
 });
 
-test("simulated players already in the lobby finish a sticky question after the host advances", async () => {
+test("simulated players already in the lobby finish a required question after the host advances", async () => {
   const room = createRoom("Sticky rehearsal", [
     {
       type: "poll",
-      title: "Sticky question",
+      title: "Required question",
       options: ["A", "B"],
       sticky: true,
     },
@@ -156,11 +156,11 @@ test("simulated players already in the lobby finish a sticky question after the 
   }
 });
 
-test("simulated late joiners complete a sticky question even if the host advances while they are answering", async () => {
+test("simulated late joiners complete a required question even if the host advances while they are answering", async () => {
   const room = createRoom("Sticky rehearsal", [
     {
       type: "poll",
-      title: "Sticky question",
+      title: "Required question",
       options: ["A", "B"],
       sticky: true,
     },

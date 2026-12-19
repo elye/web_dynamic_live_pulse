@@ -420,7 +420,7 @@ export function submitVote(room, token, questionId, value, now = Date.now()) {
     throw new Error("Join the room before responding.");
   const stickyQueue = room.stickyQueues.get(token) ?? [];
   if (stickyQueue.length && stickyQueue[0] !== questionId)
-    throw new Error("Answer the sticky question first.");
+    throw new Error("Answer the required question first.");
   const stickyBackfill = stickyQueue[0] === questionId;
   const question = stickyBackfill
     ? room.questions.find((item) => item.id === questionId)
@@ -501,7 +501,7 @@ export function submitUpvote(room, token, questionId, entrantToken) {
     throw new Error("Join the room before responding.");
   const stickyQueue = room.stickyQueues.get(token) ?? [];
   if (stickyQueue.length && stickyQueue[0] !== questionId)
-    throw new Error("Answer the sticky question first.");
+    throw new Error("Answer the required question first.");
   const stickyBackfill = stickyQueue[0] === questionId;
   const question = stickyBackfill
     ? room.questions.find((item) => item.id === questionId)

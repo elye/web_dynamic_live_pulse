@@ -41,12 +41,13 @@ test("the example JSON embedded in the AI prompt is importable", () => {
   );
 });
 
-test("AI prompt documents sticky questions and explains surveys vs quizzes", () => {
+test("AI prompt documents required questions and explains surveys vs quizzes", () => {
   const prompt = buildSystemPrompt();
   assert.ok(
-    prompt.includes('Optional "sticky": true only on non-scoring questions'),
+    prompt.includes('Optional "sticky": true is the compatibility field'),
   );
-  assert.ok(prompt.includes('Never set "sticky" on a scored question.'));
+  assert.ok(prompt.includes("**Required** question"));
+  assert.ok(prompt.includes("Never set it on a scored question."));
   assert.ok(prompt.includes("presentation order before the current question"));
   assert.ok(prompt.includes("SURVEY vs QUIZ"));
   const { survey, quiz } = kindCategories();

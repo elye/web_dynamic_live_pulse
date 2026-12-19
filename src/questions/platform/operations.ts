@@ -103,9 +103,11 @@ export function parseQuestion(raw: unknown, env: ParseEnv): Question {
   if (raw.showRanking !== undefined && typeof raw.showRanking !== "boolean")
     throw new Error("Show ranking must be true or false.");
   if (raw.sticky !== undefined && typeof raw.sticky !== "boolean")
-    throw new Error("Sticky must be true or false.");
+    throw new Error('The "sticky" field must be true or false.');
   if (raw.sticky === true && !traits.collectsAnswers)
-    throw new Error("Only questions that accept responses can be sticky.");
+    throw new Error(
+      "Only questions that accept responses can be marked required.",
+    );
   let correct: number | null = null;
   if (taken !== undefined) correct = taken;
   else if (traits.scored) {

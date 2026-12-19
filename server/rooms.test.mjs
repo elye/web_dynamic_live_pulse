@@ -43,13 +43,13 @@ test("title and description slides never accept responses and preserve content",
   controlRoom(room, room.hostToken, "select", 0);
   assert.equal(room.accepting, false);
   assert.deepEqual(snapshot(room, true).questions[0].results, []);
-  assert.throws(() => createRoom("Invalid", [{ ...slide, sticky: true }]), /Only questions that accept responses can be sticky/);
+  assert.throws(() => createRoom("Invalid", [{ ...slide, sticky: true }]), /can be marked required/);
   assert.throws(() => createRoom("Invalid", [{ ...slide, description: "" }]), /description/);
   assert.throws(() => createRoom("Invalid", [{ ...slide, description: "a".repeat(2001) }]), /description/);
   rooms.delete(room.code);
 });
 
-test("participants who miss a sticky question can answer it after the presenter advances", () => {
+test("participants who miss a required question can answer it after the presenter advances", () => {
   const room = createRoom("Sticky catch-up", [
     { type: "poll", title: "Sticky", options: ["A", "B"], sticky: true },
     { type: "poll", title: "Live", options: ["A", "B"] },
@@ -64,7 +64,7 @@ test("participants who miss a sticky question can answer it after the presenter 
   ]);
   assert.throws(
     () => submitVote(room, player, room.questions[1].id, 1),
-    /sticky question first/,
+    /required question first/,
   );
   submitVote(room, player, room.questions[0].id, 0);
   assert.deepEqual(snapshot(room, false, player).stickyQuestionIds, []);
@@ -73,7 +73,7 @@ test("participants who miss a sticky question can answer it after the presenter 
   rooms.delete(room.code);
 });
 
-test("new participants answer previously presented sticky questions before returning to the live question", () => {
+test("new participants answer previously presented required questions before returning to the live question", () => {
   const room = createRoom("Sticky", [
     {
       type: "poll",
@@ -107,7 +107,7 @@ test("new participants answer previously presented sticky questions before retur
   ]);
   assert.throws(
     () => submitVote(room, late, room.questions[3].id, 0),
-    /sticky question first/,
+    /required question first/,
   );
   submitVote(room, late, room.questions[0].id, 0, 3000);
   assert.deepEqual(snapshot(room, false, late).stickyQuestionIds, [
@@ -126,7 +126,7 @@ test("new participants answer previously presented sticky questions before retur
   rooms.delete(room.code);
 });
 
-test("scored questions cannot be made sticky", () => {
+test("scored questions cannot be marked required", () => {
   const room = createRoom("Scored questions are never sticky", [
     { type: "quiz", title: "Scored", options: ["A", "B"], correct: 1, sticky: true },
     { type: "poll", title: "Current", options: ["A", "B"] },

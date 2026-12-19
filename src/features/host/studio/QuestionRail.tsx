@@ -251,10 +251,10 @@ export function QuestionRail() {
                   )}
                   {item.sticky && (
                     <span
-                      className={`thumbnail-sticky ${showsLive ? "live" : "hidden"}`}
+                      className={`thumbnail-required ${showsLive ? "live" : "hidden"}`}
                       role="img"
-                      aria-label="Sticky question"
-                      title="Shown to late joiners and anyone who has not answered"
+                      aria-label="Required question"
+                      title="Must be answered by late joiners and anyone who has not answered"
                     >
                       <Pin size={12} />
                     </span>

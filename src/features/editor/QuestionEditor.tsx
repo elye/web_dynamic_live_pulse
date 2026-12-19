@@ -7,7 +7,7 @@ import { editorOf } from "../../questions/ui/editorRegistry";
 import { isDraftSavable } from "./editorTypes";
 import { RevealModeEditor } from "./sections/RevealModeEditor";
 import { ScoringOptions } from "./sections/ScoringOptions";
-import { StickyQuestionEditor } from "./sections/StickyQuestionEditor";
+import { RequiredQuestionEditor } from "./sections/RequiredQuestionEditor";
 import { TitleFields } from "./sections/TitleFields";
 import { TypeSelect } from "./sections/TypeSelect";
 
@@ -67,7 +67,7 @@ export function QuestionEditor({
             <ScoringOptions {...section} />
             {traitsOf(draft.type).collectsAnswers &&
               !traitsOf(draft.type).scored && (
-                <StickyQuestionEditor {...section} />
+                <RequiredQuestionEditor {...section} />
               )}
             {settings.map((Section, index) => (
               <Section key={index} {...section} />

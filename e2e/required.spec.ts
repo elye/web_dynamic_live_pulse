@@ -1,7 +1,7 @@
 import { expect, test } from "./helpers/test";
 import { gotoStudio } from "./helpers/studio";
 
-test("participants who miss a sticky question can answer it after the host advances", async ({
+test("participants who miss a required question can answer it after the host advances", async ({
   page,
   browser,
 }) => {
@@ -12,7 +12,7 @@ test("participants who miss a sticky question can answer it after the host advan
   await page
     .getByRole("button", { name: "More settings", exact: true })
     .click();
-  await page.getByRole("checkbox", { name: "Ask late joiners" }).check();
+  await page.getByRole("checkbox", { name: "Require an answer" }).check();
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();
@@ -44,7 +44,8 @@ test("participants who miss a sticky question can answer it after the host advan
     await page
       .getByRole("button", { name: "Start questions", exact: true })
       .click();
-    await expect(participant.getByRole("status")).toHaveText("Current");
+    await expect(participant.getByRole("status")).toContainText("Required");
+    await expect(participant.getByRole("status")).toContainText("Current");
     await page
       .getByRole("button", { name: "Next question", exact: true })
       .last()
@@ -55,7 +56,8 @@ test("participants who miss a sticky question can answer it after the host advan
         exact: true,
       }),
     ).toBeVisible();
-    await expect(participant.getByRole("status")).toHaveText("Presented");
+    await expect(participant.getByRole("status")).toContainText("Required");
+    await expect(participant.getByRole("status")).toContainText("Presented");
     await participant
       .getByRole("textbox", { name: /Your word or short phrase/ })
       .fill("Ready");
@@ -73,7 +75,7 @@ test("participants who miss a sticky question can answer it after the host advan
   }
 });
 
-test("late joiners answer sticky questions before rejoining the live slide", async ({
+test("late joiners answer required questions before rejoining the live slide", async ({
   page,
   browser,
 }) => {
@@ -84,21 +86,21 @@ test("late joiners answer sticky questions before rejoining the live slide", asy
   await page
     .getByRole("button", { name: "More settings", exact: true })
     .click();
-  await page.getByRole("checkbox", { name: "Ask late joiners" }).check();
+  await page.getByRole("checkbox", { name: "Require an answer" }).check();
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();
-  await expect(page.locator(".thumbnail-sticky")).toHaveCount(1);
-  await expect(page.locator(".thumbnail-sticky")).toHaveAttribute(
+  await expect(page.locator(".thumbnail-required")).toHaveCount(1);
+  await expect(page.locator(".thumbnail-required")).toHaveAttribute(
     "aria-label",
-    "Sticky question",
+    "Required question",
   );
   const revealBadge = await page
     .locator(".thumbnail-reveal")
     .first()
     .boundingBox();
   const stickyPin = await page
-    .locator(".thumbnail-sticky")
+    .locator(".thumbnail-required")
     .first()
     .boundingBox();
   expect(revealBadge).not.toBeNull();
@@ -118,7 +120,7 @@ test("late joiners answer sticky questions before rejoining the live slide", asy
         return { backgroundColor, color };
       }),
     page
-      .locator(".thumbnail-sticky")
+      .locator(".thumbnail-required")
       .first()
       .evaluate((element) => {
         const { backgroundColor, color } = getComputedStyle(element);
@@ -131,10 +133,32 @@ test("late joiners answer sticky questions before rejoining the live slide", asy
   await page
     .getByRole("button", { name: "Start questions", exact: true })
     .click();
+  await expect(page.locator(".stage-required-badge")).toHaveText("Required");
+  await expect(page.locator(".stage-required-badge")).toHaveAttribute(
+    "title",
+    "Participants who have not answered must answer before continuing.",
+  );
+  const badgeBox = await page.locator(".stage-required-badge").boundingBox();
+  const titleBox = await page.locator(".stage-title").boundingBox();
+  expect(badgeBox).not.toBeNull();
+  expect(titleBox).not.toBeNull();
+  expect(
+    Math.abs(
+      badgeBox!.x + badgeBox!.width / 2 - (titleBox!.x + titleBox!.width / 2),
+    ),
+  ).toBeLessThan(1);
+  expect(
+    Number.parseFloat(
+      await page
+        .locator(".stage-required-badge")
+        .evaluate((element) => getComputedStyle(element).fontSize),
+    ),
+  ).toBeGreaterThanOrEqual(16);
   await page
     .getByRole("button", { name: "Next question", exact: true })
     .last()
     .click();
+  await expect(page.locator(".stage-required-badge")).toHaveCount(0);
   await expect(
     page.getByRole("heading", {
       name: "What should we focus on next?",
@@ -168,7 +192,8 @@ test("late joiners answer sticky questions before rejoining the live slide", asy
         exact: true,
       }),
     ).toBeVisible();
-    await expect(participant.getByRole("status")).toHaveText("Presented");
+    await expect(participant.getByRole("status")).toContainText("Required");
+    await expect(participant.getByRole("status")).toContainText("Presented");
     await participant
       .getByRole("textbox", { name: /Your word or short phrase/ })
       .fill("Ready");
@@ -199,7 +224,7 @@ test("late joiners answer sticky questions before rejoining the live slide", asy
   }
 });
 
-test("scored questions cannot be marked sticky", async ({ page }) => {
+test("scored questions cannot be marked required", async ({ page }) => {
   await gotoStudio(page);
   await page
     .getByRole("button", { name: "Customize question 3", exact: true })
@@ -208,6 +233,6 @@ test("scored questions cannot be marked sticky", async ({ page }) => {
     .getByRole("button", { name: "More settings", exact: true })
     .click();
   await expect(
-    page.getByRole("checkbox", { name: "Ask late joiners", exact: true }),
+    page.getByRole("checkbox", { name: "Require an answer", exact: true }),
   ).toHaveCount(0);
 });

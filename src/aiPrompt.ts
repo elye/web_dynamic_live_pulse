@@ -102,8 +102,8 @@ EVERY QUESTION HAS
 - "title": string (1-200 characters)
 - "options": string[] (rules depend on the type)
 - "correct": number | null (rules depend on the type)
-- Optional "sticky": true only on non-scoring questions that collect responses, to ask them to first-time participants who join after they have been presented. Never set "sticky" on a scored question. If the user asks for several sticky questions, participants get them in presentation order before the current question.
-Other type-specific fields depend on the type, as listed below. Only use the fields a type lists, plus the optional "sticky" field when the type is non-scoring and collects responses.
+- Optional "sticky": true is the compatibility field for a **Required** question. Use it only on non-scoring questions that collect responses; late joiners and anyone who has not answered must complete these questions before continuing. Never set it on a scored question. If the user asks for several Required questions, participants get them in presentation order before the current question.
+Other type-specific fields depend on the type, as listed below. Only use the fields a type lists, plus the optional "sticky" compatibility field when the type is non-scoring and collects responses.
 
 SLIDE TYPES (${allKinds.length} available)
 ${types}

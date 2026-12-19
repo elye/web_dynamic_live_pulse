@@ -29,11 +29,13 @@ export function QuestionHeader({ finale = false }: { finale?: boolean }) {
           <span className="eyebrow">
             {question.sticky && (
               <span
-                className={`participant-sticky-status ${isStickyBackfill ? "previous" : "current"}`}
+                className={`participant-required-status ${isStickyBackfill ? "previous" : "current"}`}
                 role="status"
+                aria-label={`Required question, ${isStickyBackfill ? "presented earlier" : "current"}`}
               >
-                <Pin size={11} />
-                {isStickyBackfill ? "Presented" : "Current"}
+                <Pin size={12} />
+                <strong>Required</strong>
+                <span>{isStickyBackfill ? "Presented" : "Current"}</span>
               </span>
             )}
             QUESTION {room.active + 1} OF {room.questions.length} ·{" "}

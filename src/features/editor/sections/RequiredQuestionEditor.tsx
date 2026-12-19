@@ -1,14 +1,17 @@
 import { Pin } from "lucide-react";
 import type { EditorSectionProps } from "../editorTypes";
 
-export function StickyQuestionEditor({ draft, setDraft }: EditorSectionProps) {
+export function RequiredQuestionEditor({
+  draft,
+  setDraft,
+}: EditorSectionProps) {
   return (
-    <fieldset className="sticky-question-editor">
-      <legend>Sticky question</legend>
+    <fieldset className="required-question-editor">
+      <legend>Required question</legend>
       <label>
         <input
           type="checkbox"
-          aria-label="Ask late joiners"
+          aria-label="Require an answer"
           checked={draft.sticky === true}
           onChange={(event) =>
             setDraft({ ...draft, sticky: event.target.checked || undefined })
@@ -16,11 +19,11 @@ export function StickyQuestionEditor({ draft, setDraft }: EditorSectionProps) {
         />
         <span>
           <b>
-            <Pin size={14} /> Ask late joiners
+            <Pin size={14} /> Required
           </b>
           <small>
-            Participants who join after this question has been presented will
-            answer it before rejoining the live questions.
+            Late joiners and anyone who has not answered must complete this
+            question before continuing.
           </small>
         </span>
       </label>

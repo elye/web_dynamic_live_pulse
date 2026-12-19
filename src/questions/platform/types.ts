@@ -50,7 +50,7 @@ export type QuestionRecord = {
   matchOptions?: string[];
   /** Match questions, in a running room: the list-B item (by pair index) shown at each position. */
   matchShuffle?: number[];
-  /** Ask first-time participants who join after this non-scoring question has been presented. */
+  /** Legacy stored flag for required questions asked of late joiners and unanswered participants. */
   sticky?: boolean;
   /** Name of the player who wrote this question (player-made sessions only). */
   author?: string;

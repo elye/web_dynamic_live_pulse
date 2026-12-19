@@ -340,45 +340,48 @@ textarea {
   opacity: 0.65;
 }
 
-.editor-toast {
+.prompt-overlay {
   position: fixed;
+  inset: 0;
   z-index: 1000;
-  left: 50%;
-  bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 10px 16px;
-  border-radius: 24px;
-  background: #234b38;
-  color: #fff;
-  box-shadow: 0 5px 15px #12372526;
-  font-size: 12px;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 8px);
-  animation: editor-toast-in 160ms ease-out forwards;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #1d352d66;
+  backdrop-filter: blur(3px);
 }
 
-@keyframes editor-toast-in {
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+.prompt-card {
+  width: min(420px, 100%);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 24px 100px #142a3333;
+}
+
+.prompt-card h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.prompt-card p {
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .editor-toast {
-    animation: none;
-    opacity: 1;
-    transform: translateX(-50%);
+  .prompt-overlay {
+    backdrop-filter: none;
   }
-}
-
-.editor-toast svg {
-  flex: 0 0 auto;
 }
 
 .reveal-mode-editor label {

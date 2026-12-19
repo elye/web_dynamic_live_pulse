@@ -1,6 +1,7 @@
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Modal } from "../../components/Modal";
+import { usePrompt } from "../../components/usePrompt";
 import { canCompete, hasRevealMode, type Question } from "../../model";
 import { traitsOf } from "../../questions";
 import { editorOf } from "../../questions/ui/editorRegistry";
@@ -23,14 +24,8 @@ export function QuestionEditor({
 }) {
   const [draft, setDraft] = useState(question);
   const [showMore, setShowMore] = useState(false);
-  const [requiredNotice, setRequiredNotice] = useState("");
+  const { ask, prompt } = usePrompt();
   const section = { draft, setDraft };
-
-  useEffect(() => {
-    if (!requiredNotice) return;
-    const timer = setTimeout(() => setRequiredNotice(""), 3500);
-    return () => clearTimeout(timer);
-  }, [requiredNotice]);
   const {
     Title = TitleFields,
     settings = [],
@@ -49,14 +44,24 @@ export function QuestionEditor({
     onClose();
   }
 
+  async function setRequired(required: boolean) {
+    const scored = traitsOf(draft.type).scored;
+    if (required && scored && draft.revealMode !== "afterSession") {
+      const confirmed = await ask({
+        title: "Change results visibility?",
+        message:
+          "Do you want to change to Don't show result? This will prevent late joiner from seeing the result before playing",
+      });
+      if (!confirmed) return;
+      setDraft({ ...draft, sticky: true, revealMode: "afterSession" });
+      return;
+    }
+    setDraft({ ...draft, sticky: required || undefined });
+  }
+
   return (
     <Modal title="Edit question" onClose={onClose}>
-      {requiredNotice && (
-        <div className="editor-toast" role="status">
-          <Check size={15} />
-          {requiredNotice}
-        </div>
-      )}
+      {prompt}
       <form onSubmit={submit} className="editor-form">
         <TypeSelect {...section} />
         <Title {...section} />
@@ -81,7 +86,7 @@ export function QuestionEditor({
             {traitsOf(draft.type).collectsAnswers && (
               <RequiredQuestionEditor
                 {...section}
-                onNotice={setRequiredNotice}
+                onRequiredChange={setRequired}
               />
             )}
             {settings.map((Section, index) => (

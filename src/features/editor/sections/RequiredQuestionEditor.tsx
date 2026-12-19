@@ -1,12 +1,12 @@
 import { Pin } from "lucide-react";
-import { traitsOf } from "../../../questions";
 import type { EditorSectionProps } from "../editorTypes";
 
 export function RequiredQuestionEditor({
   draft,
-  setDraft,
-  onNotice,
-}: EditorSectionProps & { onNotice: (message: string) => void }) {
+  onRequiredChange,
+}: EditorSectionProps & {
+  onRequiredChange: (required: boolean) => void;
+}) {
   return (
     <fieldset className="required-question-editor">
       <legend>Required question</legend>
@@ -15,22 +15,7 @@ export function RequiredQuestionEditor({
           type="checkbox"
           aria-label="Require an answer"
           checked={draft.sticky === true}
-          onChange={(event) => {
-            const required = event.target.checked;
-            const scored = traitsOf(draft.type).scored;
-            const shouldHideResults =
-              required && scored && draft.revealMode !== "afterSession";
-            setDraft({
-              ...draft,
-              sticky: required || undefined,
-              ...(required && scored ? { revealMode: "afterSession" } : {}),
-            });
-            if (shouldHideResults) {
-              onNotice(
-                "Switched to Don't show to avoid answer leaks to late joiners.",
-              );
-            }
-          }}
+          onChange={(event) => onRequiredChange(event.target.checked)}
         />
         <span>
           <b>

@@ -42,30 +42,43 @@ test("requiring scored questions switches to don't show while other modes remain
     (dialog) => dialog.getBoundingClientRect().height,
   );
 
-  await requiredCheckbox.check();
   const noShowMode = page.getByRole("radio", { name: /Don't show/ });
-  await expect(noShowMode).toBeChecked();
-  const conversionToast = page.locator(".editor-toast");
-  await expect(conversionToast).toBeVisible();
-  await expect(conversionToast).toBeInViewport();
-  await expect(conversionToast).toHaveCSS("position", "fixed");
-  await expect(conversionToast).toContainText(
-    "Switched to Don't show to avoid answer leaks to late joiners.",
-  );
-  const dialogHeightWithToast = await editorDialog.evaluate(
-    (dialog) => dialog.getBoundingClientRect().height,
-  );
-  expect(Math.abs(dialogHeightWithToast - initialDialogHeight)).toBeLessThan(1);
-
   const hideThenShowMode = page.getByRole("radio", { name: /Hide then Show/ });
   const liveMode = page.getByRole("radio", { name: /Show on the fly/ });
+  await requiredCheckbox.click();
+  const prompt = page.getByRole("alertdialog");
+  await expect(prompt).toBeVisible();
+  await expect(prompt).toContainText(
+    "Do you want to change to Don't show result? This will prevent late joiner from seeing the result before playing",
+  );
+  await expect(
+    prompt.getByRole("button", { name: "No", exact: true }),
+  ).toBeFocused();
+  await expect(hideThenShowMode).toBeChecked();
+  const dialogHeightWithPrompt = await editorDialog.evaluate(
+    (dialog) => dialog.getBoundingClientRect().height,
+  );
+  expect(Math.abs(dialogHeightWithPrompt - initialDialogHeight)).toBeLessThan(
+    1,
+  );
+  await prompt.getByRole("button", { name: "No", exact: true }).click();
+  await expect(prompt).toHaveCount(0);
+  await expect(requiredCheckbox).not.toBeChecked();
+  await expect(hideThenShowMode).toBeChecked();
+
+  await requiredCheckbox.click();
+  await prompt.getByRole("button", { name: "Yes", exact: true }).click();
+  await expect(noShowMode).toBeChecked();
+  await expect(requiredCheckbox).toBeChecked();
+
   await expect(hideThenShowMode).toBeEnabled();
   await expect(liveMode).toBeEnabled();
   await hideThenShowMode.check();
   await expect(requiredCheckbox).not.toBeChecked();
   await liveMode.check();
   await expect(requiredCheckbox).not.toBeChecked();
-  await requiredCheckbox.check();
+  await requiredCheckbox.click();
+  await prompt.getByRole("button", { name: "Yes", exact: true }).click();
   await expect(noShowMode).toBeChecked();
   await page
     .getByRole("button", { name: "Save question", exact: true })

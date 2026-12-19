@@ -99,7 +99,11 @@
   font-size: 11px;
 }
 
-.presenting .stage-top > span:last-child {
+.presenting .stage-top-context {
+  font-size: 10px;
+}
+
+.presenting .stage-show-style {
   font-size: 10px;
 }
 
@@ -144,7 +148,10 @@
   .presenting .question-eyebrow {
     font-size: 7px;
   }
-  .presenting .stage-top > span:last-child {
+  .presenting .stage-top-context {
+    font-size: 8px;
+  }
+  .presenting .stage-show-style {
     font-size: 8px;
   }
   .audience-count {
@@ -168,7 +175,10 @@
   .presenting .stage-kind {
     font-size: 8px;
   }
-  .presenting .stage-top > span:last-child {
+  .presenting .stage-top-context {
+    font-size: 7px;
+  }
+  .presenting .stage-show-style {
     font-size: 7px;
   }
 }
@@ -252,7 +262,10 @@
   .presenting .stage-kind {
     font-size: 7px;
   }
-  .presenting .stage-top > span:last-child {
+  .presenting .stage-top-context {
+    font-size: 7px;
+  }
+  .presenting .stage-show-style {
     font-size: 7px;
   }
 }

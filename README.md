@@ -110,7 +110,7 @@ The host's main button therefore steps through: **Show results** → **Show rank
 
 ### Reveal mode
 
-Every question that collects responses (everything except title-and-description slides and Q&A, which is always live) has a **When should responses show?** setting in the question editor:
+Every question that collects responses (everything except title-and-description slides and Q&A, which is always live) has a **When should responses show?** setting in the question editor. The presenter slide displays the configured style as **No results**, **Wait for results**, or **Live results**.
 
 - **Hide then Show** (default for questions with an answer: Quiz, True or False, Two truths and a lie, and Match, plus Peer praise): the host dashboard and participants see only how many people have responded. On the host slide, the answer options stay visible (for choice-based questions) but without percentages, bars, or counts. Click **Reveal results** to show the answers.
 - **Show on the fly** (default for every other type): responses appear live as people answer, for both the host and the audience. Correct answers and leaderboard scores for quizzes still wait for **Reveal results**.

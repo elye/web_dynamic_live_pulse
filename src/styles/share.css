@@ -55,7 +55,7 @@
   font-size: 17px;
 }
 
-.question-stage.has-qr .stage-top > span:last-child {
+.question-stage.has-qr .stage-top-context {
   display: none;
 }
 

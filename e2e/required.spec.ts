@@ -41,6 +41,7 @@ test("scored questions can be required only in after-session mode", async ({
     .getByRole("button", { name: "Save question", exact: true })
     .click();
   await expect(page.locator(".thumbnail-required")).toHaveCount(1);
+  await expect(page.getByTestId("stage-show-style")).toHaveText("No results");
   await expect(page.locator(".thumbnail-reveal.after-session")).toHaveAttribute(
     "aria-label",
     "Presenter-only results after session",
@@ -52,6 +53,20 @@ test("scored questions can be required only in after-session mode", async ({
   await expect(page.locator(".thumbnail-reveal.after-session")).toHaveCSS(
     "color",
     "rgb(178, 58, 42)",
+  );
+
+  await page
+    .getByRole("button", { name: "Edit question", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "More settings", exact: true })
+    .click();
+  await page.getByRole("radio", { name: /Hide then Show/ }).check();
+  await page
+    .getByRole("button", { name: "Save question", exact: true })
+    .click();
+  await expect(page.getByTestId("stage-show-style")).toHaveText(
+    "Wait for results",
   );
 });
 
@@ -98,6 +113,18 @@ test("participants who miss a required question can answer it after the host adv
     await page
       .getByRole("button", { name: "Start questions", exact: true })
       .click();
+    await expect(page.getByTestId("stage-show-style")).toHaveText(
+      "Live results",
+    );
+    const showStyleBounds = await page
+      .getByTestId("stage-show-style")
+      .boundingBox();
+    const qrBounds = await page.locator(".join-qr").boundingBox();
+    expect(showStyleBounds).not.toBeNull();
+    expect(qrBounds).not.toBeNull();
+    expect(showStyleBounds!.x + showStyleBounds!.width).toBeLessThanOrEqual(
+      qrBounds!.x,
+    );
     await expect(participant.getByRole("status")).toContainText("Required");
     await expect(participant.getByRole("status")).toContainText("Current");
     await page

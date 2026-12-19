@@ -1,7 +1,7 @@
 import { expect, test } from "./helpers/test";
 import { gotoStudio } from "./helpers/studio";
 
-test("scored questions can be required only in after-session mode", async ({
+test("requiring scored questions switches to don't show while other modes remain available", async ({
   page,
 }) => {
   await gotoStudio(page);
@@ -12,9 +12,11 @@ test("scored questions can be required only in after-session mode", async ({
   await page
     .getByRole("button", { name: "More settings", exact: true })
     .click();
-  await expect(
-    page.getByRole("checkbox", { name: "Require an answer" }),
-  ).toHaveCount(0);
+  const requiredCheckbox = page.getByRole("checkbox", {
+    name: "Require an answer",
+  });
+  await expect(requiredCheckbox).toBeVisible();
+  await expect(requiredCheckbox).not.toBeChecked();
   await expect(
     page.locator(".reveal-mode-editor .reveal-icon-hide-then-show"),
   ).toHaveCSS("color", "rgb(194, 65, 12)");
@@ -35,8 +37,36 @@ test("scored questions can be required only in after-session mode", async ({
       }),
     );
   expect(iconAlignment.every((difference) => difference < 1)).toBe(true);
-  await page.getByRole("radio", { name: /Don't show/ }).check();
-  await page.getByRole("checkbox", { name: "Require an answer" }).check();
+  const editorDialog = page.getByRole("dialog", { name: "Edit question" });
+  const initialDialogHeight = await editorDialog.evaluate(
+    (dialog) => dialog.getBoundingClientRect().height,
+  );
+
+  await requiredCheckbox.check();
+  const noShowMode = page.getByRole("radio", { name: /Don't show/ });
+  await expect(noShowMode).toBeChecked();
+  const conversionToast = page.locator(".editor-toast");
+  await expect(conversionToast).toBeVisible();
+  await expect(conversionToast).toBeInViewport();
+  await expect(conversionToast).toHaveCSS("position", "fixed");
+  await expect(conversionToast).toContainText(
+    "Switched to Don't show to avoid answer leaks to late joiners.",
+  );
+  const dialogHeightWithToast = await editorDialog.evaluate(
+    (dialog) => dialog.getBoundingClientRect().height,
+  );
+  expect(Math.abs(dialogHeightWithToast - initialDialogHeight)).toBeLessThan(1);
+
+  const hideThenShowMode = page.getByRole("radio", { name: /Hide then Show/ });
+  const liveMode = page.getByRole("radio", { name: /Show on the fly/ });
+  await expect(hideThenShowMode).toBeEnabled();
+  await expect(liveMode).toBeEnabled();
+  await hideThenShowMode.check();
+  await expect(requiredCheckbox).not.toBeChecked();
+  await liveMode.check();
+  await expect(requiredCheckbox).not.toBeChecked();
+  await requiredCheckbox.check();
+  await expect(noShowMode).toBeChecked();
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();
@@ -305,7 +335,9 @@ test("late joiners answer required questions before rejoining the live slide", a
   }
 });
 
-test("scored questions cannot be marked required", async ({ page }) => {
+test("scored questions show the Required option in other reveal modes", async ({
+  page,
+}) => {
   await gotoStudio(page);
   await page
     .getByRole("button", { name: "Customize question 3", exact: true })
@@ -315,5 +347,5 @@ test("scored questions cannot be marked required", async ({ page }) => {
     .click();
   await expect(
     page.getByRole("checkbox", { name: "Require an answer", exact: true }),
-  ).toHaveCount(0);
+  ).toBeVisible();
 });

@@ -1,12 +1,7 @@
 import { Check, ChevronDown } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Modal } from "../../components/Modal";
-import {
-  canBeRequired,
-  canCompete,
-  hasRevealMode,
-  type Question,
-} from "../../model";
+import { canCompete, hasRevealMode, type Question } from "../../model";
 import { traitsOf } from "../../questions";
 import { editorOf } from "../../questions/ui/editorRegistry";
 import { isDraftSavable } from "./editorTypes";
@@ -28,7 +23,14 @@ export function QuestionEditor({
 }) {
   const [draft, setDraft] = useState(question);
   const [showMore, setShowMore] = useState(false);
+  const [requiredNotice, setRequiredNotice] = useState("");
   const section = { draft, setDraft };
+
+  useEffect(() => {
+    if (!requiredNotice) return;
+    const timer = setTimeout(() => setRequiredNotice(""), 3500);
+    return () => clearTimeout(timer);
+  }, [requiredNotice]);
   const {
     Title = TitleFields,
     settings = [],
@@ -49,6 +51,12 @@ export function QuestionEditor({
 
   return (
     <Modal title="Edit question" onClose={onClose}>
+      {requiredNotice && (
+        <div className="editor-toast" role="status">
+          <Check size={15} />
+          {requiredNotice}
+        </div>
+      )}
       <form onSubmit={submit} className="editor-form">
         <TypeSelect {...section} />
         <Title {...section} />
@@ -70,7 +78,12 @@ export function QuestionEditor({
         {hasMoreSettings && showMore && (
           <div id="editor-more-settings" className="editor-more-settings">
             <ScoringOptions {...section} />
-            {canBeRequired(draft) && <RequiredQuestionEditor {...section} />}
+            {traitsOf(draft.type).collectsAnswers && (
+              <RequiredQuestionEditor
+                {...section}
+                onNotice={setRequiredNotice}
+              />
+            )}
             {settings.map((Section, index) => (
               <Section key={index} {...section} />
             ))}

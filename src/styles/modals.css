@@ -340,6 +340,47 @@ textarea {
   opacity: 0.65;
 }
 
+.editor-toast {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 24px;
+  background: #234b38;
+  color: #fff;
+  box-shadow: 0 5px 15px #12372526;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  animation: editor-toast-in 160ms ease-out forwards;
+}
+
+@keyframes editor-toast-in {
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-toast {
+    animation: none;
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+.editor-toast svg {
+  flex: 0 0 auto;
+}
+
 .reveal-mode-editor label {
   display: flex;
   flex-direction: row;

@@ -118,6 +118,40 @@ test("players join over the window, flagged as simulated, and answer every quest
   }
 });
 
+test("simulated Q&A players upvote submitted questions", async () => {
+  const room = createRoom("Q&A rehearsal", [
+    {
+      type: "qna",
+      title: "Ask",
+      options: [],
+      maxSubmissions: 1,
+      upvoteLimit: 2,
+    },
+  ]);
+  const simulation = startSimulation(room, 3, {
+    random: () => 0,
+    joinWindow: 0,
+    answerWindow: 0,
+    interval: 5,
+  });
+  try {
+    controlRoom(room, room.hostToken, "start");
+    await wait(650);
+    const resultRows = snapshot(room, true).questions[0].results;
+    assert.equal(resultRows.length, 3);
+    assert.ok(resultRows.every(({ count }) => count > 0));
+    const votesBySubmission = room.upvotes.get(room.questions[0].id);
+    const votes = [...votesBySubmission.values()].flatMap((voters) => [
+      ...voters.values(),
+    ]);
+    assert.equal(votes.length, 9);
+    assert.ok(votes.every((weight) => weight >= 1 && weight <= 2));
+  } finally {
+    simulation.stop();
+    rooms.delete(room.code);
+  }
+});
+
 test("simulated players already in the lobby finish a required question after the host advances", async () => {
   const room = createRoom("Required rehearsal", [
     {

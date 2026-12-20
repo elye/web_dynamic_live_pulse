@@ -16,6 +16,18 @@ export type ResultRow = {
   myVote?: number;
 };
 
+export type SimulatedUpvoteOpportunity = {
+  participantToken: string;
+  submissionId: string;
+  isNewSubmission: boolean;
+};
+
+export type SimulatedUpvote = {
+  participantToken: string;
+  submissionId: string;
+  weight: number;
+};
+
 /**
  * A question as every layer stores it. Type-specific fields are optional here; each
  * definition owns the fields it uses and the platform never reads them.
@@ -177,6 +189,12 @@ export type QuestionDefinition<K extends string = string> = {
       env: ResultsEnv,
     ): ResultRow[];
   };
+  /** Optional type-specific policy for simulated votes on response entries. */
+  simulateUpvotes?(
+    question: QuestionRecord,
+    opportunities: SimulatedUpvoteOpportunity[],
+    random: () => number,
+  ): SimulatedUpvote[];
   /** Share of the points earned (0 to 1). Defaults to all-or-nothing on `correct`. */
   score?(question: QuestionRecord, answer: unknown): number;
   /** The player's own form, mapped onto a question of this type. */

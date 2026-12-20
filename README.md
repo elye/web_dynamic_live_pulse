@@ -141,7 +141,7 @@ Each word reserves an invisible margin around its letters, with extra spacing fo
 
 ### Present with Simulation
 
-Click the flask icon next to **Present live** to rehearse with a simulated audience. Choose 1 to 300 simulated players. They join at random moments during the first 10 seconds, then answer every question you open (and wait while responses are paused). Real players can join and answer alongside them. The simulation lives in `server/simulation.mjs` and only uses the public room functions, so the normal room logic is unchanged. It is not available for player-made sessions.
+Click the flask icon next to **Present live** to rehearse with a simulated audience. Choose 1 to 300 simulated players. They join at random moments during the first 10 seconds, then answer every question you open (and wait while responses are paused). On Q&A questions, they also upvote a sample of submitted questions using the configured vote weight. The Q&A vote policy lives in `src/questions/types/qna/simulation.ts`; `server/simulation.mjs` handles shared bot timing and applies the policy's actions through the public room functions, so normal room logic is unchanged. Real players can join and answer alongside simulated players. Simulation is not available for player-made sessions.
 
 ### Quick Word Cloud Simulation
 
@@ -348,6 +348,7 @@ src/questions/
   ui/                Browser-side contracts and one registry per seam
   types/<kind>/
     definition.ts      Logic shared by browser and server (no React, no DOM)
+    simulation.ts      Optional type-specific simulated interactions
     ui.tsx             Meta: icon, thumbnail, subtitle, optional simulator
     results.tsx        How responses are shown on the stage and in results
     input.tsx          How a participant answers
@@ -380,20 +381,20 @@ Room and session lifecycle, participants and tokens, one answer per question (or
 
 ### What a type owns
 
-| Piece                                                                                      | File                      |
-| ------------------------------------------------------------------------------------------ | ------------------------- |
-| Label, hint, tagline, group, traits                                                        | `definition.ts`           |
-| `create()` sample question                                                                 | `definition.ts`           |
-| `parse()` validate and normalise an import; `serialize()` export                           | `definition.ts`           |
-| `answer.parse()`, `describe()`, `simulate()`                                               | `definition.ts`           |
-| `results.aggregate()`, `preview()`, optional `score()`                                     | `definition.ts`           |
-| Optional `server` hooks (start-up work, extra actions such as upvotes)                     | `definition.ts`           |
-| `prompt` fields and example for AI generation                                              | `definition.ts`           |
-| Icon, `Thumbnail`, eyebrow, subtitle, optional response simulator                          | `ui.tsx` (`QuestionMeta`) |
-| `Results`, optional `Concealed` view, preview and blank rows                               | `results.tsx`             |
-| `Input` or full `Screen`, optional `resolve` / `isReady` / `remember` for the answer draft | `input.tsx`               |
-| Title field, settings and fields sections, `isValid`                                       | `editor.tsx`              |
-| Blank draft, title label, fields, `isValid` for player authoring                           | `author.tsx`              |
+| Piece                                                                                      | File                              |
+| ------------------------------------------------------------------------------------------ | --------------------------------- |
+| Label, hint, tagline, group, traits                                                        | `definition.ts`                   |
+| `create()` sample question                                                                 | `definition.ts`                   |
+| `parse()` validate and normalise an import; `serialize()` export                           | `definition.ts`                   |
+| `answer.parse()`, `describe()`, `simulate()`                                               | `definition.ts`                   |
+| `results.aggregate()`, `preview()`, optional `score()`                                     | `definition.ts`                   |
+| Optional `simulateUpvotes()` interaction policy                                            | `simulation.ts` + `definition.ts` |
+| `prompt` fields and example for AI generation                                              | `definition.ts`                   |
+| Icon, `Thumbnail`, eyebrow, subtitle, optional response simulator                          | `ui.tsx` (`QuestionMeta`)         |
+| `Results`, optional `Concealed` view, preview and blank rows                               | `results.tsx`                     |
+| `Input` or full `Screen`, optional `resolve` / `isReady` / `remember` for the answer draft | `input.tsx`                       |
+| Title field, settings and fields sections, `isValid`                                       | `editor.tsx`                      |
+| Blank draft, title label, fields, `isValid` for player authoring                           | `author.tsx`                      |
 
 Type-specific settings (such as `pollDisplay` or `sliderMin`) are read and written only by that type's own files. Shared helpers live beside the families that use them: `features/results/pollFamily.tsx`, `features/results/TextResults.tsx`, `features/crowd/authorFields.tsx`.
 

@@ -1,5 +1,6 @@
 import { defineQuestion, parseText, pick } from "../../platform/define.ts";
 import { sentences } from "../../platform/samples.ts";
+import { simulateQnaUpvotes } from "./simulation.ts";
 
 export const qna = defineQuestion({
   kind: "qna",
@@ -61,6 +62,7 @@ export const qna = defineQuestion({
         }))
         .sort((first, second) => second.count - first.count),
   },
+  simulateUpvotes: simulateQnaUpvotes,
   prompt: {
     purpose:
       "Open Q&A. Participants may submit questions and independently upvote any submitted question without submitting one themselves. Results are always live.",

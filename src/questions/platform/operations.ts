@@ -8,6 +8,8 @@ import type {
   ResultRow,
   ResultsEnv,
   RevealMode,
+  SimulatedUpvote,
+  SimulatedUpvoteOpportunity,
 } from "./types.ts";
 
 /**
@@ -239,6 +241,21 @@ export function describeAnswer(
 /** A plausible answer for load testing, or null when the question takes no response. */
 export function simulateAnswer(question: QuestionRecord, random: () => number) {
   return definitionOf(question.type)!.answer.simulate(question, random);
+}
+
+/** Simulates type-specific votes on response entries. */
+export function simulateUpvotes(
+  question: QuestionRecord,
+  opportunities: SimulatedUpvoteOpportunity[],
+  random: () => number,
+): SimulatedUpvote[] {
+  return (
+    definitionOf(question.type)?.simulateUpvotes?.(
+      question,
+      opportunities,
+      random,
+    ) ?? []
+  );
 }
 
 /** The share (0 to 1) of the question's points an answer earns. */

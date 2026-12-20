@@ -453,33 +453,43 @@
   flex-shrink: 0;
 }
 
-.qna-upvote {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  flex-shrink: 0;
-  border: 1px solid var(--line);
-  background: #fff;
-  border-radius: 20px;
-  padding: 6px 11px;
-  cursor: pointer;
-  color: inherit;
-  transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s;
+.qna-upvote-count small {
+  font-size: 9px;
+  opacity: 0.7;
 }
 
-.qna-upvote:hover {
+.qna-vote-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.qna-vote-adjust {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  color: inherit;
+}
+
+.qna-vote-adjust:hover:not(:disabled) {
   background: #eef6f3;
 }
 
-.qna-upvote.chosen {
+.qna-vote-adjust.chosen {
   background: #3f7f8c;
   border-color: #3f7f8c;
   color: #fff;
+}
+
+.qna-vote-adjust:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 
 .qna-session {
@@ -494,6 +504,12 @@
   max-width: 600px;
   margin: 0 auto;
   width: 100%;
+}
+
+.qna-submission-count {
+  display: block;
+  margin-top: 8px;
+  text-align: center;
 }
 
 .qna-submitted-note {

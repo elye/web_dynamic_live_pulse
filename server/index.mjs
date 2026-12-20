@@ -171,12 +171,21 @@ export function createAppServer() {
       broadcast(room);
       return {};
     });
-    listen("room:upvote", ({ code, token, questionId, entrantToken }) => {
-      const room = getRoom(code);
-      const upvoted = submitUpvote(room, token, questionId, entrantToken);
-      broadcast(room);
-      return { upvoted };
-    });
+    listen(
+      "room:upvote",
+      ({ code, token, questionId, entrantToken, value }) => {
+        const room = getRoom(code);
+        const upvoted = submitUpvote(
+          room,
+          token,
+          questionId,
+          entrantToken,
+          value,
+        );
+        broadcast(room);
+        return { upvoted };
+      },
+    );
     // Hearts are throttled per participant in reactRoom, so they must not
     // consume the socket's general request budget (votes, upvotes, controls).
     listen(

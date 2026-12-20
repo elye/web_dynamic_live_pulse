@@ -10,19 +10,20 @@ export function QnaSession() {
     room,
     connected,
     question,
-    currentUpvoted,
     currentAnswer,
-    hasSubmitted,
+    submissionCount,
+    maxSubmissions,
+    isFullySubmitted,
     vote,
     upvote,
   } = useParticipant();
   if (!room || !question) return null;
   return (
     <div className="qna-session">
-      {!hasSubmitted && room.accepting ? (
+      {!isFullySubmitted && room.accepting ? (
         <form onSubmit={vote} className="answer-form qna-submit-form">
           <label>
-            Ask your question
+            Ask a question (optional)
             <textarea
               rows={3}
               maxLength={280}
@@ -55,22 +56,25 @@ export function QnaSession() {
               </>
             )}
           </button>
+          <small className="qna-submission-count">
+            {submissionCount} of {maxSubmissions} questions submitted. You can
+            vote without submitting.
+          </small>
         </form>
-      ) : hasSubmitted ? (
+      ) : isFullySubmitted ? (
         <div className="qna-submitted-note">
           <CheckCheck size={20} />
-          Your question is in. Keep upvoting the ones you like most.
+          You’ve submitted {submissionCount} questions. You can still vote.
         </div>
       ) : (
         <div className="qna-submitted-note">
           <Pause size={20} />
-          Your host has paused new questions. You can still upvote.
+          Your host has paused new questions. You can still vote.
         </div>
       )}
       <ResultsVisual
         question={question}
-        onUpvote={(entrantId) => void upvote(entrantId)}
-        upvotedIds={currentUpvoted}
+        onUpvote={(entrantId, value) => void upvote(entrantId, value)}
       />
     </div>
   );

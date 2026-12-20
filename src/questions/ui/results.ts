@@ -8,8 +8,7 @@ export type ResultsViewProps = {
   reveal: boolean;
   fit: boolean;
   preview: boolean;
-  onUpvote?: (entrantId: string) => void;
-  upvotedIds?: Set<string>;
+  onUpvote?: (entrantId: string, value: number) => void;
 };
 
 export type ConcealedViewProps = {

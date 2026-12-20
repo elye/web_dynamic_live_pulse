@@ -10,7 +10,6 @@ export function ResultsVisual({
   fit = false,
   concealed = false,
   onUpvote,
-  upvotedIds,
 }: {
   question: Question;
   preview?: boolean;
@@ -18,8 +17,7 @@ export function ResultsVisual({
   fit?: boolean;
   /** Responses are hidden: show only what the type keeps on the stage (options, or axes / range). */
   concealed?: boolean;
-  onUpvote?: (entrantId: string) => void;
-  upvotedIds?: Set<string>;
+  onUpvote?: (entrantId: string, value: number) => void;
 }) {
   const traits = traitsOf(question.type);
   if (!traits.collectsAnswers) return null;
@@ -67,7 +65,6 @@ export function ResultsVisual({
       fit={fit}
       preview={preview}
       onUpvote={onUpvote}
-      upvotedIds={upvotedIds}
     />
   );
 }

@@ -13,6 +13,7 @@ export type ResultRow = {
   count: number;
   id?: string;
   target?: string;
+  myVote?: number;
 };
 
 /**
@@ -44,8 +45,10 @@ export type QuestionRecord = {
   corrects?: number[];
   /** Show the top-10 ranking after this question's results (answered questions only). */
   showRanking?: boolean;
-  /** Word clouds: maximum contributions one participant can submit. */
+  /** Maximum Q&A questions or word-cloud contributions one participant can submit. */
   maxSubmissions?: number;
+  /** Q&A: maximum vote weight a participant can assign to one question. */
+  upvoteLimit?: number;
   /** Match questions: the second list; `matchOptions[i]` is the correct partner of `options[i]`. */
   matchOptions?: string[];
   /** Match questions, in a running room: the list-B item (by pair index) shown at each position. */
@@ -114,7 +117,10 @@ export type Traits = {
 export type ResultsEnv = {
   /** The token of the player behind each value, in the same order. */
   tokens: string[];
-  upvotes(token: string): number;
+  /** Stable identifier for each submitted response, including repeat submissions. */
+  submissionIds: string[];
+  upvotes(submissionId: string): number;
+  myUpvotes?: (submissionId: string) => number;
   targetName(token: string): string;
 };
 
@@ -127,6 +133,8 @@ export type DefinitionAnswer<Q extends QuestionRecord = QuestionRecord> = {
   simulate(question: Q, random: () => number): Answer;
   /** More than one submission per player: how many are allowed. */
   limit?(question: Q): number;
+  /** Whether one participant has completed this answer when it is marked required. */
+  requiredComplete?(question: Q, stored: unknown): boolean;
 };
 
 export type QuestionDefinition<K extends string = string> = {

@@ -10,6 +10,7 @@ import {
   kinds,
   parseAnswer,
   parseQuestion,
+  requiredComplete,
   scoreShare,
   submissionLimit,
   traitsOf,
@@ -335,7 +336,10 @@ export function joinRoom(room, name, token, now = Date.now()) {
           (question) =>
             question?.required === true &&
             canBeRequired(question) &&
-            !room.votes.get(question.id).has(memberToken),
+            !requiredComplete(
+              question,
+              room.votes.get(question.id).get(memberToken),
+            ),
         )
         .map((question) => question.id)
     : [];
@@ -446,11 +450,7 @@ export function submitVote(room, token, questionId, value, now = Date.now()) {
     votes.set(token, parseAnswer(question, value));
   }
   room.answeredAt.get(question.id).set(token, now);
-  if (
-    requiredBackfill &&
-    (!holdsSeveralSubmissions(question) ||
-      votes.get(token).length >= submissionLimit(question))
-  ) {
+  if (requiredBackfill && requiredComplete(question, votes.get(token))) {
     requiredQueue.shift();
     const nextRequiredQuestionId = requiredQueue[0];
     if (nextRequiredQuestionId) {
@@ -496,41 +496,61 @@ export function scoreAnswer(room, question, token) {
   return Math.round(points * share);
 }
 
-export function submitUpvote(room, token, questionId, entrantToken) {
+function hasSubmission(votes, question, submissionId) {
+  for (const [author, stored] of votes) {
+    const answers =
+      holdsSeveralSubmissions(question) && Array.isArray(stored)
+        ? stored
+        : [stored];
+    if (
+      answers.some(
+        (_answer, index) =>
+          (index === 0 ? author : `${author}/${index}`) === submissionId,
+      )
+    )
+      return true;
+  }
+  return false;
+}
+
+export function submitUpvote(room, token, questionId, entrantToken, value) {
   if (!room.participants.has(token))
     throw new Error("Join the room before responding.");
-  const requiredQueue = room.requiredQueues.get(token) ?? [];
-  if (requiredQueue.length && requiredQueue[0] !== questionId)
-    throw new Error("Answer the required question first.");
-  const requiredBackfill = requiredQueue[0] === questionId;
+  const requiredBackfill = room.requiredQueues.get(token)?.[0] === questionId;
   const question = requiredBackfill
     ? room.questions.find((item) => item.id === questionId)
     : room.questions[room.active];
-  if (!question || !traitsOf(question.type).upvotes)
+  if (
+    !question ||
+    (!requiredBackfill && question.id !== questionId) ||
+    !traitsOf(question.type).upvotes
+  )
     throw new Error("This question does not accept upvotes.");
   if (
     !room.started ||
     room.ended ||
-    (requiredBackfill
-      ? question.required !== true || !room.presented.has(question.id)
-      : !room.accepting || question.id !== questionId)
+    (requiredBackfill &&
+      (question.required !== true || !room.presented.has(question.id)))
   )
     throw new Error("This question is no longer accepting responses.");
   const votes = room.votes.get(question.id);
-  if (!votes.has(entrantToken))
+  if (!hasSubmission(votes, question, entrantToken))
     throw new Error("That question no longer exists.");
+  const limit = question.upvoteLimit ?? 1;
+  const currentVotes = room.upvotes.get(question.id).get(entrantToken);
+  const nextValue =
+    value === undefined ? (currentVotes?.get(token) ? 0 : 1) : value;
+  if (!Number.isInteger(nextValue) || nextValue < 0 || nextValue > limit)
+    throw new Error(`Vote weight must be between 0 and ${limit}.`);
   const upvotes = room.upvotes.get(question.id);
   let voters = upvotes.get(entrantToken);
   if (!voters) {
-    voters = new Set();
+    voters = new Map();
     upvotes.set(entrantToken, voters);
   }
-  if (voters.has(token)) {
-    voters.delete(token);
-    return false;
-  }
-  voters.add(token);
-  return true;
+  if (nextValue === 0) voters.delete(token);
+  else voters.set(token, nextValue);
+  return nextValue > 0;
 }
 
 /** Reactions a participant can send; the host sees each as a floating emoji. */
@@ -553,10 +573,7 @@ function queueUnansweredRequiredQuestion(room, question, now) {
   if (question.required !== true || !canBeRequired(question)) return;
   for (const memberToken of room.participants.keys()) {
     const votes = room.votes.get(question.id);
-    const answered = holdsSeveralSubmissions(question)
-      ? (votes.get(memberToken)?.length ?? 0) >= submissionLimit(question)
-      : votes.has(memberToken);
-    if (answered) continue;
+    if (requiredComplete(question, votes.get(memberToken))) continue;
     const queue = room.requiredQueues.get(memberToken) ?? [];
     if (queue.includes(question.id)) continue;
     const wasEmpty = queue.length === 0;
@@ -698,11 +715,21 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
   } else throw new Error("Unknown room action.");
 }
 
-function results(room, question) {
+function results(room, question, viewerToken) {
   const upvotes = room.upvotes.get(question.id);
   const assignments = room.peerPraiseTargets.get(question.id);
   return aggregateResults(question, room.votes.get(question.id), {
-    upvotes: (token) => upvotes.get(token)?.size || 0,
+    upvotes: (submissionId) =>
+      [...(upvotes.get(submissionId)?.values() ?? [])].reduce(
+        (total, value) => total + value,
+        0,
+      ),
+    ...(viewerToken
+      ? {
+          myUpvotes: (submissionId) =>
+            upvotes.get(submissionId)?.get(viewerToken) ?? 0,
+        }
+      : {}),
     targetName: (token) =>
       room.participants.get(assignments?.get(token))?.name ?? "",
   });
@@ -819,7 +846,7 @@ export function snapshot(room, host = false, token) {
             total + (holdsSeveralSubmissions(question) ? stored.length : 1),
           0,
         ),
-        results: showResults ? results(room, question) : [],
+        results: showResults ? results(room, question, token) : [],
       };
     }),
   };

@@ -217,6 +217,16 @@ export function submissionCount(question: QuestionRecord, stored: unknown) {
     : 1;
 }
 
+/** Whether an answer is complete enough to satisfy a required question. */
+export function requiredComplete(question: QuestionRecord, stored: unknown) {
+  if (stored === undefined) return false;
+  const answer = definitionOf(question.type)!.answer;
+  return (
+    answer.requiredComplete?.(question, stored) ??
+    submissionCount(question, stored) >= submissionLimit(question)
+  );
+}
+
 /** Words for what a player sent, e.g. the options they ticked. */
 export function describeAnswer(
   question: QuestionRecord,
@@ -242,17 +252,24 @@ export function scoreShare(question: QuestionRecord, answer: unknown) {
 export function aggregateResults(
   question: QuestionRecord,
   entries: Iterable<[string, unknown]>,
-  env: Pick<ResultsEnv, "upvotes" | "targetName">,
+  env: Pick<ResultsEnv, "upvotes" | "myUpvotes" | "targetName">,
 ): ResultRow[] {
   const definition = definitionOf(question.type)!;
   const tokens: string[] = [];
+  const submissionIds: string[] = [];
   const values: unknown[] = [];
-  for (const [token, stored] of entries)
-    for (const value of definition.answer.limit && Array.isArray(stored)
-      ? stored
-      : [stored]) {
+  for (const [token, stored] of entries) {
+    const answers =
+      definition.answer.limit && Array.isArray(stored) ? stored : [stored];
+    answers.forEach((value, index) => {
       tokens.push(token);
+      submissionIds.push(index === 0 ? token : `${token}/${index}`);
       values.push(value);
-    }
-  return definition.results.aggregate(question, values, { ...env, tokens });
+    });
+  }
+  return definition.results.aggregate(question, values, {
+    ...env,
+    tokens,
+    submissionIds,
+  });
 }

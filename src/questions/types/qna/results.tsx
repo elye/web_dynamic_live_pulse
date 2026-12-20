@@ -1,35 +1,59 @@
-import { ArrowUp, MessageCircleQuestion } from "lucide-react";
+import { ArrowUp, MessageCircleQuestion, Minus, Plus } from "lucide-react";
 import { type QuestionResults } from "../../ui/results";
 
 export const results: QuestionResults = {
-  Results: ({ results, onUpvote, upvotedIds }) => (
-    <div className="qna-results">
-      {[...results]
-        .sort((first, second) => second.count - first.count)
-        .map((item, index) => (
-          <div className="qna-entry" key={item.id ?? index}>
-            <MessageCircleQuestion size={18} />
-            <p>{item.text}</p>
-            {onUpvote && item.id ? (
-              <button
-                type="button"
-                className={`qna-upvote ${upvotedIds?.has(item.id) ? "chosen" : ""}`}
-                onClick={() => onUpvote(item.id!)}
-                aria-pressed={upvotedIds?.has(item.id)}
-              >
-                <ArrowUp size={14} />
-                {item.count}
-              </button>
-            ) : (
-              <span className="qna-upvote-count">
-                <ArrowUp size={14} />
-                {item.count}
-              </span>
-            )}
-          </div>
-        ))}
-    </div>
-  ),
+  Results: ({ question, results, onUpvote }) => {
+    const voteLimit = question.upvoteLimit ?? 1;
+    return (
+      <div className="qna-results">
+        {[...results]
+          .sort((first, second) => second.count - first.count)
+          .map((item, index) => {
+            const myVote = item.myVote ?? 0;
+            return (
+              <div className="qna-entry" key={item.id ?? index}>
+                <MessageCircleQuestion size={18} />
+                <p>{item.text}</p>
+                {onUpvote && item.id ? (
+                  <div className="qna-vote-controls">
+                    <button
+                      type="button"
+                      className="qna-vote-adjust"
+                      aria-label={`Remove a vote from ${item.text}`}
+                      disabled={myVote === 0}
+                      onClick={() => onUpvote(item.id!, myVote - 1)}
+                    >
+                      <Minus size={13} />
+                    </button>
+                    <span className="qna-upvote-count">
+                      <ArrowUp size={14} />
+                      {item.count}
+                      <small>
+                        {myVote}/{voteLimit}
+                      </small>
+                    </span>
+                    <button
+                      type="button"
+                      className={`qna-vote-adjust ${myVote ? "chosen" : ""}`}
+                      aria-label={`Add a vote to ${item.text}`}
+                      disabled={myVote >= voteLimit}
+                      onClick={() => onUpvote(item.id!, myVote + 1)}
+                    >
+                      <Plus size={13} />
+                    </button>
+                  </div>
+                ) : (
+                  <span className="qna-upvote-count">
+                    <ArrowUp size={14} />
+                    {item.count}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+      </div>
+    );
+  },
   previewRows: () => [
     { id: "1", text: "What’s next for the roadmap?", count: 6 },
     { id: "2", text: "Can we see this in action?", count: 3 },

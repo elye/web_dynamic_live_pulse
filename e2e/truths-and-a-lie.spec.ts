@@ -39,6 +39,17 @@ test("two truths and a lie uses a fixed question and shows the statements in a s
   await editor
     .getByRole("button", { name: "Save question", exact: true })
     .click();
+  const truthsTile = page
+    .locator(".question-thumbnail")
+    .filter({ hasText: "Pick the one that is not true." })
+    .last();
+  await expect(truthsTile.locator(".thumbnail-art")).toHaveCSS(
+    "background-color",
+    "rgb(240, 230, 233)",
+  );
+  await expect(
+    truthsTile.locator(".thumbnail-art svg.lucide-drama"),
+  ).toHaveCount(1);
   await expect(
     page.getByRole("heading", {
       name: "Pick the one that is not true.",

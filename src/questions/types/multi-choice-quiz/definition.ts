@@ -8,11 +8,11 @@ import {
   tallyChoices,
 } from "../../platform/define.ts";
 
-export const quiz = defineQuestion({
-  kind: "quiz",
-  label: "Quiz",
-  hint: "A correct answer and a little competition",
-  tagline: "A little friendly competition.",
+export const multiChoiceQuiz = defineQuestion({
+  kind: "multi-choice-quiz",
+  label: "Multiple choice quiz",
+  hint: "Choose the correct answer or answers",
+  tagline: "A scored question with one or more correct choices.",
   traits: {
     scored: true,
     defaultRevealMode: "onDone",

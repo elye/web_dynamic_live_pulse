@@ -13,10 +13,10 @@ const Options = authorOptionsFields({
   hasCorrect: true,
   multipleCorrect: true,
 });
-const optionsValid = isOptionListValid("quiz");
+const optionsValid = isOptionListValid("multi-choice-quiz");
 
 export const author: QuestionAuthor = {
-  blank: () => blankDraft("quiz", ["", ""]),
+  blank: () => blankDraft("multi-choice-quiz", ["", ""]),
   titleLabel: "Your question",
   Fields: (props) => (
     <>

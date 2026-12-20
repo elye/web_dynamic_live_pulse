@@ -10,6 +10,7 @@ import {
   definitionOf,
   describeAnswer,
   kinds,
+  isKind,
   parseAnswer,
   parseQuestion,
   serializeQuestion,
@@ -34,6 +35,15 @@ const env = {
 test("the registry lists each type once, with its own definition", () => {
   assert.equal(new Set(kinds).size, kinds.length);
   for (const kind of kinds) assert.equal(definitionOf(kind).kind, kind);
+});
+
+test("the renamed multiple-choice quiz kind replaces the old quiz identifier", () => {
+  assert.ok(kinds.includes("multi-choice-quiz"));
+  assert.equal(isKind("quiz"), false);
+  assert.throws(
+    () => parseQuestion({ type: "quiz" }, { newId }),
+    /Unsupported question type/,
+  );
 });
 
 for (const kind of kinds) {
@@ -110,7 +120,7 @@ for (const kind of kinds) {
 test("scored questions can be required in every reveal mode", () => {
   for (const revealMode of ["live", "onDone", "afterSession"]) {
     const requiredQuiz = {
-      ...createQuestion("quiz", newId),
+      ...createQuestion("multi-choice-quiz", newId),
       revealMode,
       required: true,
     };

@@ -41,7 +41,7 @@ const kinds = [
   "slide",
   "cloud",
   "poll",
-  "quiz",
+  "multi-choice-quiz",
   "truefalse",
   "twotruths",
   "ranking",
@@ -61,12 +61,21 @@ const cases = [
     { ...newQuestion("poll"), multiple: true, pollDisplay: "pie" },
   ],
   [
-    "quiz-multiple",
-    { ...newQuestion("quiz"), multiple: true, corrects: [0, 2], correct: 0 },
+    "multi-choice-quiz-multiple",
+    {
+      ...newQuestion("multi-choice-quiz"),
+      multiple: true,
+      corrects: [0, 2],
+      correct: 0,
+    },
   ],
   [
-    "quiz-casual",
-    { ...newQuestion("quiz"), competitive: false, showRanking: false },
+    "multi-choice-quiz-casual",
+    {
+      ...newQuestion("multi-choice-quiz"),
+      competitive: false,
+      showRanking: false,
+    },
   ],
   ["truefalse-onDone", { ...newQuestion("truefalse"), revealMode: "live" }],
   [

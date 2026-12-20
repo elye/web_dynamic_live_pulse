@@ -1,5 +1,5 @@
 import { type LucideIcon } from "lucide-react";
-import { definitionOf, kinds, type Kind } from "../questions";
+import { definitionOf, kinds, kindsByCategory, type Kind } from "../questions";
 import { metaOf } from "../questions/ui/metaRegistry";
 
 export const icons = Object.fromEntries(
@@ -12,28 +12,33 @@ export const kindHints = Object.fromEntries(
   definitions.map((definition) => [definition.kind, definition.hint]),
 ) as Record<Kind, string>;
 
-/** Questions without a right answer show responses live; questions with one are scored and ranked. */
+const categories = kindsByCategory();
+
+/** Question picker categories are derived from the behavior each type declares. */
 export const kindGroups: { title: string; hint: string; kinds: Kind[] }[] = [
   {
-    title: "Without an answer",
-    hint: "Gather opinions and ideas. Responses can show live or after reveal.",
-    kinds: definitions
-      .filter((definition) => !definition.traits.scored)
-      .map((definition) => definition.kind as Kind),
+    title: "Survey",
+    hint: "Questions without a right answer. Gather opinions and ideas.",
+    kinds: categories.survey,
   },
   {
-    title: "With an answer",
-    hint: "Score players. Responses stay hidden and a top 10 ranking follows.",
-    kinds: definitions
-      .filter((definition) => definition.traits.scored)
-      .map((definition) => definition.kind as Kind),
+    title: "Quiz",
+    hint: "Questions with a correct answer. Score players and show rankings.",
+    kinds: categories.quiz,
+  },
+  {
+    title: "Presentation",
+    hint: "Information only. Share a title and description without responses.",
+    kinds: categories.presentation,
   },
 ];
 
 /** Question types a player can write themselves. */
-export const crowdGroups = kindGroups.map((group) => ({
-  ...group,
-  kinds: group.kinds.filter(
-    (kind) => definitionOf(kind).traits.playerAuthorable,
-  ),
-}));
+export const crowdGroups = kindGroups
+  .map((group) => ({
+    ...group,
+    kinds: group.kinds.filter(
+      (kind) => definitionOf(kind).traits.playerAuthorable,
+    ),
+  }))
+  .filter((group) => group.kinds.length > 0);

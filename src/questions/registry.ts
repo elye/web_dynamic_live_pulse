@@ -6,7 +6,7 @@ import { peerpraise } from "./types/peerpraise/definition.ts";
 import { points100 } from "./types/points100/definition.ts";
 import { poll } from "./types/poll/definition.ts";
 import { qna } from "./types/qna/definition.ts";
-import { quiz } from "./types/quiz/definition.ts";
+import { multiChoiceQuiz } from "./types/multi-choice-quiz/definition.ts";
 import { ranking } from "./types/ranking/definition.ts";
 import { slide } from "./types/slide/definition.ts";
 import { slider } from "./types/slider/definition.ts";
@@ -31,7 +31,7 @@ const registered = [
   grid2x2,
   peerpraise,
   text,
-  quiz,
+  multiChoiceQuiz,
   truefalse,
   twotruths,
   match,
@@ -50,6 +50,19 @@ export const definitions = Object.fromEntries(
 ) as { [D in Registered as D["kind"]]: D };
 
 export const kinds: Kind[] = registered.map((definition) => definition.kind);
+
+export function kindsByCategory() {
+  return {
+    survey: kinds.filter((kind) => {
+      const { traits } = definitionOf(kind);
+      return traits.collectsAnswers && !traits.scored;
+    }),
+    quiz: kinds.filter((kind) => definitionOf(kind).traits.scored),
+    presentation: kinds.filter(
+      (kind) => !definitionOf(kind).traits.collectsAnswers,
+    ),
+  };
+}
 
 export function definitionOf(type: Kind): QuestionDefinition;
 export function definitionOf(type: string): QuestionDefinition | undefined;

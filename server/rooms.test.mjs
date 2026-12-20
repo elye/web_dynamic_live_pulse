@@ -19,7 +19,7 @@ import { io as connect } from "socket.io-client";
 
 const questions = [
   {
-    type: "quiz",
+    type: "multi-choice-quiz",
     title: "Which one?",
     options: ["First", "Second"],
     correct: 1,
@@ -162,7 +162,7 @@ test("new participants answer previously presented required questions before ret
 test("scored questions in live mode remain required after the presenter advances", () => {
   const room = createRoom("Scored required questions", [
     {
-      type: "quiz",
+      type: "multi-choice-quiz",
       title: "Scored",
       options: ["A", "B"],
       correct: 1,
@@ -189,7 +189,7 @@ test("scored questions in live mode remain required after the presenter advances
 test("after-session quizzes are required and reveal results only to the presenter after ending", () => {
   const room = createRoom("Private quiz", [
     {
-      type: "quiz",
+      type: "multi-choice-quiz",
       title: "Private answer",
       options: ["A", "B"],
       correct: 1,
@@ -372,12 +372,12 @@ test("competition mode scores correctness plus speed and only applies to quiz an
   assert.throws(
     () =>
       createRoom("Bad", [
-        { type: "quiz", title: "Q", ...base, competitive: "yes" },
+        { type: "multi-choice-quiz", title: "Q", ...base, competitive: "yes" },
       ]),
     /can be competitive/,
   );
   const room = createRoom("Race", [
-    { type: "quiz", title: "Race", ...base, competitive: true },
+    { type: "multi-choice-quiz", title: "Race", ...base, competitive: true },
     { type: "truefalse", title: "Casual", ...base, competitive: false },
   ]);
   assert.equal(snapshot(room).competitive, true);
@@ -410,7 +410,9 @@ test("competition mode scores correctness plus speed and only applies to quiz an
   );
   rooms.delete(room.code);
   // Speed-based scoring is the default; it must be switched off explicitly.
-  const plain = createRoom("Plain", [{ type: "quiz", title: "Q", ...base }]);
+  const plain = createRoom("Plain", [
+    { type: "multi-choice-quiz", title: "Q", ...base },
+  ]);
   assert.equal(snapshot(plain).competitive, true);
   assert.equal(plain.questions[0].competitive, true);
   rooms.delete(plain.code);
@@ -419,7 +421,7 @@ test("competition mode scores correctness plus speed and only applies to quiz an
 test("questions with answers default to hidden, ranking and podium steps are controlled by the host", () => {
   const base = { options: ["A", "B"], correct: 0 };
   const room = createRoom("Steps", [
-    { type: "quiz", title: "Q1", ...base },
+    { type: "multi-choice-quiz", title: "Q1", ...base },
     { type: "truefalse", title: "Q2", ...base, showRanking: false },
     { type: "cloud", title: "Cloud", options: [] },
   ]);
@@ -434,7 +436,7 @@ test("questions with answers default to hidden, ranking and podium steps are con
   assert.throws(
     () =>
       createRoom("Bad", [
-        { type: "quiz", title: "Q", ...base, showRanking: "yes" },
+        { type: "multi-choice-quiz", title: "Q", ...base, showRanking: "yes" },
       ]),
     /Show ranking/,
   );
@@ -823,7 +825,7 @@ function multiQuizRoom(extra = {}, optionCount = 4) {
   const options = ["A", "B", "C", "D", "E", "F"].slice(0, optionCount);
   const room = createRoom("Multi quiz", [
     {
-      type: "quiz",
+      type: "multi-choice-quiz",
       title: "Pick all",
       options,
       multiple: true,
@@ -850,7 +852,7 @@ function multiQuizRoom(extra = {}, optionCount = 4) {
 
 test("multi-answer quiz definitions validate corrects and store them sorted and unique", () => {
   const quiz = {
-    type: "quiz",
+    type: "multi-choice-quiz",
     title: "Primes",
     options: ["2", "3", "4", "5"],
     multiple: true,
@@ -1112,7 +1114,7 @@ test("many options counts votes per box in order, with an optional Others box", 
 test("single-answer quizzes still score all or nothing", () => {
   const room = createRoom("Single", [
     {
-      type: "quiz",
+      type: "multi-choice-quiz",
       title: "One",
       options: ["A", "B"],
       correct: 1,
@@ -1592,7 +1594,7 @@ test("deletion authorizes every room, removes live and ended rooms, and notifies
 });
 
 test("player-made questions: collect one per player, shuffle, credit the author, and never score the author", () => {
-  const room = createRoom("Crowd", [], "quiz");
+  const room = createRoom("Crowd", [], "multi-choice-quiz");
   assert.equal(room.questions.length, 0);
   const alex = joinRoom(room, "Alex");
   const sam = joinRoom(room, "Sam");
@@ -1665,7 +1667,7 @@ test("player-made questions: collect one per player, shuffle, credit the author,
 
 test("players see their own rank beyond the top 10, and the podium waits on a suspense step", () => {
   const room = createRoom("Crowd", [
-    { type: "quiz", title: "Q", options: ["A", "B"], correct: 0 },
+    { type: "multi-choice-quiz", title: "Q", options: ["A", "B"], correct: 0 },
   ]);
   const tokens = Array.from({ length: 12 }, (_, index) =>
     joinRoom(room, `P${index}`),

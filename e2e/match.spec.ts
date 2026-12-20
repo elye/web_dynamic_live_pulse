@@ -22,6 +22,17 @@ test("match questions jumble the pairs, let players reorder them, and show the s
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();
+  const matchTile = page
+    .locator(".question-thumbnail")
+    .filter({ hasText: "Match each person with their birth year" })
+    .last();
+  await expect(matchTile.locator(".thumbnail-art")).toHaveCSS(
+    "background-color",
+    "rgb(225, 238, 240)",
+  );
+  await expect(
+    matchTile.locator(".thumbnail-art svg.lucide-arrow-left-right"),
+  ).toHaveCount(1);
 
   await page.getByRole("button", { name: "Present live", exact: true }).click();
   await page

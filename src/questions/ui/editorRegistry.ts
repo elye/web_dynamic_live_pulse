@@ -11,7 +11,7 @@ import { editor as points100 } from "../types/points100/editor";
 import { editor as grid2x2 } from "../types/grid2x2/editor";
 import { editor as peerpraise } from "../types/peerpraise/editor";
 import { editor as text } from "../types/text/editor";
-import { editor as quiz } from "../types/quiz/editor";
+import { editor as multiChoiceQuiz } from "../types/multi-choice-quiz/editor";
 import { editor as truefalse } from "../types/truefalse/editor";
 import { editor as twotruths } from "../types/twotruths/editor";
 import { editor as match } from "../types/match/editor";
@@ -29,7 +29,7 @@ const editors: Record<Kind, QuestionEditor> = {
   grid2x2,
   peerpraise,
   text,
-  quiz,
+  "multi-choice-quiz": multiChoiceQuiz,
   truefalse,
   twotruths,
   match,

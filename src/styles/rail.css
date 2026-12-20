@@ -273,7 +273,7 @@
   background: #f4e6d9;
 }
 
-.art-quiz {
+.art-multi-choice-quiz {
   background: #eee9f6;
   color: #88729f;
 }
@@ -281,6 +281,16 @@
 .art-truefalse {
   background: #e3eef6;
   color: #4d79a0;
+}
+
+.art-twotruths {
+  background: #f0e6e9;
+  color: #a05d72;
+}
+
+.art-match {
+  background: #e1eef0;
+  color: #3f7f8c;
 }
 
 .art-ranking {

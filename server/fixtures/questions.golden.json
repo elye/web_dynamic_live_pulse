@@ -367,9 +367,9 @@
       "rejected"
     ]
   },
-  "quiz": {
+  "multi-choice-quiz": {
     "exported": {
-      "type": "quiz",
+      "type": "multi-choice-quiz",
       "title": "Which planet has the most moons?",
       "options": [
         "Jupiter",
@@ -384,7 +384,7 @@
       "revealMode": "onDone"
     },
     "roomQuestion": {
-      "type": "quiz",
+      "type": "multi-choice-quiz",
       "title": "Which planet has the most moons?",
       "multiple": false,
       "revealMode": "onDone",
@@ -2133,9 +2133,9 @@
       "rejected"
     ]
   },
-  "quiz-multiple": {
+  "multi-choice-quiz-multiple": {
     "exported": {
-      "type": "quiz",
+      "type": "multi-choice-quiz",
       "title": "Which planet has the most moons?",
       "options": [
         "Jupiter",
@@ -2154,7 +2154,7 @@
       "revealMode": "onDone"
     },
     "roomQuestion": {
-      "type": "quiz",
+      "type": "multi-choice-quiz",
       "title": "Which planet has the most moons?",
       "multiple": true,
       "corrects": [
@@ -2297,9 +2297,9 @@
       "rejected"
     ]
   },
-  "quiz-casual": {
+  "multi-choice-quiz-casual": {
     "exported": {
-      "type": "quiz",
+      "type": "multi-choice-quiz",
       "title": "Which planet has the most moons?",
       "options": [
         "Jupiter",
@@ -2314,7 +2314,7 @@
       "revealMode": "onDone"
     },
     "roomQuestion": {
-      "type": "quiz",
+      "type": "multi-choice-quiz",
       "title": "Which planet has the most moons?",
       "multiple": false,
       "revealMode": "onDone",

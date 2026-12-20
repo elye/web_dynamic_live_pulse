@@ -116,9 +116,9 @@ export function newSession(template = "checkin"): Session {
   const questions =
     template === "trivia"
       ? [
-          { ...newQuestion("quiz"), competitive: true },
+          { ...newQuestion("multi-choice-quiz"), competitive: true },
           {
-            ...newQuestion("quiz"),
+            ...newQuestion("multi-choice-quiz"),
             title: "How many hearts does an octopus have?",
             options: ["One", "Two", "Three", "Four"],
             correct: 2,
@@ -141,7 +141,7 @@ export function newSession(template = "checkin"): Session {
           : [
               newQuestion("cloud"),
               newQuestion("poll"),
-              newQuestion("quiz"),
+              newQuestion("multi-choice-quiz"),
               newQuestion("text"),
             ];
   return {

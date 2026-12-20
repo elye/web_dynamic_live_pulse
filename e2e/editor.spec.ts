@@ -61,7 +61,18 @@ test("edit, duplicate, reorder, delete, and save a question on a LAN-compatible 
     .getByRole("button", { name: "Add question", exact: true })
     .last()
     .click();
-  await page.getByRole("button", { name: /Quiz A correct answer/ }).click();
+  const questionPicker = page.getByRole("dialog", {
+    name: "What would you like to add?",
+  });
+  for (const category of ["Survey", "Quiz", "Presentation"])
+    await expect(
+      questionPicker.getByRole("heading", { name: category, level: 3 }),
+    ).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: /Multiple choice quiz Choose the correct answer/,
+    })
+    .click();
   await page.getByLabel("Option 1", { exact: true }).fill("Updated answer");
   await page.getByLabel("Option 1 is correct", { exact: true }).check();
   await page
@@ -83,7 +94,11 @@ test("insert a question directly after a chosen question", async ({ page }) => {
   await page
     .getByRole("button", { name: "Add question after question 1", exact: true })
     .click();
-  await page.getByRole("button", { name: /Quiz A correct answer/ }).click();
+  await page
+    .getByRole("button", {
+      name: /Multiple choice quiz Choose the correct answer/,
+    })
+    .click();
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();

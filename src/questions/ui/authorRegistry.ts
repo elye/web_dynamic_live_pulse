@@ -11,7 +11,7 @@ import { author as points100 } from "../types/points100/author";
 import { author as grid2x2 } from "../types/grid2x2/author";
 import { author as peerpraise } from "../types/peerpraise/author";
 import { author as text } from "../types/text/author";
-import { author as quiz } from "../types/quiz/author";
+import { author as multiChoiceQuiz } from "../types/multi-choice-quiz/author";
 import { author as truefalse } from "../types/truefalse/author";
 import { author as twotruths } from "../types/twotruths/author";
 import { author as match } from "../types/match/author";
@@ -29,7 +29,7 @@ const authors: Record<Kind, QuestionAuthor> = {
   grid2x2,
   peerpraise,
   text,
-  quiz,
+  "multi-choice-quiz": multiChoiceQuiz,
   truefalse,
   twotruths,
   match,

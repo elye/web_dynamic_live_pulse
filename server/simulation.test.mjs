@@ -18,7 +18,7 @@ import { io as connect } from "socket.io-client";
 
 const questions = [
   {
-    type: "quiz",
+    type: "multi-choice-quiz",
     title: "Which one?",
     options: ["First", "Second"],
     correct: 1,

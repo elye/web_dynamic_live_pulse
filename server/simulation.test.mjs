@@ -152,6 +152,42 @@ test("simulated Q&A players upvote submitted questions", async () => {
   }
 });
 
+test("simulated Q&A players stay within the shared total vote limit", async () => {
+  const room = createRoom("Shared vote rehearsal", [
+    {
+      type: "qna",
+      title: "Ask",
+      options: [],
+      maxSubmissions: 1,
+      upvoteMode: "total",
+      totalUpvoteLimit: 2,
+    },
+  ]);
+  const simulation = startSimulation(room, 3, {
+    random: () => 0,
+    joinWindow: 0,
+    answerWindow: 0,
+    interval: 5,
+  });
+  try {
+    controlRoom(room, room.hostToken, "start");
+    await wait(800);
+    const questionId = room.questions[0].id;
+    const upvotes = room.upvotes.get(questionId);
+    const totals = [...room.participants.keys()].map((token) =>
+      [...upvotes.values()].reduce(
+        (total, voters) => total + (voters.get(token) ?? 0),
+        0,
+      ),
+    );
+    assert.ok(totals.every((total) => total <= 2));
+    assert.ok(totals.every((total) => total === 2));
+  } finally {
+    simulation.stop();
+    rooms.delete(room.code);
+  }
+});
+
 test("simulated players already in the lobby finish a required question after the host advances", async () => {
   const room = createRoom("Required rehearsal", [
     {

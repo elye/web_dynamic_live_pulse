@@ -14,6 +14,7 @@ import {
   scoreShare,
   submissionLimit,
   traitsOf,
+  upvotePolicy,
 } from "../src/questions/index.ts";
 
 export { manyOptionLabels, twoTruthsTitle } from "../src/questions/index.ts";
@@ -536,13 +537,24 @@ export function submitUpvote(room, token, questionId, entrantToken, value) {
   const votes = room.votes.get(question.id);
   if (!hasSubmission(votes, question, entrantToken))
     throw new Error("That question no longer exists.");
-  const limit = question.upvoteLimit ?? 1;
-  const currentVotes = room.upvotes.get(question.id).get(entrantToken);
-  const nextValue =
-    value === undefined ? (currentVotes?.get(token) ? 0 : 1) : value;
+  const policy = upvotePolicy(question);
+  const limit = policy.perEntryLimit;
+  const upvotes = room.upvotes.get(question.id);
+  const currentVotes = upvotes.get(entrantToken);
+  const currentWeight = currentVotes?.get(token) ?? 0;
+  const nextValue = value === undefined ? (currentWeight ? 0 : 1) : value;
   if (!Number.isInteger(nextValue) || nextValue < 0 || nextValue > limit)
     throw new Error(`Vote weight must be between 0 and ${limit}.`);
-  const upvotes = room.upvotes.get(question.id);
+  if (policy.totalLimit !== undefined) {
+    const totalWeight = [...upvotes.values()].reduce(
+      (total, voters) => total + (voters.get(token) ?? 0),
+      0,
+    );
+    if (totalWeight - currentWeight + nextValue > policy.totalLimit)
+      throw new Error(
+        `You can assign up to ${policy.totalLimit} votes across all questions.`,
+      );
+  }
   let voters = upvotes.get(entrantToken);
   if (!voters) {
     voters = new Map();

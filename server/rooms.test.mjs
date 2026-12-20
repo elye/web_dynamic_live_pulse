@@ -1091,10 +1091,10 @@ test("many options counts votes per box in order, with an optional Others box", 
   assert.deepEqual(
     question.results.map((item) => [item.text, item.count]),
     [
-    ["A", 1],
-    ["B", 0],
-    ["C", 0],
-    ["Others", 1],
+      ["A", 1],
+      ["B", 0],
+      ["C", 0],
+      ["Others", 1],
     ],
   );
   controlRoom(room, room.hostToken, "select", 1);
@@ -1364,6 +1364,44 @@ test("Q&A allows multiple submissions and configurable per-question vote weight"
       { text: "First question", count: 3, myVote: 3 },
       { text: "Second question", count: 2, myVote: 2 },
     ],
+  );
+  rooms.delete(room.code);
+});
+
+test("Q&A total voting mode shares a stackable limit across all submissions", () => {
+  const room = createRoom("Shared-budget Q&A", [
+    {
+      type: "qna",
+      title: "Ask us anything",
+      options: [],
+      correct: null,
+      upvoteMode: "total",
+      totalUpvoteLimit: 3,
+    },
+  ]);
+  const voter = joinRoom(room, "Alex");
+  const author = joinRoom(room, "Sam");
+  controlRoom(room, room.hostToken, "start");
+  const questionId = room.questions[0].id;
+  submitVote(room, author, questionId, "First question");
+  submitVote(room, author, questionId, "Second question");
+  const rows = snapshot(room, false, voter).questions[0].results;
+  const first = rows.find(({ text }) => text === "First question");
+  const second = rows.find(({ text }) => text === "Second question");
+
+  submitUpvote(room, voter, questionId, first.id, 2);
+  submitUpvote(room, voter, questionId, second.id, 1);
+  assert.throws(
+    () => submitUpvote(room, voter, questionId, second.id, 2),
+    /up to 3 votes across all questions/,
+  );
+  submitUpvote(room, voter, questionId, first.id, 1);
+  submitUpvote(room, voter, questionId, second.id, 2);
+
+  const finalRows = snapshot(room, false, voter).questions[0].results;
+  assert.deepEqual(
+    Object.fromEntries(finalRows.map(({ text, myVote }) => [text, myVote])),
+    { "First question": 1, "Second question": 2 },
   );
   rooms.delete(room.code);
 });

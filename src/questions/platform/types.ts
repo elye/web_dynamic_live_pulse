@@ -20,12 +20,19 @@ export type SimulatedUpvoteOpportunity = {
   participantToken: string;
   submissionId: string;
   isNewSubmission: boolean;
+  maxWeight: number;
+  remainingVotes?: number;
 };
 
 export type SimulatedUpvote = {
   participantToken: string;
   submissionId: string;
   weight: number;
+};
+
+export type UpvotePolicy = {
+  perEntryLimit: number;
+  totalLimit?: number;
 };
 
 /**
@@ -59,8 +66,12 @@ export type QuestionRecord = {
   showRanking?: boolean;
   /** Maximum Q&A questions or word-cloud contributions one participant can submit. */
   maxSubmissions?: number;
-  /** Q&A: maximum vote weight a participant can assign to one question. */
+  /** Q&A: per-entry vote weighting or a shared budget across all entries. */
+  upvoteMode?: "perQuestion" | "total";
+  /** Q&A: maximum vote weight a participant can assign to one entry in per-question mode. */
   upvoteLimit?: number;
+  /** Q&A: total votes each participant can spend across entries in total mode. */
+  totalUpvoteLimit?: number;
   /** Match questions: the second list; `matchOptions[i]` is the correct partner of `options[i]`. */
   matchOptions?: string[];
   /** Match questions, in a running room: the list-B item (by pair index) shown at each position. */
@@ -195,6 +206,8 @@ export type QuestionDefinition<K extends string = string> = {
     opportunities: SimulatedUpvoteOpportunity[],
     random: () => number,
   ): SimulatedUpvote[];
+  /** Optional policy for validating vote weights per entry and in total. */
+  upvotePolicy?(question: QuestionRecord): UpvotePolicy;
   /** Share of the points earned (0 to 1). Defaults to all-or-nothing on `correct`. */
   score?(question: QuestionRecord, answer: unknown): number;
   /** The player's own form, mapped onto a question of this type. */

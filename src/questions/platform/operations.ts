@@ -10,6 +10,7 @@ import type {
   RevealMode,
   SimulatedUpvote,
   SimulatedUpvoteOpportunity,
+  UpvotePolicy,
 } from "./types.ts";
 
 /**
@@ -255,6 +256,15 @@ export function simulateUpvotes(
       opportunities,
       random,
     ) ?? []
+  );
+}
+
+/** Returns the type's vote constraints, with the platform's single-vote default. */
+export function upvotePolicy(question: QuestionRecord): UpvotePolicy {
+  return (
+    definitionOf(question.type)?.upvotePolicy?.(question) ?? {
+      perEntryLimit: 1,
+    }
   );
 }
 

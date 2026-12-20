@@ -3,9 +3,29 @@ import { type QuestionResults } from "../../ui/results";
 
 export const results: QuestionResults = {
   Results: ({ question, results, onUpvote }) => {
-    const voteLimit = question.upvoteLimit ?? 1;
+    const totalVoteMode = question.upvoteMode === "total";
+    const voteLimit = totalVoteMode
+      ? (question.totalUpvoteLimit ?? 3)
+      : (question.upvoteLimit ?? 1);
+    const totalVotesUsed = results.reduce(
+      (total, item) => total + (item.myVote ?? 0),
+      0,
+    );
+    const votesRemaining = Math.max(0, voteLimit - totalVotesUsed);
     return (
       <div className="qna-results">
+        {onUpvote && totalVoteMode ? (
+          <div className="qna-vote-budget" role="status">
+            <strong>
+              {votesRemaining} {votesRemaining === 1 ? "vote" : "votes"}{" "}
+              remaining
+            </strong>
+            <span>
+              {totalVotesUsed} of {voteLimit} votes used. You can stack votes on
+              one question.
+            </span>
+          </div>
+        ) : null}
         {[...results]
           .sort((first, second) => second.count - first.count)
           .map((item, index) => {
@@ -29,14 +49,17 @@ export const results: QuestionResults = {
                       <ArrowUp size={14} />
                       {item.count}
                       <small>
-                        {myVote}/{voteLimit}
+                        {totalVoteMode ? myVote : `${myVote}/${voteLimit}`}
                       </small>
                     </span>
                     <button
                       type="button"
                       className={`qna-vote-adjust ${myVote ? "chosen" : ""}`}
                       aria-label={`Add a vote to ${item.text}`}
-                      disabled={myVote >= voteLimit}
+                      disabled={
+                        myVote >= voteLimit ||
+                        (totalVoteMode && totalVotesUsed >= voteLimit)
+                      }
                       onClick={() => onUpvote(item.id!, myVote + 1)}
                     >
                       <Plus size={13} />

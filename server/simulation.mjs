@@ -3,6 +3,7 @@ import {
   simulateAnswer,
   simulateUpvotes,
   submissionLimit,
+  upvotePolicy,
   traitsOf,
 } from "../src/questions/index.ts";
 import {
@@ -215,23 +216,33 @@ export function startSimulation(
       );
       const newTokens = tokens.filter((token) => !plan.tokens.has(token));
       if (!newEntries.length && !newTokens.length) continue;
+      const policy = upvotePolicy(question);
+      const existingUpvotes = room.upvotes.get(question.id) ?? new Map();
+      const totalVotesFor = (token) =>
+        [...existingUpvotes.values()].reduce(
+          (total, voters) => total + (voters.get(token) ?? 0),
+          0,
+        );
+      const makeOpportunity = (token, entry, isNewSubmission) => ({
+        participantToken: token,
+        submissionId: entry.id,
+        isNewSubmission,
+        maxWeight:
+          policy.perEntryLimit -
+          (existingUpvotes.get(entry.id)?.get(token) ?? 0),
+        ...(policy.totalLimit === undefined
+          ? {}
+          : { remainingVotes: policy.totalLimit - totalVotesFor(token) }),
+      });
       const opportunities = [];
       for (const entry of newEntries)
         if (entry.id)
           for (const token of tokens)
-            opportunities.push({
-              participantToken: token,
-              submissionId: entry.id,
-              isNewSubmission: true,
-            });
+            opportunities.push(makeOpportunity(token, entry, true));
       for (const token of newTokens)
         for (const entry of entries)
           if (entry.id && plan.entries.has(entry.id))
-            opportunities.push({
-              participantToken: token,
-              submissionId: entry.id,
-              isNewSubmission: false,
-            });
+            opportunities.push(makeOpportunity(token, entry, false));
       for (const vote of simulateUpvotes(question, opportunities, random)) {
         try {
           submitUpvote(

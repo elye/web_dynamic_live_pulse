@@ -7,13 +7,13 @@ import type {
 const simulatedUpvoteChance = 0.35;
 
 export function simulateQnaUpvotes(
-  question: QuestionRecord,
+  _question: QuestionRecord,
   opportunities: SimulatedUpvoteOpportunity[],
   random: () => number,
 ): SimulatedUpvote[] {
   const guaranteedEntries = new Set<string>();
+  const spentByParticipant = new Map<string, number>();
   const votes: SimulatedUpvote[] = [];
-  const limit = question.upvoteLimit ?? 1;
 
   for (const opportunity of opportunities) {
     const firstForNewEntry =
@@ -21,11 +21,23 @@ export function simulateQnaUpvotes(
       !guaranteedEntries.has(opportunity.submissionId);
     if (opportunity.isNewSubmission)
       guaranteedEntries.add(opportunity.submissionId);
+    const remainingVotes =
+      opportunity.remainingVotes === undefined
+        ? Number.POSITIVE_INFINITY
+        : opportunity.remainingVotes -
+          (spentByParticipant.get(opportunity.participantToken) ?? 0);
+    const maxWeight = Math.min(opportunity.maxWeight, remainingVotes);
+    if (maxWeight < 1) continue;
     if (!firstForNewEntry && random() >= simulatedUpvoteChance) continue;
+    const weight = Math.floor(random() * maxWeight) + 1;
+    spentByParticipant.set(
+      opportunity.participantToken,
+      (spentByParticipant.get(opportunity.participantToken) ?? 0) + weight,
+    );
     votes.push({
       participantToken: opportunity.participantToken,
       submissionId: opportunity.submissionId,
-      weight: Math.floor(random() * limit) + 1,
+      weight,
     });
   }
 

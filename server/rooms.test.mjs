@@ -1739,3 +1739,78 @@ test("resetting a question clears only its responses and reopens it", () => {
   );
   rooms.delete(room.code);
 });
+
+test("a single co-host can control the session and continue after the main host disconnects", async () => {
+  const { http, io } = createAppServer();
+  await new Promise((resolve) => http.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${http.address().port}`;
+  const host = connect(url, { transports: ["websocket"], forceNew: true });
+  const cohost = connect(url, { transports: ["websocket"], forceNew: true });
+  const secondCohost = connect(url, {
+    transports: ["websocket"],
+    forceNew: true,
+  });
+  const request = (socket, event, payload) =>
+    socket.timeout(3000).emitWithAck(event, payload);
+  let code;
+  try {
+    const created = await request(host, "room:create", {
+      title: "Backup session",
+      questions,
+    });
+    code = created.state.code;
+    const credentials = { code, token: created.token };
+    const generated = await request(host, "room:cohost-link", credentials);
+    assert.equal(generated.ok, true);
+    const joined = await request(cohost, "room:cohost", {
+      code,
+      key: generated.key,
+    });
+    assert.equal(joined.ok, true);
+    assert.equal(joined.state.cohostConnected, true);
+    const occupied = await request(secondCohost, "room:cohost", {
+      code,
+      key: generated.key,
+    });
+    assert.equal(occupied.ok, false);
+    assert.match(occupied.error, /already connected/);
+
+    const started = await request(cohost, "room:control", {
+      code,
+      token: joined.token,
+      action: "start",
+    });
+    assert.equal(started.ok, true);
+    assert.equal(started.state.started, true);
+    cohost.disconnect();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(rooms.get(code).cohostSocketId, null);
+    const relinked = await request(host, "room:cohost-link", credentials);
+    assert.equal(relinked.ok, true);
+    assert.notEqual(relinked.key, generated.key);
+    const rejectedOldLink = await request(secondCohost, "room:cohost", {
+      code,
+      key: generated.key,
+    });
+    assert.equal(rejectedOldLink.ok, false);
+    const replacement = await request(secondCohost, "room:cohost", {
+      code,
+      key: relinked.key,
+    });
+    assert.equal(replacement.ok, true);
+    host.disconnect();
+    const continued = await request(secondCohost, "room:control", {
+      code,
+      token: replacement.token,
+      action: "toggle",
+    });
+    assert.equal(continued.ok, true);
+    assert.equal(continued.state.accepting, false);
+  } finally {
+    host.disconnect();
+    cohost.disconnect();
+    secondCohost.disconnect();
+    if (code) rooms.delete(code);
+    await new Promise((resolve) => io.close(resolve));
+  }
+});

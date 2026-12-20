@@ -109,6 +109,29 @@
   padding: 8px 0;
 }
 
+.cohost-invite {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.cohost-invite h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.cohost-invite p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .help-content h3 {
   font-size: 13px;
   margin-top: 22px;

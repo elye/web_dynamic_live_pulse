@@ -23,6 +23,7 @@ export function StudioHeading() {
     updateSession,
     confirmDeleteSession,
     startSession,
+    cohostMode,
   } = useHost();
   const isLive = !!room && !room.ended;
   return (
@@ -65,17 +66,21 @@ export function StudioHeading() {
         <p>A moment to connect before the next big thing.</p>
       </div>
       <div className="heading-actions">
-        <IconButton
-          icon={Download}
-          label="Export session JSON"
-          onClick={() => exportSession(session)}
-        />
-        <IconButton
-          icon={Trash2}
-          label="Delete session"
-          disabled={busy}
-          onClick={() => confirmDeleteSession(session)}
-        />
+        {!cohostMode && (
+          <>
+            <IconButton
+              icon={Download}
+              label="Export session JSON"
+              onClick={() => exportSession(session)}
+            />
+            <IconButton
+              icon={Trash2}
+              label="Delete session"
+              disabled={busy}
+              onClick={() => confirmDeleteSession(session)}
+            />
+          </>
+        )}
         {isLive ? (
           <>
             <button

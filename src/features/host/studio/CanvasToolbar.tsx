@@ -27,6 +27,7 @@ export function CanvasToolbar() {
     question,
     updateSession,
     room,
+    cohostMode,
   } = useHost();
   const isLive = !!room && !room.ended;
   const simulator = metaOf(question.type).simulator;
@@ -39,7 +40,7 @@ export function CanvasToolbar() {
         </span>
       </div>
       <div className="canvas-tools">
-        {isLive && <MusicVolume />}
+        {isLive && !cohostMode && <MusicVolume />}
         {!isLive && simulator && (
           <IconButton
             icon={FlaskConical}
@@ -71,26 +72,32 @@ export function CanvasToolbar() {
             {session.nameless ? "Nameless session" : "Ask for names"}
           </button>
         )}
-        <IconButton
-          icon={QrCode}
-          className={session.showQr !== false ? "toggle-on" : ""}
-          label={
-            session.showQr !== false
-              ? "Hide join QR code on slides"
-              : "Show join QR code on slides"
-          }
-          onClick={() => updateSession({ showQr: session.showQr === false })}
-        />
-        <IconButton
-          icon={session.dark ? Sun : Moon}
-          className={session.dark ? "toggle-on" : ""}
-          label={
-            session.dark
-              ? "Switch slides to light mode"
-              : "Switch slides to dark mode"
-          }
-          onClick={() => updateSession({ dark: !session.dark })}
-        />
+        {!cohostMode && (
+          <>
+            <IconButton
+              icon={QrCode}
+              className={session.showQr !== false ? "toggle-on" : ""}
+              label={
+                session.showQr !== false
+                  ? "Hide join QR code on slides"
+                  : "Show join QR code on slides"
+              }
+              onClick={() =>
+                updateSession({ showQr: session.showQr === false })
+              }
+            />
+            <IconButton
+              icon={session.dark ? Sun : Moon}
+              className={session.dark ? "toggle-on" : ""}
+              label={
+                session.dark
+                  ? "Switch slides to light mode"
+                  : "Switch slides to dark mode"
+              }
+              onClick={() => updateSession({ dark: !session.dark })}
+            />
+          </>
+        )}
         <IconButton
           icon={Expand}
           label={presenting ? "Exit presentation view" : "Expand preview"}

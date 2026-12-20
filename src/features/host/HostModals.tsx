@@ -29,6 +29,8 @@ export function HostModals() {
     room,
     session,
     updateSession,
+    live,
+    cohostMode,
   } = useHost();
   return (
     <>
@@ -73,6 +75,9 @@ export function HostModals() {
         <ShareModal
           code={room.code}
           nameless={room.nameless}
+          credentials={live.credentials()}
+          canInviteCohost={!cohostMode}
+          cohostConnected={room.cohostConnected === true}
           onClose={() => setModal(null)}
         />
       )}

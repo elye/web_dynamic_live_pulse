@@ -13,8 +13,9 @@ import { useFullscreen } from "../../hooks/useFullscreen";
 import type { CoverOptions } from "./studio/background";
 import { useSessionMusic } from "./useSessionMusic";
 
-export function useHostController() {
+export function useHostController(cohostMode = false) {
   const [sessions, setSessions] = useState<Session[]>(() => {
+    if (cohostMode) return [];
     const saved = readStored<Session[] | null>("pulse:sessions", null);
     if (
       !Array.isArray(saved) ||
@@ -33,8 +34,7 @@ export function useHostController() {
   const [page, setPage] = useState<
     "studio" | "sessions" | "templates" | "results"
   >(() =>
-    // Open on the workspace, but a reload mid-session returns to the live studio.
-    readStored("pulse:host", null) ? "studio" : "sessions",
+    cohostMode || readStored("pulse:host", null) ? "studio" : "sessions",
   );
   const [modal, setModal] = useState<
     | "add"
@@ -55,7 +55,7 @@ export function useHostController() {
   const [deleteError, setDeleteError] = useState("");
   const [emptySession] = useState(() => newSession("blank"));
   const [editing, setEditing] = useState<Question | null>(null);
-  const [presenting, setPresenting] = useState(false);
+  const [presenting, setPresenting] = useState(cohostMode);
   const fullscreen = useFullscreen();
   const { exit: exitFullscreen } = fullscreen;
   useEffect(() => {
@@ -77,7 +77,14 @@ export function useHostController() {
   const [insertIndex, setInsertIndex] = useState<number | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-  const live = useLive("host", "", restoreSessionRoom);
+  const cohostCode = cohostMode
+    ? new URLSearchParams(window.location.search).get("code") || ""
+    : "";
+  const live = useLive(
+    cohostMode ? "cohost" : "host",
+    cohostCode,
+    restoreSessionRoom,
+  );
   const { room, connected, error, setError } = live;
   const session =
     sessions.find((item) => item.id === sessionId) ||
@@ -111,10 +118,27 @@ export function useHostController() {
     notify: setNotice,
   });
   useEffect(() => {
+    if (cohostMode) return;
     store("pulse:sessions", sessions);
     store("pulse:selected", sessions.length ? session.id : "");
-  }, [sessions, session.id]);
+  }, [cohostMode, sessions, session.id]);
   function restoreSessionRoom(restoredRoom: Room) {
+    if (cohostMode) {
+      const cohostSession: Session = {
+        id: `cohost-${restoredRoom.code}`,
+        title: restoredRoom.title,
+        theme: "mint",
+        nameless: restoredRoom.nameless,
+        questions: restoredRoom.questions,
+        updated: Date.now(),
+      };
+      setSessions([cohostSession]);
+      setSessionId(cohostSession.id);
+      setSelected(restoredRoom.active);
+      setPage("studio");
+      setPresenting(true);
+      return;
+    }
     const credentials = readStored<{
       code: string;
       token: string;
@@ -410,6 +434,7 @@ export function useHostController() {
     void fullscreen.enter();
   }
   return {
+    cohostMode,
     music,
     backgrounds,
     setBackground,

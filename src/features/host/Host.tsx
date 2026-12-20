@@ -9,16 +9,17 @@ import { LibraryPage } from "./library/LibraryPage";
 import { StudioPage } from "./studio/StudioPage";
 import { useHostController } from "./useHostController";
 
-export function Host() {
-  const controller = useHostController();
-  const { presenting, fullscreen, page, sessions, room } = controller;
+export function Host({ cohost = false }: { cohost?: boolean }) {
+  const controller = useHostController(cohost);
+  const { presenting, fullscreen, page, sessions, room, cohostMode } =
+    controller;
   const slideOnly = presenting && fullscreen.fullscreen;
   return (
     <HostContext.Provider value={controller}>
       <div
         className={`app-shell ${presenting ? "presentation-shell" : ""} ${slideOnly ? "slide-only-shell" : ""}`}
       >
-        {!presenting && <Sidebar />}
+        {!cohostMode && !presenting && <Sidebar />}
         <div className="app-main">
           {!slideOnly && <TopBar />}
           {!slideOnly && <StatusBanners />}
@@ -29,7 +30,7 @@ export function Host() {
           ) : (
             <LibraryPage />
           )}
-          {!slideOnly && <AppFooter />}
+          {!slideOnly && !cohostMode && <AppFooter />}
         </div>
         <HostModals />
       </div>

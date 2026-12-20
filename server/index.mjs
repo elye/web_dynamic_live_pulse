@@ -1,6 +1,7 @@
 import express from "express";
 import { holdsSeveralSubmissions } from "../src/questions/index.ts";
 import { createServer } from "node:http";
+import { randomUUID } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -79,9 +80,24 @@ export function createAppServer() {
       });
     const leaveRooms = () => {
       socket.data.memberToken = undefined;
+      const cohostCode = socket.data.cohostCode;
+      socket.data.cohostCode = undefined;
+      const cohostRoom = cohostCode ? rooms.get(cohostCode) : undefined;
+      if (cohostRoom?.cohostSocketId === socket.id) {
+        cohostRoom.cohostSocketId = null;
+        broadcast(cohostRoom);
+      }
       for (const channel of socket.rooms)
         if (channel !== socket.id) socket.leave(channel);
     };
+    socket.on("disconnect", () => {
+      const code = socket.data.cohostCode;
+      const room = code ? rooms.get(code) : undefined;
+      if (room?.cohostSocketId === socket.id) {
+        room.cohostSocketId = null;
+        broadcast(room);
+      }
+    });
     listen(
       "room:create",
       ({ title, questions, crowdKind, nameless, simulation }) => {
@@ -102,12 +118,33 @@ export function createAppServer() {
       const room = getRoom(code);
       return { nameless: room.nameless === true };
     });
+    listen("room:cohost-link", ({ code, token }) => {
+      const room = getRoom(code);
+      authorize(room, token);
+      if (room.cohostSocketId)
+        throw new Error("A co-host is already connected to this session.");
+      room.cohostToken = randomUUID();
+      return { key: room.cohostToken };
+    });
     listen("room:host", ({ code, token }) => {
       const room = getRoom(code);
       authorize(room, token);
       leaveRooms();
       socket.join(`host:${room.code}`);
       return { state: snapshot(room, true) };
+    });
+    listen("room:cohost", ({ code, key }) => {
+      const room = getRoom(code);
+      if (!room.cohostToken || room.cohostToken !== key)
+        throw new Error("This co-host link is invalid or has been replaced.");
+      if (room.cohostSocketId && room.cohostSocketId !== socket.id)
+        throw new Error("A co-host is already connected to this session.");
+      leaveRooms();
+      room.cohostSocketId = socket.id;
+      socket.data.cohostCode = room.code;
+      socket.join(`host:${room.code}`);
+      broadcast(room);
+      return { token: key, state: snapshot(room, true) };
     });
     listen("room:join", ({ code, name, token }) => {
       const room = getRoom(code);

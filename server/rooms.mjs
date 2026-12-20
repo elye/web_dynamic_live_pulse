@@ -209,6 +209,8 @@ export function createRoom(title, questions, crowdKind, nameless = false) {
   const room = {
     code,
     hostToken: randomUUID(),
+    cohostToken: null,
+    cohostSocketId: null,
     nameless: nameless === true,
     title: String(title || "Untitled session")
       .trim()
@@ -264,6 +266,11 @@ export function getRoom(code) {
 
 export function authorize(room, token) {
   if (room.hostToken !== token) throw new Error("Only the host can do that.");
+}
+
+export function authorizePresenter(room, token) {
+  if (room.hostToken !== token && room.cohostToken !== token)
+    throw new Error("Only the host or co-host can control this session.");
 }
 
 function assignPeerPraiseTargets(room, question) {
@@ -600,7 +607,7 @@ function queueUnansweredRequiredQuestion(room, question, now) {
 }
 
 export function controlRoom(room, token, action, index, now = Date.now()) {
-  authorize(room, token);
+  authorizePresenter(room, token);
   if (room.ended)
     throw new Error(
       "This session has ended. Start a new session to play again.",
@@ -794,6 +801,7 @@ export function snapshot(room, host = false, token) {
     suspense: room.suspense,
     podium: room.podium,
     ended: room.ended,
+    ...(host ? { cohostConnected: Boolean(room.cohostSocketId) } : {}),
     participants: room.participants.size,
     participantNames: [...room.participants.values()].map(
       (member) => member.name,

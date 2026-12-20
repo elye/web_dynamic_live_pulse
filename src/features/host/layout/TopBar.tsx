@@ -20,7 +20,21 @@ export function TopBar() {
     room,
     connected,
     session,
+    cohostMode,
   } = useHost();
+  if (cohostMode)
+    return (
+      <header className="topbar">
+        <Logo />
+        <span className="presentation-title">
+          Co-hosting {room?.title || "session"}
+        </span>
+        <span className={`connection ${connected ? "" : "offline"}`}>
+          <span />
+          {connected ? "Connected" : "Reconnecting..."}
+        </span>
+      </header>
+    );
   return (
     <header className="topbar">
       {presenting ? (

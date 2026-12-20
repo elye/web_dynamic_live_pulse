@@ -17,6 +17,7 @@ type Reply = {
   error?: string;
   state?: Room;
   token?: string;
+  key?: string;
   name?: string;
   generated?: boolean;
   nameChangeUsed?: boolean;
@@ -65,7 +66,7 @@ export function onHeart(handler: (payload: { kind?: string }) => void) {
 }
 
 export function useLive(
-  role: "host" | "audience",
+  role: "host" | "cohost" | "audience",
   code = "",
   onRestored?: (room: Room) => void,
 ) {
@@ -76,24 +77,42 @@ export function useLive(
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [authored, setAuthored] = useState<AuthoredQuestion | undefined>();
   const [reset, setReset] = useState({ questionId: "", count: 0 });
-  const key = role === "host" ? "pulse:host" : `pulse:participant:${code}`;
+  const key =
+    role === "host"
+      ? "pulse:host"
+      : role === "cohost"
+        ? `pulse:cohost:${code}`
+        : `pulse:participant:${code}`;
   const notifyRestored = useEffectEvent((restoredRoom: Room) =>
     onRestored?.(restoredRoom),
   );
   useEffect(() => {
     const restore = async () => {
       setConnected(true);
-      const saved = readStored<Credentials | null>(key, null);
+      const invite = new URLSearchParams(window.location.search);
+      const inviteCode = invite.get("code");
+      const inviteKey = invite.get("cohost");
+      const saved =
+        role === "cohost" && inviteCode === code && inviteKey
+          ? { code, token: inviteKey }
+          : readStored<Credentials | null>(key, null);
       if (!saved) return;
       try {
-        const reply = await request(
-          role === "host" ? "room:host" : "room:join",
-          saved,
-        );
+        const event =
+          role === "host"
+            ? "room:host"
+            : role === "cohost"
+              ? "room:cohost"
+              : "room:join";
+        const payload =
+          role === "cohost" ? { code: saved.code, key: saved.token } : saved;
+        const reply = await request(event, payload);
         setRoom(reply.state!);
         setSubmitted(reply.submitted || []);
         setAnswers(reply.answers || {});
         setAuthored(reply.authored);
+        if (role === "cohost" && reply.token)
+          store(key, { code: saved.code, token: reply.token });
         if (role === "audience" && saved && reply.name)
           store(key, {
             ...saved,
@@ -121,7 +140,7 @@ export function useLive(
       setSubmitted([]);
       setAnswers({});
       store(key, null);
-      if (role === "audience")
+      if (role !== "host")
         setError("The host deleted this session. Join another room.");
     };
     const questionReset = ({ questionId }: { questionId: string }) => {
@@ -150,7 +169,7 @@ export function useLive(
       socket.off("room:deleted", deleted);
       socket.off("room:reset", questionReset);
     };
-  }, [key, role]);
+  }, [code, key, role]);
   return {
     room,
     setRoom,

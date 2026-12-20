@@ -24,6 +24,8 @@ Open http://localhost:5173. The command starts Vite and the live server together
 5. Pause or reopen voting, **Reset question** to clear its responses and let players answer again (other questions and scores from them are untouched), reveal results, and advance questions. After **End session**, the Results page has **Restart session**, which hosts the same questions again in a new room with a new code. Each correct quiz or true-or-false answer earns up to 1,000 points: the faster the answer, the more points. Multi-answer quizzes award partial credit (see below).
 6. End the session to view the summary and leaderboard. Export aggregated responses to CSV before stopping the server or starting another room.
 
+While a session is live, select **Invite audience**, then **Generate co-host link** to invite a backup presenter. The co-host opens the special link in presenter mode and can use the session controls at the same time as the main host. Only one co-host can be connected at once; generating a replacement link is disabled while one is connected. Keep the link private because it grants presenter controls. If the main host leaves, the connected co-host can continue the session.
+
 ### Slide look: dark mode and background image
 
 Use the studio toolbar above the slide preview and the footer under it to style the slides. The look applies to the live presentation, the welcome lobby, and full screen.

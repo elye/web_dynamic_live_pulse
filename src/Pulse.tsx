@@ -10,7 +10,12 @@ const Participant = lazy(() =>
 );
 
 export default function Pulse() {
-  const page = window.location.pathname.startsWith("/join") ? (
+  const params = new URLSearchParams(window.location.search);
+  const cohost =
+    window.location.pathname.startsWith("/join") && !!params.get("cohost");
+  const page = cohost ? (
+    <Host cohost />
+  ) : window.location.pathname.startsWith("/join") ? (
     <Participant />
   ) : (
     <Host />

@@ -71,6 +71,7 @@ export type Room = {
   /** The host is showing the final podium. */
   podium: boolean;
   ended: boolean;
+  cohostConnected?: boolean;
   participants: number;
   participantNames: string[];
   questions: Question[];

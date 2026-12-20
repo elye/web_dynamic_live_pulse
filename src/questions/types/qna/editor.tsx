@@ -1,3 +1,4 @@
+import { NumberInput } from "../../../components/NumberInput";
 import type { EditorSection, QuestionEditor } from "../../ui/editor";
 
 const QnaSettings: EditorSection = ({ draft, setDraft }) => (
@@ -9,19 +10,20 @@ const QnaSettings: EditorSection = ({ draft, setDraft }) => (
           Participants may submit up to this many questions. Default is 3.
         </small>
       </span>
-      <select
+      <NumberInput
         aria-label="Questions per participant"
+        required
+        min={1}
+        max={10}
+        step={1}
         value={draft.maxSubmissions ?? 3}
-        onChange={(event) =>
-          setDraft({ ...draft, maxSubmissions: Number(event.target.value) })
+        onValue={(value) =>
+          setDraft({
+            ...draft,
+            maxSubmissions: Math.max(1, Math.min(10, Math.round(value))),
+          })
         }
-      >
-        {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
-          <option key={value} value={value}>
-            {value}
-          </option>
-        ))}
-      </select>
+      />
     </label>
     <label>
       <span>
@@ -31,19 +33,20 @@ const QnaSettings: EditorSection = ({ draft, setDraft }) => (
           is 1.
         </small>
       </span>
-      <select
+      <NumberInput
         aria-label="Vote weight per question"
+        required
+        min={1}
+        max={3}
+        step={1}
         value={draft.upvoteLimit ?? 1}
-        onChange={(event) =>
-          setDraft({ ...draft, upvoteLimit: Number(event.target.value) })
+        onValue={(value) =>
+          setDraft({
+            ...draft,
+            upvoteLimit: Math.max(1, Math.min(3, Math.round(value))),
+          })
         }
-      >
-        {[1, 2, 3].map((value) => (
-          <option key={value} value={value}>
-            {value}
-          </option>
-        ))}
-      </select>
+      />
     </label>
   </fieldset>
 );

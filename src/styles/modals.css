@@ -140,12 +140,20 @@ textarea {
   min-width: 0;
 }
 
-.cloud-submission-editor {
+.cloud-submission-editor,
+.qna-settings-editor {
   padding: 0;
   border: 0;
 }
 
-.cloud-submission-editor label {
+.qna-settings-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cloud-submission-editor label,
+.qna-settings-editor label {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -156,18 +164,21 @@ textarea {
   border-radius: 8px;
 }
 
-.cloud-submission-editor span {
+.cloud-submission-editor span,
+.qna-settings-editor span {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.cloud-submission-editor small {
+.cloud-submission-editor small,
+.qna-settings-editor small {
   font-size: 11px;
   opacity: 0.65;
 }
 
-.cloud-submission-editor input {
+.cloud-submission-editor input,
+.qna-settings-editor input {
   width: 54px;
   min-width: 54px;
   padding: 7px 8px;

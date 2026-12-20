@@ -19,12 +19,8 @@ test("Q&A supports multiple questions and weighted votes without requiring a sub
   await page
     .getByRole("button", { name: "More settings", exact: true })
     .click();
-  await page
-    .getByLabel("Questions per participant", { exact: true })
-    .selectOption("2");
-  await page
-    .getByLabel("Vote weight per question", { exact: true })
-    .selectOption("3");
+  await page.getByLabel("Questions per participant", { exact: true }).fill("2");
+  await page.getByLabel("Vote weight per question", { exact: true }).fill("3");
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();

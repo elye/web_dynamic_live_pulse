@@ -18,8 +18,20 @@ export function QnaSession() {
     upvote,
   } = useParticipant();
   if (!room || !question) return null;
+  const remainingQuestions = Math.max(0, maxSubmissions - submissionCount);
+  const remainingLabel =
+    remainingQuestions === 0
+      ? "No questions remaining"
+      : `${remainingQuestions} question${remainingQuestions === 1 ? "" : "s"} remaining`;
   return (
     <div className="qna-session">
+      <div className="qna-submission-count" role="status">
+        <strong>{remainingLabel}</strong>
+        <span>
+          {submissionCount} of {maxSubmissions} submitted. You can vote without
+          submitting.
+        </span>
+      </div>
       {!isFullySubmitted && room.accepting ? (
         <form onSubmit={vote} className="answer-form qna-submit-form">
           <label>
@@ -56,20 +68,16 @@ export function QnaSession() {
               </>
             )}
           </button>
-          <small className="qna-submission-count">
-            {submissionCount} of {maxSubmissions} questions submitted. You can
-            vote without submitting.
-          </small>
         </form>
       ) : isFullySubmitted ? (
         <div className="qna-submitted-note">
           <CheckCheck size={20} />
-          You’ve submitted {submissionCount} questions. You can still vote.
+          You’ve reached your question limit.
         </div>
       ) : (
         <div className="qna-submitted-note">
           <Pause size={20} />
-          Your host has paused new questions. You can still vote.
+          Your host has paused new questions.
         </div>
       )}
       <ResultsVisual

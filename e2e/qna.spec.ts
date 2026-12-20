@@ -65,6 +65,9 @@ test("Q&A supports multiple questions and weighted votes without requiring a sub
       first.getByRole("heading", { name: "Ask us anything", exact: true }),
     ).toBeVisible();
     await expect(first.locator(".qna-submission-count")).toContainText(
+      "2 questions remaining",
+    );
+    await expect(first.locator(".qna-submission-count")).toContainText(
       "0 of 2",
     );
 
@@ -77,6 +80,9 @@ test("Q&A supports multiple questions and weighted votes without requiring a sub
       .click();
     await expect(ask).toBeVisible();
     await expect(first.locator(".qna-submission-count")).toContainText(
+      "1 question remaining",
+    );
+    await expect(first.locator(".qna-submission-count")).toContainText(
       "1 of 2",
     );
     await ask.fill("Second question?");
@@ -84,8 +90,11 @@ test("Q&A supports multiple questions and weighted votes without requiring a sub
       .getByRole("button", { name: "Submit question", exact: true })
       .click();
     await expect(
-      first.getByText("You’ve submitted 2 questions. You can still vote."),
+      first.getByText("You’ve reached your question limit."),
     ).toBeVisible();
+    await expect(first.locator(".qna-submission-count")).toContainText(
+      "No questions remaining",
+    );
 
     const secondEntry = second
       .locator(".qna-entry")

@@ -11,7 +11,7 @@ import { meta as points100 } from "../types/points100/ui";
 import { meta as grid2x2 } from "../types/grid2x2/ui";
 import { meta as peerpraise } from "../types/peerpraise/ui";
 import { meta as text } from "../types/text/ui";
-import { meta as quiz } from "../types/quiz/ui";
+import { meta as multiChoiceQuiz } from "../types/multi-choice-quiz/ui";
 import { meta as truefalse } from "../types/truefalse/ui";
 import { meta as twotruths } from "../types/twotruths/ui";
 import { meta as match } from "../types/match/ui";
@@ -29,7 +29,7 @@ const metas: Record<Kind, QuestionMeta> = {
   grid2x2,
   peerpraise,
   text,
-  quiz,
+  "multi-choice-quiz": multiChoiceQuiz,
   truefalse,
   twotruths,
   match,

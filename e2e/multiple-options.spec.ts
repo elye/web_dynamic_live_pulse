@@ -7,10 +7,25 @@ test("multiple option questions can use the simulator", async ({ page }) => {
     .locator(".rail-heading")
     .getByRole("button", { name: "Add question", exact: true })
     .click();
-  await page.getByRole("button", { name: /Quiz A correct answer/ }).click();
+  await page
+    .getByRole("button", {
+      name: /Multiple choice quiz Choose the correct answer/,
+    })
+    .click();
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();
+  const quizTile = page
+    .locator(".question-thumbnail")
+    .filter({ hasText: "Which planet has the most moons?" })
+    .last();
+  await expect(quizTile.locator(".thumbnail-art")).toHaveCSS(
+    "background-color",
+    "rgb(238, 233, 246)",
+  );
+  await expect(
+    quizTile.locator(".thumbnail-art svg.lucide-list-checks"),
+  ).toHaveCount(1);
 
   await page
     .getByRole("button", { name: "Switch slides to dark mode" })

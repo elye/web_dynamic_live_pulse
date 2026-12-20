@@ -14,7 +14,7 @@ export function AddQuestionModal() {
     insertIndex,
   } = useHost();
   return (
-    <Modal title="What would you like to ask?" onClose={() => setModal(null)}>
+    <Modal title="What would you like to add?" onClose={() => setModal(null)}>
       {kindGroups.map((group) => (
         <section className="question-group" key={group.title}>
           <h3>{group.title}</h3>

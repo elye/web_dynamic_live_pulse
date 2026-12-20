@@ -11,7 +11,7 @@ import { results as points100 } from "../types/points100/results";
 import { results as grid2x2 } from "../types/grid2x2/results";
 import { results as peerpraise } from "../types/peerpraise/results";
 import { results as text } from "../types/text/results";
-import { results as quiz } from "../types/quiz/results";
+import { results as multiChoiceQuiz } from "../types/multi-choice-quiz/results";
 import { results as truefalse } from "../types/truefalse/results";
 import { results as twotruths } from "../types/twotruths/results";
 import { results as match } from "../types/match/results";
@@ -29,7 +29,7 @@ const all: Record<Kind, QuestionResults> = {
   grid2x2,
   peerpraise,
   text,
-  quiz,
+  "multi-choice-quiz": multiChoiceQuiz,
   truefalse,
   twotruths,
   match,

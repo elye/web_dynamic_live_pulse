@@ -41,7 +41,7 @@ test("the example JSON embedded in the AI prompt is importable", () => {
   );
 });
 
-test("AI prompt documents required questions and explains surveys vs quizzes", () => {
+test("AI prompt documents required questions and classifies survey, quiz, and presentation types", () => {
   const prompt = buildSystemPrompt();
   assert.ok(
     prompt.includes(
@@ -57,9 +57,16 @@ test("AI prompt documents required questions and explains surveys vs quizzes", (
   );
   assert.ok(prompt.includes('"afterSession"'));
   assert.ok(prompt.includes("presentation order before the current question"));
-  assert.ok(prompt.includes("SURVEY vs QUIZ"));
-  const { survey, quiz } = kindCategories();
-  assert.deepEqual([...survey, ...quiz, "slide"].sort(), [...allKinds].sort());
+  assert.ok(prompt.includes("SURVEY, QUIZ, AND PRESENTATION"));
+  const { survey, quiz, presentation } = kindCategories();
+  assert.deepEqual(
+    [...survey, ...quiz, ...presentation].sort(),
+    [...allKinds].sort(),
+  );
+  assert.deepEqual(presentation, ["slide"]);
+  for (const kind of survey) {
+    assert.ok(!quiz.includes(kind));
+  }
   for (const kind of quiz) {
     assert.ok(prompt.includes(`"${kind}"`));
     assert.ok(

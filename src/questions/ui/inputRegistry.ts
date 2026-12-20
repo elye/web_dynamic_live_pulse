@@ -11,7 +11,7 @@ import { input as points100 } from "../types/points100/input";
 import { input as grid2x2 } from "../types/grid2x2/input";
 import { input as peerpraise } from "../types/peerpraise/input";
 import { input as text } from "../types/text/input";
-import { input as quiz } from "../types/quiz/input";
+import { input as multiChoiceQuiz } from "../types/multi-choice-quiz/input";
 import { input as truefalse } from "../types/truefalse/input";
 import { input as twotruths } from "../types/twotruths/input";
 import { input as match } from "../types/match/input";
@@ -29,7 +29,7 @@ const inputs: Record<Kind, QuestionInput> = {
   grid2x2,
   peerpraise,
   text,
-  quiz,
+  "multi-choice-quiz": multiChoiceQuiz,
   truefalse,
   twotruths,
   match,

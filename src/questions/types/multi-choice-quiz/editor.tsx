@@ -5,7 +5,7 @@ import {
 } from "../../ui/editor";
 import { optionsSection } from "../../../features/editor/sections/OptionsEditor";
 
-const QuizSettings: EditorSection = ({ draft, setDraft }) => (
+const MultipleChoiceQuizSettings: EditorSection = ({ draft, setDraft }) => (
   <label className="competitive-toggle">
     <input
       type="checkbox"
@@ -39,7 +39,7 @@ const QuizSettings: EditorSection = ({ draft, setDraft }) => (
 );
 
 export const editor: QuestionEditor = {
-  settings: [QuizSettings],
+  settings: [MultipleChoiceQuizSettings],
   fields: [optionsSection({ legend: "Answer options", multipleCorrect: true })],
   isValid: (draft) =>
     hasNoBlankOptions(draft) &&

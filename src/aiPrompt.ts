@@ -1,11 +1,10 @@
+import { labels, newQuestion, newSession, serializeSession } from "./model.ts";
 import {
-  canCompete,
-  labels,
-  newQuestion,
-  newSession,
-  serializeSession,
-} from "./model.ts";
-import { definitionOf, kinds, type Kind } from "./questions/index.ts";
+  definitionOf,
+  kinds,
+  kindsByCategory,
+  type Kind,
+} from "./questions/index.ts";
 
 /**
  * Describes one slide type to an AI model so it can generate importable session JSON.
@@ -56,16 +55,14 @@ export const promptExamples = [
   },
 ] as const;
 
-/** Slide types split by whether participants are scored on a correct answer. */
+/** Question kinds grouped by whether they collect and score participant responses. */
 export function kindCategories() {
-  const survey = allKinds.filter((k) => k !== "slide" && !canCompete(k));
-  const quiz = allKinds.filter((k) => canCompete(k));
-  return { survey, quiz };
+  return kindsByCategory();
 }
 
 /** The complete system prompt without the user's request. */
 export function buildSystemPrompt(): string {
-  const { survey, quiz } = kindCategories();
+  const { survey, quiz, presentation } = kindCategories();
   const list = (kinds: Kind[]) => kinds.map((k) => `"${k}"`).join(", ");
   const types = allKinds
     .map(
@@ -109,16 +106,16 @@ Other type-specific fields depend on the type, as listed below. Only use the fie
 SLIDE TYPES (${allKinds.length} available)
 ${types}
 
-SURVEY vs QUIZ (decide from the user's request, and freely combine them in one session)
-- SURVEY questions have NO correct answer and collect opinions, feelings or ideas: ${list(survey)}. Always set "correct": null.
+SURVEY, QUIZ, AND PRESENTATION (choose based on the user's request)
+- SURVEY questions collect opinions, feelings or ideas without a right answer: ${list(survey)}. Always set "correct": null.
 - QUIZ questions have a correct answer and are scored on a leaderboard: ${list(quiz)}. Follow each type's exact "correct" rule; some types have no single correct option and define the right answer in their own fields.
-- "slide" is neutral and can be used in either kind of session.
-- Examples: "How did this sprint feel?" is a survey. "Which planet has the most moons?" is a quiz. "Run a team retro" => surveys only. "Make a trivia night" => quizzes only. "Onboarding with a knowledge check" => a mix.
-- If the user is vague, default to surveys, and add a short quiz only when they mention testing, learning, trivia, knowledge, scoring or competition.
+- PRESENTATION slides share information only and collect no responses: ${list(presentation)}.
+- Examples: "How did this sprint feel?" is a survey. "Which planet has the most moons?" is a quiz. "Welcome to the workshop" is a presentation. "Run a team retro" => surveys only. "Make a trivia night" => quizzes only. "Onboarding with a knowledge check" => a mix.
+- If the user is vague, default to surveys, add a presentation slide when useful, and add a short quiz only when they mention testing, learning, trivia, knowledge, scoring or competition.
 
 GENERAL GUIDANCE
 - Choose the slide types that fit the user's goal; mix types for variety.
-- Start with a "slide" welcome slide and end with an open-ended question when it suits the request.
+- Use a "slide" for information-only content such as a welcome, instructions, or section break; end with an open-ended survey question when it suits the request.
 - Set top-level "nameless": true when participants should receive generated names instead of being asked for names. A participant can replace their generated name once while the session is active.
 - Write concise, friendly, audience-ready text. Keep every string within its limit.
 - For scored types (${list(quiz)}), make sure "correct" and any type-specific fields follow that type's rules and identify the right answer(s).

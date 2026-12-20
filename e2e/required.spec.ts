@@ -8,7 +8,7 @@ test("scored questions can stay required in every reveal mode", async ({
   await page
     .getByRole("button", { name: "Edit question", exact: true })
     .click();
-  await page.getByLabel("Question type").selectOption("quiz");
+  await page.getByLabel("Question type").selectOption("multi-choice-quiz");
   await page
     .getByRole("button", { name: "More settings", exact: true })
     .click();

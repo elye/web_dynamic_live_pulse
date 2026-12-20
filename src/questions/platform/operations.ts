@@ -8,6 +8,9 @@ import type {
   ResultRow,
   ResultsEnv,
   RevealMode,
+  SimulatedUpvote,
+  SimulatedUpvoteOpportunity,
+  UpvotePolicy,
 } from "./types.ts";
 
 /**
@@ -217,6 +220,16 @@ export function submissionCount(question: QuestionRecord, stored: unknown) {
     : 1;
 }
 
+/** Whether an answer is complete enough to satisfy a required question. */
+export function requiredComplete(question: QuestionRecord, stored: unknown) {
+  if (stored === undefined) return false;
+  const answer = definitionOf(question.type)!.answer;
+  return (
+    answer.requiredComplete?.(question, stored) ??
+    submissionCount(question, stored) >= submissionLimit(question)
+  );
+}
+
 /** Words for what a player sent, e.g. the options they ticked. */
 export function describeAnswer(
   question: QuestionRecord,
@@ -231,6 +244,30 @@ export function simulateAnswer(question: QuestionRecord, random: () => number) {
   return definitionOf(question.type)!.answer.simulate(question, random);
 }
 
+/** Simulates type-specific votes on response entries. */
+export function simulateUpvotes(
+  question: QuestionRecord,
+  opportunities: SimulatedUpvoteOpportunity[],
+  random: () => number,
+): SimulatedUpvote[] {
+  return (
+    definitionOf(question.type)?.simulateUpvotes?.(
+      question,
+      opportunities,
+      random,
+    ) ?? []
+  );
+}
+
+/** Returns the type's vote constraints, with the platform's single-vote default. */
+export function upvotePolicy(question: QuestionRecord): UpvotePolicy {
+  return (
+    definitionOf(question.type)?.upvotePolicy?.(question) ?? {
+      perEntryLimit: 1,
+    }
+  );
+}
+
 /** The share (0 to 1) of the question's points an answer earns. */
 export function scoreShare(question: QuestionRecord, answer: unknown) {
   const definition = definitionOf(question.type)!;
@@ -242,17 +279,24 @@ export function scoreShare(question: QuestionRecord, answer: unknown) {
 export function aggregateResults(
   question: QuestionRecord,
   entries: Iterable<[string, unknown]>,
-  env: Pick<ResultsEnv, "upvotes" | "targetName">,
+  env: Pick<ResultsEnv, "upvotes" | "myUpvotes" | "targetName">,
 ): ResultRow[] {
   const definition = definitionOf(question.type)!;
   const tokens: string[] = [];
+  const submissionIds: string[] = [];
   const values: unknown[] = [];
-  for (const [token, stored] of entries)
-    for (const value of definition.answer.limit && Array.isArray(stored)
-      ? stored
-      : [stored]) {
+  for (const [token, stored] of entries) {
+    const answers =
+      definition.answer.limit && Array.isArray(stored) ? stored : [stored];
+    answers.forEach((value, index) => {
       tokens.push(token);
+      submissionIds.push(index === 0 ? token : `${token}/${index}`);
       values.push(value);
-    }
-  return definition.results.aggregate(question, values, { ...env, tokens });
+    });
+  }
+  return definition.results.aggregate(question, values, {
+    ...env,
+    tokens,
+    submissionIds,
+  });
 }

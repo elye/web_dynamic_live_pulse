@@ -68,7 +68,7 @@
 }
 
 /* Solid light chips and panels. */
-[data-stage-dark] .qna-upvote,
+[data-stage-dark] .qna-vote-adjust,
 [data-stage-dark] .qna-submitted-note,
 [data-stage-dark] .ranking-position,
 [data-stage-dark] .grid2x2-plot,
@@ -78,11 +78,11 @@
   color: #dcefe2;
 }
 
-[data-stage-dark] .qna-upvote:hover {
+[data-stage-dark] .qna-vote-adjust:hover:not(:disabled) {
   background: #ffffff24;
 }
 
-[data-stage-dark] .qna-upvote.chosen {
+[data-stage-dark] .qna-vote-adjust.chosen {
   background: #3f7f8c;
   color: #fff;
 }

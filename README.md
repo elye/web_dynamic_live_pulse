@@ -79,7 +79,7 @@ Add a **Ranking** question to have participants drag (or use the up/down control
 
 Add a **Slider** question to have participants estimate a numeric value on a sliding scale. Set the minimum, maximum, and step in the question editor; participants drag a slider between those bounds and submit one value. You can optionally add 1 to 3 alternative answers, such as “I don't know” or “More than 10”; participants can select one instead of a slider value. Results show the average and histogram for numeric answers, plus a count for each alternative answer. Slider has no single correct answer, so it does not award leaderboard points.
 
-Add a **Q&A** question to let participants submit and upvote live questions, such as for an open floor or office hours. Each participant can submit one question of their own and upvote (or remove their upvote from) any submitted question, including their own, with one upvote per participant per entry. Unlike every other question type, Q&A results are visible to participants immediately as entries and upvotes arrive, not just after the host reveals them, so the host's **Reveal results** control does not apply to Q&A. Q&A has no single correct answer, so it does not award leaderboard points.
+Add a **Q&A** question to let participants submit and upvote live questions, such as for an open floor or office hours. Submitting is optional: participants can vote on existing questions without adding one. By default, each participant can submit up to 3 questions (configurable from 1 to 10); participants see how many questions they have remaining. In **Vote per question** mode, participants can assign up to 1 vote per entry (configurable from 1 to 3). In **Limit votes across all questions** mode, participants get 3 votes to distribute across entries in that Q&A slide (configurable from 1 to 5); votes can be stacked on one entry. The vote controls let participants add or remove votes, including on their own questions, and show the remaining total in shared-budget mode. Voting remains available while the host pauses new submissions. Unlike every other question type, Q&A results are visible to participants immediately as entries and votes arrive, not just after the host reveals them, so the host's **Reveal results** control does not apply to Q&A. Q&A has no single correct answer, so it does not award leaderboard points.
 
 Add a **100 Points** question to have participants allocate 100 points across 2 to 6 options to show relative priorities. Each participant distributes exactly 100 points across the options (using a slider or a number field per option) and submits once their total reaches 100. Results show the summed points per option, sorted from highest to lowest. 100 Points has no single correct answer, so it does not award leaderboard points.
 
@@ -141,7 +141,7 @@ Each word reserves an invisible margin around its letters, with extra spacing fo
 
 ### Present with Simulation
 
-Click the flask icon next to **Present live** to rehearse with a simulated audience. Choose 1 to 300 simulated players. They join at random moments during the first 10 seconds, then answer every question you open (and wait while responses are paused). Real players can join and answer alongside them. The simulation lives in `server/simulation.mjs` and only uses the public room functions, so the normal room logic is unchanged. It is not available for player-made sessions.
+Click the flask icon next to **Present live** to rehearse with a simulated audience. Choose 1 to 300 simulated players. They join at random moments during the first 10 seconds, then answer every question you open (and wait while responses are paused). On Q&A questions, they also upvote a sample of submitted questions within the configured voting limit. The Q&A vote policy lives in `src/questions/types/qna/simulation.ts`; `server/simulation.mjs` handles shared bot timing and applies the policy's actions through the public room functions, so normal room logic is unchanged. Real players can join and answer alongside simulated players. Simulation is not available for player-made sessions.
 
 ### Quick Word Cloud Simulation
 
@@ -253,7 +253,7 @@ Supported types are `slide`, `cloud`, `poll`, `quiz`, `match`, `truefalse`, `two
 
 Any answer-collecting question may set `required: true` to mark it as **Required**, including scoring questions in any reveal mode. For a scored question using another reveal mode, enabling Required prompts whether to switch to **Don't show**; choosing No keeps the current reveal mode while still marking the question Required. Required questions remain in presentation order for late joiners and anyone who has not answered, who must complete them before continuing. The reveal mode still controls whether results or answers can be seen, so choose a mode that matches whether late joiners may see answers from an earlier question. The default is `false` when omitted.
 
-Word cloud questions also accept optional `maxSubmissions`, an integer from 1 to 5. It defaults to 1 when missing and controls how many separate words or short phrases each participant may contribute.
+Word cloud questions also accept optional `maxSubmissions`, an integer from 1 to 5. It defaults to 1 when missing and controls how many separate words or short phrases each participant may contribute. Q&A questions accept optional `maxSubmissions` (1–10, default 3), `upvoteMode` (`"perQuestion"` or `"total"`; default `"perQuestion"` when missing), `upvoteLimit` (1–3, default 1 for per-question mode), and `totalUpvoteLimit` (1–5, default 3 for total mode). Total-mode votes are shared across all submissions on that Q&A slide and may be stacked on one entry.
 
 Newly hosted rooms are tracked with their source session, even across multiple runs. For sessions hosted before this feature, the currently recoverable host room is linked when its title and questions match the draft; older rooms whose host credentials were not retained cannot be recovered or deleted through the library and expire normally.
 
@@ -348,6 +348,7 @@ src/questions/
   ui/                Browser-side contracts and one registry per seam
   types/<kind>/
     definition.ts      Logic shared by browser and server (no React, no DOM)
+    simulation.ts      Optional type-specific simulated interactions
     ui.tsx             Meta: icon, thumbnail, subtitle, optional simulator
     results.tsx        How responses are shown on the stage and in results
     input.tsx          How a participant answers
@@ -376,24 +377,24 @@ flowchart LR
 
 ### What the platform owns
 
-Room and session lifecycle, participants and tokens, one answer per question (or `answer.limit` for clouds), timing, leaderboard and podium, reactions, the export / import envelope, crowd sessions, and the host and participant screens that frame a question. The platform reaches a type only through the registry, and asks about **traits** (for example `collectsAnswers`, `scored`, `resultsAlwaysVisible`, `playerAuthorable`, `upvotes`, `optionsVisibleWhenHidden`) instead of comparing type names.
+Room and session lifecycle, participants and tokens, one answer per question (or `answer.limit` for Q&A and word clouds), timing, leaderboard and podium, reactions, the export / import envelope, crowd sessions, and the host and participant screens that frame a question. The platform reaches a type only through the registry, and asks about **traits** (for example `collectsAnswers`, `scored`, `resultsAlwaysVisible`, `playerAuthorable`, `upvotes`, `optionsVisibleWhenHidden`) instead of comparing type names.
 
 ### What a type owns
 
-| Piece                                                                                      | File                      |
-| ------------------------------------------------------------------------------------------ | ------------------------- |
-| Label, hint, tagline, group, traits                                                        | `definition.ts`           |
-| `create()` sample question                                                                 | `definition.ts`           |
-| `parse()` validate and normalise an import; `serialize()` export                           | `definition.ts`           |
-| `answer.parse()`, `describe()`, `simulate()`                                               | `definition.ts`           |
-| `results.aggregate()`, `preview()`, optional `score()`                                     | `definition.ts`           |
-| Optional `server` hooks (start-up work, extra actions such as upvotes)                     | `definition.ts`           |
-| `prompt` fields and example for AI generation                                              | `definition.ts`           |
-| Icon, `Thumbnail`, eyebrow, subtitle, optional response simulator                          | `ui.tsx` (`QuestionMeta`) |
-| `Results`, optional `Concealed` view, preview and blank rows                               | `results.tsx`             |
-| `Input` or full `Screen`, optional `resolve` / `isReady` / `remember` for the answer draft | `input.tsx`               |
-| Title field, settings and fields sections, `isValid`                                       | `editor.tsx`              |
-| Blank draft, title label, fields, `isValid` for player authoring                           | `author.tsx`              |
+| Piece                                                                                      | File                              |
+| ------------------------------------------------------------------------------------------ | --------------------------------- |
+| Label, hint, tagline, group, traits                                                        | `definition.ts`                   |
+| `create()` sample question                                                                 | `definition.ts`                   |
+| `parse()` validate and normalise an import; `serialize()` export                           | `definition.ts`                   |
+| `answer.parse()`, `describe()`, `simulate()`                                               | `definition.ts`                   |
+| `results.aggregate()`, `preview()`, optional `score()`                                     | `definition.ts`                   |
+| Optional `simulateUpvotes()` interaction policy                                            | `simulation.ts` + `definition.ts` |
+| `prompt` fields and example for AI generation                                              | `definition.ts`                   |
+| Icon, `Thumbnail`, eyebrow, subtitle, optional response simulator                          | `ui.tsx` (`QuestionMeta`)         |
+| `Results`, optional `Concealed` view, preview and blank rows                               | `results.tsx`                     |
+| `Input` or full `Screen`, optional `resolve` / `isReady` / `remember` for the answer draft | `input.tsx`                       |
+| Title field, settings and fields sections, `isValid`                                       | `editor.tsx`                      |
+| Blank draft, title label, fields, `isValid` for player authoring                           | `author.tsx`                      |
 
 Type-specific settings (such as `pollDisplay` or `sliderMin`) are read and written only by that type's own files. Shared helpers live beside the families that use them: `features/results/pollFamily.tsx`, `features/results/TextResults.tsx`, `features/crowd/authorFields.tsx`.
 
@@ -438,7 +439,7 @@ Server tests cover authorization, hidden answers, private peer praise assignment
 - Draft sessions are saved in this browser's local storage. There is no account, cloud sync, or cross-device draft recovery.
 - Live rooms and responses are held in server memory. They expire after 24 hours and are lost when the server restarts, including development-server restarts after backend edits.
 - The results view shows the most recently hosted room. Export it before creating another room.
-- Each room supports at most 30 questions and 500 participant identities. A participant token permits one response per question. Clearing browser storage creates a new identity; this is not a verified-person voting system.
+- Each room supports at most 30 questions and 500 participant identities. A participant token permits one response per question, except for Q&A and word clouds, which use their configured submission limits. Clearing browser storage creates a new identity; this is not a verified-person voting system.
 - Word clouds accept up to 30 characters per contribution, allow 1 to 5 contributions per participant, and display the 60 most frequent distinct responses. Open responses and Q&A questions accept up to 280 characters; slide descriptions accept up to 2000 characters and render Markdown. Polls, quizzes, ranking, and 100 Points questions support 2 to 6 options. 2x2 Grid questions require exactly 4 axis labels, up to 40 characters each, and each submitted point is constrained to -100 to 100 on both axes. Slider questions use a configurable numeric range (minimum, maximum, and step) with at most 1000 steps, and can optionally include up to 3 alternative answer labels.
 - Host controls require a server-generated bearer token. Keep host browser storage private. All visitors can create their own rooms; room codes are invitation codes, not confidential access controls.
 

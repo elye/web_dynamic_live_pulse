@@ -14,6 +14,7 @@ import {
   parseQuestion,
   serializeQuestion,
   simulateAnswer,
+  upvotePolicy,
 } from "../src/questions/index.ts";
 
 // These checks run over every registered question type, so a new type is held to the
@@ -24,7 +25,11 @@ const seeded = () => {
   let state = 7;
   return () => (state = (state * 16807) % 2147483647) / 2147483647;
 };
-const env = { upvotes: () => 0, targetName: () => "Someone" };
+const env = {
+  upvotes: () => 0,
+  myUpvotes: () => 0,
+  targetName: () => "Someone",
+};
 
 test("the registry lists each type once, with its own definition", () => {
   assert.equal(new Set(kinds).size, kinds.length);
@@ -149,6 +154,50 @@ for (const kind of kinds) {
         );
   });
 }
+
+test("Q&A validates per-question and shared total voting limits", () => {
+  const base = serializeQuestion(createQuestion("qna", newId));
+  const defaultQuestion = parseQuestion(base, { newId });
+  assert.equal(definitionOf("qna").answer.limit(defaultQuestion), 3);
+  assert.deepEqual(upvotePolicy(defaultQuestion), { perEntryLimit: 1 });
+
+  const configured = parseQuestion(
+    { ...base, maxSubmissions: 10, upvoteLimit: 3 },
+    { newId },
+  );
+  assert.equal(definitionOf("qna").answer.limit(configured), 10);
+  assert.equal(configured.upvoteLimit, 3);
+  assert.deepEqual(serializeQuestion(configured), {
+    ...base,
+    maxSubmissions: 10,
+    upvoteLimit: 3,
+  });
+
+  const totalMode = parseQuestion(
+    { ...base, upvoteMode: "total", totalUpvoteLimit: 5 },
+    { newId },
+  );
+  assert.deepEqual(upvotePolicy(totalMode), {
+    perEntryLimit: 5,
+    totalLimit: 5,
+  });
+  assert.deepEqual(serializeQuestion(totalMode), {
+    ...base,
+    upvoteMode: "total",
+    totalUpvoteLimit: 5,
+  });
+
+  for (const maxSubmissions of [0, 11, 1.5, "3"])
+    assert.throws(() => parseQuestion({ ...base, maxSubmissions }, { newId }));
+  for (const upvoteLimit of [0, 4, 2.5, "2"])
+    assert.throws(() => parseQuestion({ ...base, upvoteLimit }, { newId }));
+  for (const upvoteMode of ["invalid", 1, false])
+    assert.throws(() => parseQuestion({ ...base, upvoteMode }, { newId }));
+  for (const totalUpvoteLimit of [0, 6, 2.5, "3"])
+    assert.throws(() =>
+      parseQuestion({ ...base, totalUpvoteLimit }, { newId }),
+    );
+});
 
 test("slider alternatives are optional, validated, and tallied separately", () => {
   const sliderQuestion = createQuestion("slider", newId);

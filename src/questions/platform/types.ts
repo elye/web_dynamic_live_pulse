@@ -13,6 +13,26 @@ export type ResultRow = {
   count: number;
   id?: string;
   target?: string;
+  myVote?: number;
+};
+
+export type SimulatedUpvoteOpportunity = {
+  participantToken: string;
+  submissionId: string;
+  isNewSubmission: boolean;
+  maxWeight: number;
+  remainingVotes?: number;
+};
+
+export type SimulatedUpvote = {
+  participantToken: string;
+  submissionId: string;
+  weight: number;
+};
+
+export type UpvotePolicy = {
+  perEntryLimit: number;
+  totalLimit?: number;
 };
 
 /**
@@ -44,8 +64,14 @@ export type QuestionRecord = {
   corrects?: number[];
   /** Show the top-10 ranking after this question's results (answered questions only). */
   showRanking?: boolean;
-  /** Word clouds: maximum contributions one participant can submit. */
+  /** Maximum Q&A questions or word-cloud contributions one participant can submit. */
   maxSubmissions?: number;
+  /** Q&A: per-entry vote weighting or a shared budget across all entries. */
+  upvoteMode?: "perQuestion" | "total";
+  /** Q&A: maximum vote weight a participant can assign to one entry in per-question mode. */
+  upvoteLimit?: number;
+  /** Q&A: total votes each participant can spend across entries in total mode. */
+  totalUpvoteLimit?: number;
   /** Match questions: the second list; `matchOptions[i]` is the correct partner of `options[i]`. */
   matchOptions?: string[];
   /** Match questions, in a running room: the list-B item (by pair index) shown at each position. */
@@ -114,7 +140,10 @@ export type Traits = {
 export type ResultsEnv = {
   /** The token of the player behind each value, in the same order. */
   tokens: string[];
-  upvotes(token: string): number;
+  /** Stable identifier for each submitted response, including repeat submissions. */
+  submissionIds: string[];
+  upvotes(submissionId: string): number;
+  myUpvotes?: (submissionId: string) => number;
   targetName(token: string): string;
 };
 
@@ -127,6 +156,8 @@ export type DefinitionAnswer<Q extends QuestionRecord = QuestionRecord> = {
   simulate(question: Q, random: () => number): Answer;
   /** More than one submission per player: how many are allowed. */
   limit?(question: Q): number;
+  /** Whether one participant has completed this answer when it is marked required. */
+  requiredComplete?(question: Q, stored: unknown): boolean;
 };
 
 export type QuestionDefinition<K extends string = string> = {
@@ -169,6 +200,14 @@ export type QuestionDefinition<K extends string = string> = {
       env: ResultsEnv,
     ): ResultRow[];
   };
+  /** Optional type-specific policy for simulated votes on response entries. */
+  simulateUpvotes?(
+    question: QuestionRecord,
+    opportunities: SimulatedUpvoteOpportunity[],
+    random: () => number,
+  ): SimulatedUpvote[];
+  /** Optional policy for validating vote weights per entry and in total. */
+  upvotePolicy?(question: QuestionRecord): UpvotePolicy;
   /** Share of the points earned (0 to 1). Defaults to all-or-nothing on `correct`. */
   score?(question: QuestionRecord, answer: unknown): number;
   /** The player's own form, mapped onto a question of this type. */

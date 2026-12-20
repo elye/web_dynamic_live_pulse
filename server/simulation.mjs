@@ -1,18 +1,26 @@
 import {
   holdsSeveralSubmissions,
   simulateAnswer,
+  simulateUpvotes,
   submissionLimit,
+  upvotePolicy,
   traitsOf,
 } from "../src/questions/index.ts";
-import { joinRoom, rooms, submitVote } from "./rooms.mjs";
+import {
+  joinRoom,
+  rooms,
+  snapshot,
+  submitUpvote,
+  submitVote,
+} from "./rooms.mjs";
 
 /**
  * Simulated audiences for rehearsing a session.
  *
- * Everything here is a client of the public room API (`joinRoom`, `submitVote`):
- * simulated players are ordinary participants, flagged with `simulated: true`,
- * and nothing in rooms.mjs or the socket handlers knows about them. Real players
- * can join, answer and be scored alongside them.
+ * Everything here is a client of the public room API (`joinRoom`, `snapshot`,
+ * `submitVote`, `submitUpvote`): simulated players are ordinary participants,
+ * flagged with `simulated: true`, and nothing in rooms.mjs or the socket handlers
+ * knows about them. Real players can join, answer and be scored alongside them.
  */
 
 export const maxSimulatedPlayers = 300;
@@ -108,6 +116,8 @@ export function startSimulation(
   const bots = [];
   /** Question id -> bot token -> when it answers and how many answers remain. */
   const plans = new Map();
+  /** Question round -> submitted ids and bot tokens already considered for votes. */
+  const upvotePlans = new Map();
   let nextJoin = 0;
 
   function joinDue(time) {
@@ -171,12 +181,95 @@ export function startSimulation(
     return changed;
   }
 
+  function upvoteDue() {
+    if (!room.started || room.ended) return false;
+    const targets = new Map();
+    for (const token of bots) {
+      const requiredQuestionId = room.requiredQueues.get(token)?.[0];
+      const question = requiredQuestionId
+        ? room.questions.find((item) => item.id === requiredQuestionId)
+        : room.questions[room.active];
+      if (!question || !traitsOf(question.type).upvotes) continue;
+      const planKey = `${question.id}:${room.resets?.get(question.id) ?? 0}`;
+      let target = targets.get(planKey);
+      if (!target) targets.set(planKey, (target = { question, tokens: [] }));
+      target.tokens.push(token);
+    }
+    if (!targets.size) return false;
+    const results = new Map(
+      snapshot(room, true).questions.map((question) => [
+        question.id,
+        question.results,
+      ]),
+    );
+    let changed = false;
+    for (const [planKey, { question, tokens }] of targets) {
+      const entries = results.get(question.id) ?? [];
+      if (!entries.length) continue;
+      let plan = upvotePlans.get(planKey);
+      if (!plan) {
+        plan = { entries: new Set(), tokens: new Set() };
+        upvotePlans.set(planKey, plan);
+      }
+      const newEntries = entries.filter(
+        (entry) => entry.id && !plan.entries.has(entry.id),
+      );
+      const newTokens = tokens.filter((token) => !plan.tokens.has(token));
+      if (!newEntries.length && !newTokens.length) continue;
+      const policy = upvotePolicy(question);
+      const existingUpvotes = room.upvotes.get(question.id) ?? new Map();
+      const totalVotesFor = (token) =>
+        [...existingUpvotes.values()].reduce(
+          (total, voters) => total + (voters.get(token) ?? 0),
+          0,
+        );
+      const makeOpportunity = (token, entry, isNewSubmission) => ({
+        participantToken: token,
+        submissionId: entry.id,
+        isNewSubmission,
+        maxWeight:
+          policy.perEntryLimit -
+          (existingUpvotes.get(entry.id)?.get(token) ?? 0),
+        ...(policy.totalLimit === undefined
+          ? {}
+          : { remainingVotes: policy.totalLimit - totalVotesFor(token) }),
+      });
+      const opportunities = [];
+      for (const entry of newEntries)
+        if (entry.id)
+          for (const token of tokens)
+            opportunities.push(makeOpportunity(token, entry, true));
+      for (const token of newTokens)
+        for (const entry of entries)
+          if (entry.id && plan.entries.has(entry.id))
+            opportunities.push(makeOpportunity(token, entry, false));
+      for (const vote of simulateUpvotes(question, opportunities, random)) {
+        try {
+          submitUpvote(
+            room,
+            vote.participantToken,
+            question.id,
+            vote.submissionId,
+            vote.weight,
+          );
+          changed = true;
+        } catch {
+          // Ignore simulated votes rejected by the normal room rules.
+        }
+      }
+      for (const entry of entries) if (entry.id) plan.entries.add(entry.id);
+      for (const token of tokens) plan.tokens.add(token);
+    }
+    return changed;
+  }
+
   const timer = setInterval(() => {
     if (rooms.get(room.code) !== room || room.ended) return stop();
     const time = now();
     const joined = joinDue(time);
     const answered = answerDue(time);
-    if (joined || answered) onChange(room);
+    const upvoted = upvoteDue();
+    if (joined || answered || upvoted) onChange(room);
   }, interval);
   timer.unref();
 

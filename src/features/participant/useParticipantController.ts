@@ -42,8 +42,6 @@ export function useParticipantController() {
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<AnswerValue>("");
   const [answerOwner, setAnswerOwner] = useState({ id: "", round: 0 });
-  const [upvoted, setUpvoted] = useState<Set<string>>(new Set());
-  const [upvoteOwner, setUpvoteOwner] = useState({ id: "", round: 0 });
   const [reactionTap, setReactionTap] = useState({ kind: "", count: 0 });
   const live = useLive("audience", joinedCode);
   const {
@@ -76,20 +74,16 @@ export function useParticipantController() {
           podium: false,
         }
       : liveRoom;
-  // A host reset starts a new round, which discards the drafts and upvotes of the old one.
+  // A host reset starts a new round, which discards the participant's answer draft.
   const round = reset.count;
   const answerQuestion = answerOwner.round === round ? answerOwner.id : "";
-  const upvotedQuestion = upvoteOwner.round === round ? upvoteOwner.id : "";
   const setAnswerQuestion = (id: string) => setAnswerOwner({ id, round });
-  const setUpvotedQuestion = (id: string) => setUpvoteOwner({ id, round });
 
   const detectedNameless = room?.nameless ?? nameless;
   const participantNameIsGenerated =
     participantNameGenerated || (room?.nameless === true && !nameChangeUsed);
   const restoring = !room && !error && !!storedParticipant?.token;
   const question = room?.questions[room.active];
-  const currentUpvoted =
-    upvotedQuestion === question?.id ? upvoted : new Set<string>();
   const currentAnswer = answerQuestion === question?.id ? answer : "";
   const input = question ? inputOf(question.type) : undefined;
   const value =
@@ -264,25 +258,16 @@ export function useParticipantController() {
       // A dropped heart is harmless; the next tap tries again.
     }
   }
-  async function upvote(entrantId: string) {
+  async function upvote(entrantId: string, value: number) {
     if (!question) return;
-    const toggle = (current: Set<string>) => {
-      const next = new Set(current);
-      if (next.has(entrantId)) next.delete(entrantId);
-      else next.add(entrantId);
-      return next;
-    };
-    setUpvotedQuestion(question.id);
-    setUpvoted(toggle(currentUpvoted));
     try {
       await request("room:upvote", {
         ...live.credentials(),
         questionId: question.id,
         entrantToken: entrantId,
+        value,
       });
     } catch (failure) {
-      setUpvotedQuestion(question.id);
-      setUpvoted((current) => toggle(current));
       setError((failure as Error).message);
     }
   }
@@ -304,10 +289,6 @@ export function useParticipantController() {
     setAnswer,
     answerQuestion,
     setAnswerQuestion,
-    upvoted,
-    setUpvoted,
-    upvotedQuestion,
-    setUpvotedQuestion,
     reactionTap,
     setReactionTap,
     live,
@@ -320,7 +301,6 @@ export function useParticipantController() {
     answers,
     question,
     isRequiredBackfill,
-    currentUpvoted,
     currentAnswer,
     value,
     ready,

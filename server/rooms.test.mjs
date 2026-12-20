@@ -1091,10 +1091,10 @@ test("many options counts votes per box in order, with an optional Others box", 
   assert.deepEqual(
     question.results.map((item) => [item.text, item.count]),
     [
-    ["A", 1],
-    ["B", 0],
-    ["C", 0],
-    ["Others", 1],
+      ["A", 1],
+      ["B", 0],
+      ["C", 0],
+      ["Others", 1],
     ],
   );
   controlRoom(room, room.hostToken, "select", 1);
@@ -1315,11 +1315,94 @@ test("Q&A questions let anyone submit and upvote entries, with live results befo
     /no longer exists/,
   );
   controlRoom(room, room.hostToken, "toggle");
-  assert.throws(
-    () => submitUpvote(room, firstToken, room.questions[0].id, secondToken),
-    /no longer accepting/,
+  assert.equal(
+    submitUpvote(room, firstToken, room.questions[0].id, secondToken),
+    true,
+    "participants can continue voting while new submissions are paused",
   );
   assert.ok(snapshot(room).leaderboard.every((entry) => entry.score === 0));
+  rooms.delete(room.code);
+});
+
+test("Q&A allows multiple submissions and configurable per-question vote weight", () => {
+  const room = createRoom("Weighted Q&A", [
+    {
+      type: "qna",
+      title: "Ask us anything",
+      options: [],
+      correct: null,
+      maxSubmissions: 2,
+      upvoteLimit: 3,
+    },
+  ]);
+  const voter = joinRoom(room, "Alex");
+  const author = joinRoom(room, "Sam");
+  controlRoom(room, room.hostToken, "start");
+  const questionId = room.questions[0].id;
+
+  submitVote(room, author, questionId, "First question");
+  submitVote(room, author, questionId, "Second question");
+  assert.throws(
+    () => submitVote(room, author, questionId, "Third question"),
+    /already in/,
+  );
+
+  const [first, second] = snapshot(room, false, voter).questions[0].results;
+  assert.notEqual(first.id, second.id);
+  assert.equal(first.myVote, 0);
+  submitUpvote(room, voter, questionId, first.id, 3);
+  submitUpvote(room, voter, questionId, second.id, 2);
+  assert.throws(
+    () => submitUpvote(room, voter, questionId, second.id, 4),
+    /between 0 and 3/,
+  );
+
+  const rows = snapshot(room, false, voter).questions[0].results;
+  assert.deepEqual(
+    rows.map(({ text, count, myVote }) => ({ text, count, myVote })),
+    [
+      { text: "First question", count: 3, myVote: 3 },
+      { text: "Second question", count: 2, myVote: 2 },
+    ],
+  );
+  rooms.delete(room.code);
+});
+
+test("Q&A total voting mode shares a stackable limit across all submissions", () => {
+  const room = createRoom("Shared-budget Q&A", [
+    {
+      type: "qna",
+      title: "Ask us anything",
+      options: [],
+      correct: null,
+      upvoteMode: "total",
+      totalUpvoteLimit: 3,
+    },
+  ]);
+  const voter = joinRoom(room, "Alex");
+  const author = joinRoom(room, "Sam");
+  controlRoom(room, room.hostToken, "start");
+  const questionId = room.questions[0].id;
+  submitVote(room, author, questionId, "First question");
+  submitVote(room, author, questionId, "Second question");
+  const rows = snapshot(room, false, voter).questions[0].results;
+  const first = rows.find(({ text }) => text === "First question");
+  const second = rows.find(({ text }) => text === "Second question");
+
+  submitUpvote(room, voter, questionId, first.id, 2);
+  submitUpvote(room, voter, questionId, second.id, 1);
+  assert.throws(
+    () => submitUpvote(room, voter, questionId, second.id, 2),
+    /up to 3 votes across all questions/,
+  );
+  submitUpvote(room, voter, questionId, first.id, 1);
+  submitUpvote(room, voter, questionId, second.id, 2);
+
+  const finalRows = snapshot(room, false, voter).questions[0].results;
+  assert.deepEqual(
+    Object.fromEntries(finalRows.map(({ text, myVote }) => [text, myVote])),
+    { "First question": 1, "Second question": 2 },
+  );
   rooms.delete(room.code);
 });
 

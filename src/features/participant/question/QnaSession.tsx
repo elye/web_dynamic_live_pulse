@@ -10,19 +10,32 @@ export function QnaSession() {
     room,
     connected,
     question,
-    currentUpvoted,
     currentAnswer,
-    hasSubmitted,
+    submissionCount,
+    maxSubmissions,
+    isFullySubmitted,
     vote,
     upvote,
   } = useParticipant();
   if (!room || !question) return null;
+  const remainingQuestions = Math.max(0, maxSubmissions - submissionCount);
+  const remainingLabel =
+    remainingQuestions === 0
+      ? "No questions remaining"
+      : `${remainingQuestions} question${remainingQuestions === 1 ? "" : "s"} remaining`;
   return (
     <div className="qna-session">
-      {!hasSubmitted && room.accepting ? (
+      <div className="qna-submission-count" role="status">
+        <strong>{remainingLabel}</strong>
+        <span>
+          {submissionCount} of {maxSubmissions} submitted. You can vote without
+          submitting.
+        </span>
+      </div>
+      {!isFullySubmitted && room.accepting ? (
         <form onSubmit={vote} className="answer-form qna-submit-form">
           <label>
-            Ask your question
+            Ask a question (optional)
             <textarea
               rows={3}
               maxLength={280}
@@ -56,21 +69,20 @@ export function QnaSession() {
             )}
           </button>
         </form>
-      ) : hasSubmitted ? (
+      ) : isFullySubmitted ? (
         <div className="qna-submitted-note">
           <CheckCheck size={20} />
-          Your question is in. Keep upvoting the ones you like most.
+          You’ve reached your question limit.
         </div>
       ) : (
         <div className="qna-submitted-note">
           <Pause size={20} />
-          Your host has paused new questions. You can still upvote.
+          Your host has paused new questions.
         </div>
       )}
       <ResultsVisual
         question={question}
-        onUpvote={(entrantId) => void upvote(entrantId)}
-        upvotedIds={currentUpvoted}
+        onUpvote={(entrantId, value) => void upvote(entrantId, value)}
       />
     </div>
   );

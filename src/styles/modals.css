@@ -140,12 +140,45 @@ textarea {
   min-width: 0;
 }
 
-.cloud-submission-editor {
+.cloud-submission-editor,
+.qna-settings-editor {
   padding: 0;
   border: 0;
 }
 
-.cloud-submission-editor label {
+.qna-settings-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qna-voting-settings {
+  min-width: 0;
+  margin: 0;
+  padding: 5px 12px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+}
+
+.qna-voting-settings > legend {
+  padding: 0 5px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.qna-vote-mode {
+  display: flex;
+  flex-direction: column;
+}
+
+.qna-settings-editor input[type="radio"] {
+  width: auto;
+  min-width: auto;
+  padding: 0;
+}
+
+.cloud-submission-editor label,
+.qna-settings-editor > label {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -156,18 +189,42 @@ textarea {
   border-radius: 8px;
 }
 
-.cloud-submission-editor span {
+.qna-voting-settings label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.qna-voting-settings label + label,
+.qna-voting-settings > label {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.qna-voting-settings > label {
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.cloud-submission-editor span,
+.qna-settings-editor span {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.cloud-submission-editor small {
+.cloud-submission-editor small,
+.qna-settings-editor small {
   font-size: 11px;
   opacity: 0.65;
 }
 
-.cloud-submission-editor input {
+.cloud-submission-editor input,
+.qna-settings-editor input {
   width: 54px;
   min-width: 54px;
   padding: 7px 8px;

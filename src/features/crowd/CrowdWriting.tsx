@@ -1,4 +1,5 @@
 import { Play, Users, Zap } from "lucide-react";
+import type { ReactNode } from "react";
 import { labels, type Room } from "../../model";
 import { ShareDetails } from "../share/ShareDetails";
 
@@ -8,11 +9,13 @@ export function CrowdWriting({
   theme,
   disabled,
   onStart,
+  presenterStatus,
 }: {
   room: Room;
   theme: string;
   disabled: boolean;
   onStart: () => void;
+  presenterStatus?: ReactNode;
 }) {
   const crowd = room.crowd!;
   const total = Math.max(room.participants, 1);
@@ -85,9 +88,12 @@ export function CrowdWriting({
         </div>
       </div>
       <div className="lobby-footer">
-        <span className="stage-brand">
-          <Zap size={16} fill="currentColor" />
-          pulse.
+        <span className="stage-footer-leading">
+          <span className="stage-brand">
+            <Zap size={16} fill="currentColor" />
+            pulse.
+          </span>
+          {presenterStatus}
         </span>
         <span>
           You can start as soon as at least one question is in. Questions are

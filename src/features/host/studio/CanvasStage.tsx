@@ -1,3 +1,4 @@
+import { UsersRound } from "lucide-react";
 import type { CSSProperties } from "react";
 import { CrowdWriting } from "../../crowd/CrowdWriting";
 import { WelcomeLobby } from "../../lobby/WelcomeLobby";
@@ -26,11 +27,19 @@ export function CanvasStage() {
     openingCover,
     closingCover,
     dismissOpening,
+    cohostMode,
+    fullscreen,
   } = useHost();
   const background = backgrounds[session.id];
   const wash = washes[session.id] ?? DEFAULT_WASH;
   const isLive = !!room && !room.ended;
   const inLobby = isLive && !room.started;
+  const presenterStatus =
+    fullscreen.fullscreen && !cohostMode && isLive && room.cohostConnected ? (
+      <span className="fullscreen-cohost-indicator" role="status">
+        <UsersRound size={14} aria-hidden="true" /> Co-host joined
+      </span>
+    ) : undefined;
   const simulator = metaOf(question.type).simulator;
   const hasCover = isLive && !!background && !!(cover.opening || cover.closing);
   const screen =
@@ -40,6 +49,7 @@ export function CanvasStage() {
         theme={session.theme}
         disabled={busy || !connected}
         onStart={() => void control("start")}
+        presenterStatus={presenterStatus}
       />
     ) : inLobby ? (
       <WelcomeLobby
@@ -53,6 +63,7 @@ export function CanvasStage() {
           room.crowd ? "Ask players to write questions" : "Start questions"
         }
         onStart={() => void control(room.crowd ? "collect" : "start")}
+        presenterStatus={presenterStatus}
       />
     ) : isLive && (room.ranking || room.suspense || room.podium) ? (
       <ScoreStage
@@ -61,6 +72,7 @@ export function CanvasStage() {
         showQr={session.showQr !== false}
         onReveal={() => void control("podium")}
         disabled={busy || !connected}
+        presenterStatus={presenterStatus}
       />
     ) : (
       <QuestionStage
@@ -79,6 +91,7 @@ export function CanvasStage() {
         totalPlayers={isLive ? room.participants : 0}
         showQr={session.showQr !== false}
         accepting={isLive ? room.accepting : true}
+        presenterStatus={presenterStatus}
       />
     );
   return (

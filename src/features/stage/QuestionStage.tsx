@@ -1,5 +1,5 @@
 import { Clock, Eye, EyeOff, FileText, Pin, Users, Zap } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { JoinQr } from "../../components/JoinQr";
 import { icons } from "../../constants/kinds";
 import { useFitLines } from "../../hooks/useFitLines";
@@ -21,6 +21,7 @@ export function QuestionStage({
   totalPlayers = 0,
   showQr = false,
   accepting = true,
+  presenterStatus,
 }: {
   question: Question;
   preview?: boolean;
@@ -37,6 +38,7 @@ export function QuestionStage({
   showQr?: boolean;
   /** Whether the room is taking responses; a pause is shown on the slide. */
   accepting?: boolean;
+  presenterStatus?: ReactNode;
 }) {
   const Icon = icons[question.type];
   const title = useRef<HTMLHeadingElement>(null);
@@ -152,8 +154,11 @@ export function QuestionStage({
         />
       )}
       <div className="stage-bottom">
-        <span className="stage-brand">
-          <Zap size={16} fill="currentColor" /> pulse.
+        <span className="stage-footer-leading">
+          <span className="stage-brand">
+            <Zap size={16} fill="currentColor" /> pulse.
+          </span>
+          {presenterStatus}
         </span>
         {!traits.collectsAnswers ? (
           <span className="sample-label">

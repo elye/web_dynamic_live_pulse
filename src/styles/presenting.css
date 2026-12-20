@@ -320,6 +320,43 @@
   position: fixed;
 }
 
+.stage-footer-leading,
+.stage-footer-leading > .stage-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stage-bottom > .stage-footer-leading,
+.lobby-footer > .stage-footer-leading {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fullscreen-cohost-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 12px;
+  border-left: 1px solid currentColor;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.score-presenter-status {
+  width: 100%;
+  flex-shrink: 0;
+  margin-top: 12px;
+}
+
+.score-presenter-status .fullscreen-cohost-indicator {
+  border: 0;
+  padding-left: 0;
+}
+
 .fullscreen-bar {
   position: fixed;
   left: 50%;

@@ -1,4 +1,5 @@
 import { Sparkles, Trophy } from "lucide-react";
+import type { ReactNode } from "react";
 import { JoinQr } from "../../components/JoinQr";
 import { type Room } from "../../model";
 import { Leaderboard } from "./Leaderboard";
@@ -11,6 +12,7 @@ export function ScoreStage({
   showQr = false,
   onReveal,
   disabled = false,
+  presenterStatus,
 }: {
   room: Room;
   theme: string;
@@ -18,6 +20,7 @@ export function ScoreStage({
   /** Reveals the final podium; the host clicks this from the suspense slide. */
   onReveal?: () => void;
   disabled?: boolean;
+  presenterStatus?: ReactNode;
 }) {
   return (
     <section
@@ -46,6 +49,11 @@ export function ScoreStage({
         )
       ) : (
         <Leaderboard room={room} compact title="Top 10 players" />
+      )}
+      {presenterStatus && (
+        <div className="stage-bottom score-presenter-status">
+          {presenterStatus}
+        </div>
       )}
     </section>
   );

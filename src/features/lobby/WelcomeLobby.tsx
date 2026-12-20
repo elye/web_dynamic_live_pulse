@@ -1,4 +1,5 @@
 import { Play, Users, Zap } from "lucide-react";
+import type { ReactNode } from "react";
 import { labels, type Room } from "../../model";
 import { ShareDetails } from "../share/ShareDetails";
 import { LobbyNames } from "./LobbyNames";
@@ -10,6 +11,7 @@ export function WelcomeLobby({
   onStart,
   disabled,
   startLabel = "Start questions",
+  presenterStatus,
 }: {
   room: Room;
   theme?: string;
@@ -17,6 +19,7 @@ export function WelcomeLobby({
   onStart?: () => void;
   disabled?: boolean;
   startLabel?: string;
+  presenterStatus?: ReactNode;
 }) {
   return (
     <section
@@ -84,9 +87,12 @@ export function WelcomeLobby({
         </div>
       </div>
       <div className="lobby-footer">
-        <span className="stage-brand">
-          <Zap size={16} fill="currentColor" />
-          pulse.
+        <span className="stage-footer-leading">
+          <span className="stage-brand">
+            <Zap size={16} fill="currentColor" />
+            pulse.
+          </span>
+          {presenterStatus}
         </span>
         <span>
           {host

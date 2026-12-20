@@ -10,12 +10,14 @@ export function CrowdWriting({
   disabled,
   onStart,
   presenterStatus,
+  onInviteCohost,
 }: {
   room: Room;
   theme: string;
   disabled: boolean;
   onStart: () => void;
   presenterStatus?: ReactNode;
+  onInviteCohost?: () => void;
 }) {
   const crowd = room.crowd!;
   const total = Math.max(room.participants, 1);
@@ -35,14 +37,26 @@ export function CrowdWriting({
             Each player adds one {labels[crowd.kind]} question
           </span>
         </div>
-        <button
-          className="button primary"
-          disabled={disabled || crowd.submitted === 0}
-          onClick={onStart}
-        >
-          <Play size={17} />
-          Start game
-        </button>
+        <div className="lobby-actions">
+          {onInviteCohost && (
+            <button
+              className="button secondary"
+              onClick={onInviteCohost}
+              aria-label="Invite co-host"
+            >
+              <Users size={17} />
+              Invite co-host
+            </button>
+          )}
+          <button
+            className="button primary"
+            disabled={disabled || crowd.submitted === 0}
+            onClick={onStart}
+          >
+            <Play size={17} />
+            Start game
+          </button>
+        </div>
       </div>
       <div className="lobby-body">
         <div className="lobby-join">

@@ -12,6 +12,7 @@ export function WelcomeLobby({
   disabled,
   startLabel = "Start questions",
   presenterStatus,
+  onInviteCohost,
 }: {
   room: Room;
   theme?: string;
@@ -20,6 +21,7 @@ export function WelcomeLobby({
   disabled?: boolean;
   startLabel?: string;
   presenterStatus?: ReactNode;
+  onInviteCohost?: () => void;
 }) {
   return (
     <section
@@ -38,14 +40,26 @@ export function WelcomeLobby({
           </span>
         </div>
         {host && (
-          <button
-            className="button primary"
-            disabled={disabled}
-            onClick={onStart}
-          >
-            <Play size={17} />
-            {startLabel}
-          </button>
+          <div className="lobby-actions">
+            {onInviteCohost && (
+              <button
+                className="button secondary"
+                onClick={onInviteCohost}
+                aria-label="Invite co-host"
+              >
+                <Users size={17} />
+                Invite co-host
+              </button>
+            )}
+            <button
+              className="button primary"
+              disabled={disabled}
+              onClick={onStart}
+            >
+              <Play size={17} />
+              {startLabel}
+            </button>
+          </div>
         )}
       </div>
       <div className="lobby-body">

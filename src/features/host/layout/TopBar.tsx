@@ -29,10 +29,19 @@ export function TopBar() {
         <span className="presentation-title">
           {room ? `Co-hosting ${room.title}` : "Co-host access"}
         </span>
-        <span className={`connection ${connected ? "" : "offline"}`}>
-          <span />
-          {connected ? "Connected" : "Reconnecting..."}
-        </span>
+        <div className="topbar-actions">
+          <span className={`connection ${connected ? "" : "offline"}`}>
+            <span />
+            {connected ? "Connected" : "Reconnecting..."}
+          </span>
+          {presenting && fullscreen.supported && (
+            <IconButton
+              icon={fullscreen.fullscreen ? Minimize : Maximize}
+              label={fullscreen.fullscreen ? "Exit full screen" : "Full screen"}
+              onClick={presentFullscreen}
+            />
+          )}
+        </div>
       </header>
     );
   return (

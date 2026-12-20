@@ -8,7 +8,7 @@ test("a co-host joins through a private link and can continue after the host lea
   await gotoStudio(page);
   await page.getByRole("button", { name: "Present live", exact: true }).click();
   await page
-    .getByRole("button", { name: "Invite audience", exact: true })
+    .getByRole("button", { name: "Invite co-host", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
   await dialog
@@ -18,6 +18,8 @@ test("a co-host joins through a private link and can continue after the host lea
     .getByRole("textbox", { name: "Co-host link", exact: true })
     .inputValue();
   expect(new URL(inviteUrl).searchParams.get("cohost")).toBeTruthy();
+  const localInvite = new URL(inviteUrl);
+  localInvite.host = new URL(page.url()).host;
   await dialog
     .getByRole("button", { name: "Close dialog", exact: true })
     .click();
@@ -27,7 +29,7 @@ test("a co-host joins through a private link and can continue after the host lea
   const secondContext = await browser.newContext();
   const secondCohost = await secondContext.newPage();
   try {
-    await cohost.goto(inviteUrl);
+    await cohost.goto(localInvite.href);
     await expect(cohost.getByText("Co-hosting Team check-in")).toBeVisible();
     await expect(page.getByText("Co-host joined")).toBeVisible();
     await cohost
@@ -37,7 +39,7 @@ test("a co-host joins through a private link and can continue after the host lea
       page.getByRole("button", { name: "Pause responses", exact: true }),
     ).toBeVisible();
 
-    await secondCohost.goto(inviteUrl);
+    await secondCohost.goto(localInvite.href);
     await expect(secondCohost.getByRole("alert")).toContainText(
       "A co-host is already connected",
     );
@@ -52,6 +54,56 @@ test("a co-host joins through a private link and can continue after the host lea
   } finally {
     await cohostContext.close();
     await secondContext.close();
+  }
+});
+
+test("a co-host can enter and exit full-screen presentation mode", async ({
+  page,
+  browser,
+}) => {
+  await gotoStudio(page);
+  await page.getByRole("button", { name: "Present live", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Invite co-host", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByRole("button", { name: "Generate co-host link", exact: true })
+    .click();
+  const invite = new URL(
+    await dialog
+      .getByRole("textbox", { name: "Co-host link", exact: true })
+      .inputValue(),
+  );
+  invite.host = new URL(page.url()).host;
+  await dialog
+    .getByRole("button", { name: "Close dialog", exact: true })
+    .click();
+
+  const context = await browser.newContext();
+  try {
+    const cohost = await context.newPage();
+    await cohost.goto(invite.href);
+    await expect(
+      cohost.getByRole("button", { name: "Full screen", exact: true }),
+    ).toBeVisible();
+    await cohost
+      .getByRole("button", { name: "Full screen", exact: true })
+      .click();
+    await expect(cohost.locator(".slide-only")).toBeVisible();
+    await expect(cohost.locator(".fullscreen-cohost-indicator")).toContainText(
+      "You’re co-hosting",
+    );
+    expect(await cohost.evaluate(() => !!document.fullscreenElement)).toBe(
+      true,
+    );
+    await cohost.evaluate(() => document.exitFullscreen());
+    await expect(cohost.locator(".slide-only")).toHaveCount(0);
+    await expect(
+      cohost.getByRole("button", { name: "Full screen", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
   }
 });
 

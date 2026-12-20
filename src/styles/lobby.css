@@ -237,7 +237,10 @@
   min-width: 0;
 }
 
-.host-lobby .lobby-intro > button {
+.host-lobby .lobby-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -402,6 +405,10 @@
   }
   .host-lobby .lobby-intro {
     padding: 22px;
+    flex-wrap: wrap;
+  }
+  .host-lobby .lobby-actions {
+    width: 100%;
     flex-wrap: wrap;
   }
   .host-lobby .lobby-intro h1 {

@@ -35,9 +35,10 @@ export function CanvasStage() {
   const isLive = !!room && !room.ended;
   const inLobby = isLive && !room.started;
   const presenterStatus =
-    fullscreen.fullscreen && !cohostMode && isLive && room.cohostConnected ? (
+    fullscreen.fullscreen && isLive && room.cohostConnected ? (
       <span className="fullscreen-cohost-indicator" role="status">
-        <UsersRound size={14} aria-hidden="true" /> Co-host joined
+        <UsersRound size={14} aria-hidden="true" />
+        {cohostMode ? "You’re co-hosting" : "Co-host joined"}
       </span>
     ) : undefined;
   const simulator = metaOf(question.type).simulator;
@@ -50,6 +51,7 @@ export function CanvasStage() {
         disabled={busy || !connected}
         onStart={() => void control("start")}
         presenterStatus={presenterStatus}
+        onInviteCohost={!cohostMode ? () => setModal("share") : undefined}
       />
     ) : inLobby ? (
       <WelcomeLobby
@@ -64,6 +66,7 @@ export function CanvasStage() {
         }
         onStart={() => void control(room.crowd ? "collect" : "start")}
         presenterStatus={presenterStatus}
+        onInviteCohost={!cohostMode ? () => setModal("share") : undefined}
       />
     ) : isLive && (room.ranking || room.suspense || room.podium) ? (
       <ScoreStage

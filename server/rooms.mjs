@@ -729,6 +729,7 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
     room.podium = true;
   } else if (action === "end") {
     room.ended = true;
+    room.cohostToken = null;
     room.accepting = false;
     room.revealed = true;
   } else throw new Error("Unknown room action.");

@@ -45,6 +45,11 @@ export function StudioHeading() {
               ? `Player-made ${labels[room.crowd.kind]} questions`
               : `${questionList.length} questions`}
           </span>
+          {isLive && room.cohostConnected && (
+            <span className="cohost-indicator" role="status">
+              <Users size={13} /> Co-host joined
+            </span>
+          )}
         </div>
         <div className="title-row">
           {isLive ? (

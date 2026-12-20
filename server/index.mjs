@@ -121,6 +121,7 @@ export function createAppServer() {
     listen("room:cohost-link", ({ code, token }) => {
       const room = getRoom(code);
       authorize(room, token);
+      if (room.ended) throw new Error("No session is active.");
       if (room.cohostSocketId)
         throw new Error("A co-host is already connected to this session.");
       room.cohostToken = randomUUID();
@@ -135,6 +136,7 @@ export function createAppServer() {
     });
     listen("room:cohost", ({ code, key }) => {
       const room = getRoom(code);
+      if (room.ended) throw new Error("No session is active.");
       if (!room.cohostToken || room.cohostToken !== key)
         throw new Error("This co-host link is invalid or has been replaced.");
       if (room.cohostSocketId && room.cohostSocketId !== socket.id)

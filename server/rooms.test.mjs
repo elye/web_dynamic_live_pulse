@@ -1814,3 +1814,73 @@ test("a single co-host can control the session and continue after the main host 
     await new Promise((resolve) => io.close(resolve));
   }
 });
+
+test("ending a session gives the co-host its report and revokes the invite link", async () => {
+  const { http, io } = createAppServer();
+  await new Promise((resolve) => http.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${http.address().port}`;
+  const host = connect(url, { transports: ["websocket"], forceNew: true });
+  const cohost = connect(url, { transports: ["websocket"], forceNew: true });
+  const revisitingCohost = connect(url, {
+    transports: ["websocket"],
+    forceNew: true,
+  });
+  const request = (socket, event, payload) =>
+    socket.timeout(3000).emitWithAck(event, payload);
+  let code;
+  try {
+    const created = await request(host, "room:create", {
+      title: "Finished session",
+      questions,
+    });
+    code = created.state.code;
+    const credentials = { code, token: created.token };
+    const invite = await request(host, "room:cohost-link", credentials);
+    const joined = await request(cohost, "room:cohost", {
+      code,
+      key: invite.key,
+    });
+    assert.equal(joined.ok, true);
+    await request(host, "room:control", {
+      ...credentials,
+      action: "start",
+    });
+    const finalReport = new Promise((resolve) => {
+      const onState = (state) => {
+        if (!state.ended) return;
+        cohost.off("room:state", onState);
+        resolve(state);
+      };
+      cohost.on("room:state", onState);
+    });
+    const ended = await request(host, "room:control", {
+      ...credentials,
+      action: "end",
+    });
+    assert.equal(ended.ok, true);
+    assert.equal(ended.state.ended, true);
+    const cohostReport = await finalReport;
+    assert.equal(cohostReport.ended, true);
+    assert.deepEqual(
+      cohostReport.questions.map(({ title }) => title),
+      ended.state.questions.map(({ title }) => title),
+    );
+    assert.equal(rooms.get(code).cohostToken, null);
+
+    const revisited = await request(revisitingCohost, "room:cohost", {
+      code,
+      key: invite.key,
+    });
+    assert.equal(revisited.ok, false);
+    assert.equal(revisited.error, "No session is active.");
+    const anotherInvite = await request(host, "room:cohost-link", credentials);
+    assert.equal(anotherInvite.ok, false);
+    assert.equal(anotherInvite.error, "No session is active.");
+  } finally {
+    host.disconnect();
+    cohost.disconnect();
+    revisitingCohost.disconnect();
+    if (code) rooms.delete(code);
+    await new Promise((resolve) => io.close(resolve));
+  }
+});

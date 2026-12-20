@@ -49,9 +49,6 @@ export function CanvasFooter() {
                 ? "Accepting responses"
                 : "Responses paused"}
           </span>
-          {room.cohostConnected && (
-            <span className="cohost-connected">· Co-host connected</span>
-          )}
         </span>
       ) : (
         <div className="theme-picker">

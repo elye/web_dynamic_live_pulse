@@ -54,6 +54,19 @@
   box-shadow: 0 0 0 3px #dceee2;
 }
 
+.cohost-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #e7f1e8;
+  color: #357454;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .title-row {
   display: flex;
   align-items: center;

@@ -7,7 +7,7 @@ import { Leaderboard } from "../scoring/Leaderboard";
 import { Podium } from "../scoring/Podium";
 
 export function ResultsPage({ room }: { room: Room | null }) {
-  const { busy, connected, restartSession } = useHost();
+  const { busy, connected, restartSession, cohostMode } = useHost();
   return (
     <div className="results-page">
       <div className="page-heading">
@@ -24,7 +24,7 @@ export function ResultsPage({ room }: { room: Room | null }) {
               <Download size={17} />
               Export CSV
             </button>
-            {room.ended && (
+            {room.ended && !cohostMode && (
               <button
                 className="button primary"
                 onClick={() => void restartSession()}

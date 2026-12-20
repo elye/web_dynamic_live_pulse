@@ -27,7 +27,7 @@ export function TopBar() {
       <header className="topbar">
         <Logo />
         <span className="presentation-title">
-          Co-hosting {room?.title || "session"}
+          {room ? `Co-hosting ${room.title}` : "Co-host access"}
         </span>
         <span className={`connection ${connected ? "" : "offline"}`}>
           <span />

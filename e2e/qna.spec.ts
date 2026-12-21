@@ -20,11 +20,29 @@ test("Q&A supports multiple questions and weighted votes without requiring a sub
     .getByRole("button", { name: "More settings", exact: true })
     .click();
   await page.getByLabel("Questions per participant", { exact: true }).fill("2");
+  const showNames = page.getByRole("checkbox", {
+    name: /Show participant names/,
+  });
+  await expect(showNames).not.toBeChecked();
+  await showNames.check();
   await page.getByLabel("Vote weight per question", { exact: true }).fill("3");
   await page
     .getByRole("button", { name: "Save question", exact: true })
     .click();
 
+  await page
+    .getByRole("button", { name: "Edit question", exact: true })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: "More settings", exact: true })
+    .click();
+  await expect(
+    page.getByRole("checkbox", { name: /Show participant names/ }),
+  ).toBeChecked();
+  await page
+    .getByRole("button", { name: "Save question", exact: true })
+    .click();
   await page.getByRole("button", { name: "Present live", exact: true }).click();
   await page
     .getByRole("button", { name: "Invite audience", exact: true })
@@ -71,6 +89,11 @@ test("Q&A supports multiple questions and weighted votes without requiring a sub
       "0 of 2",
     );
 
+    await expect(
+      first.getByText(
+        "Your name will be visible to everyone on your questions.",
+      ),
+    ).toBeVisible();
     const ask = first.getByRole("textbox", {
       name: "Ask a question (optional)",
     });
@@ -100,6 +123,19 @@ test("Q&A supports multiple questions and weighted votes without requiring a sub
       .locator(".qna-entry")
       .filter({ hasText: "Second question?" });
     await expect(secondEntry).toBeVisible();
+    await expect(secondEntry.locator(".qna-entry-author")).toHaveText("Alex");
+    await expect(first.locator(".qna-entry-own")).toHaveCount(2);
+    await expect(
+      first.locator(".qna-entry-own").getByText("Your question"),
+    ).toHaveCount(2);
+    await expect(second.locator(".qna-entry-own")).toHaveCount(0);
+    await expect(page.locator(".qna-entry-own")).toHaveCount(0);
+    await expect(
+      page
+        .locator(".qna-entry")
+        .filter({ hasText: "First question?" })
+        .locator(".qna-entry-author"),
+    ).toHaveText("Alex");
     await expect(
       second.getByRole("textbox", { name: "Ask a question (optional)" }),
     ).toBeVisible();
@@ -113,6 +149,14 @@ test("Q&A supports multiple questions and weighted votes without requiring a sub
     await addVote.click();
     await expect(secondEntry.locator(".qna-upvote-count")).toContainText("3/3");
     await expect(addVote).toBeDisabled();
+    await expect(first.locator(".qna-entry").first()).toContainText(
+      "Second question?",
+    );
+    await expect(first.locator(".qna-entry").first()).toHaveClass(
+      /qna-entry-own/,
+    );
+    await first.reload();
+    await expect(first.locator(".qna-entry-own")).toHaveCount(2);
     await expect(page.locator(".qna-entry")).toHaveCount(2);
     await expect(
       page
@@ -221,6 +265,16 @@ test("Q&A total vote mode caps and shows votes shared across entries", async ({
     const secondEntry = participant
       .locator(".qna-entry")
       .filter({ hasText: "Second question?" });
+    await expect(firstEntry.locator(".qna-entry-author")).toHaveCount(0);
+    await expect(firstEntry).toHaveClass(/qna-entry-own/);
+    await expect(
+      firstEntry.getByText("Your question", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      participant.getByText(
+        "Your name will be visible to everyone on your questions.",
+      ),
+    ).toHaveCount(0);
     const firstAdd = firstEntry.getByRole("button", {
       name: "Add a vote to First question?",
     });

@@ -30,6 +30,7 @@ const env = {
   upvotes: () => 0,
   myUpvotes: () => 0,
   targetName: () => "Someone",
+  participantName: () => "Someone",
 };
 
 test("the registry lists each type once, with its own definition", () => {
@@ -206,6 +207,19 @@ test("Q&A validates per-question and shared total voting limits", () => {
   for (const totalUpvoteLimit of [0, 6, 2.5, "3"])
     assert.throws(() =>
       parseQuestion({ ...base, totalUpvoteLimit }, { newId }),
+    );
+});
+
+test("Q&A submitter name setting round-trips and validates booleans", () => {
+  const base = serializeQuestion(createQuestion("qna", newId));
+  for (const showSubmitterNames of [true, false]) {
+    const raw = { ...base, showSubmitterNames };
+    assert.deepEqual(serializeQuestion(parseQuestion(raw, { newId })), raw);
+  }
+  for (const showSubmitterNames of ["true", 1, null, {}])
+    assert.throws(
+      () => parseQuestion({ ...base, showSubmitterNames }, { newId }),
+      /true or false/,
     );
 });
 

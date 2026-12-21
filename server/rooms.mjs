@@ -755,7 +755,7 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
       recordQuestionAccess(room, memberToken);
 }
 
-function results(room, question, viewerToken) {
+function results(room, question, viewerToken, host) {
   const upvotes = room.upvotes.get(question.id);
   const assignments = room.peerPraiseTargets.get(question.id);
   return aggregateResults(question, room.votes.get(question.id), {
@@ -770,8 +770,12 @@ function results(room, question, viewerToken) {
             upvotes.get(submissionId)?.get(viewerToken) ?? 0,
         }
       : {}),
+    ...(!host && room.participants.has(viewerToken)
+      ? { isViewer: (token) => token === viewerToken }
+      : {}),
     targetName: (token) =>
       room.participants.get(assignments?.get(token))?.name ?? "",
+    participantName: (token) => room.participants.get(token)?.name ?? "",
   });
 }
 
@@ -890,7 +894,7 @@ export function snapshot(room, host = false, token) {
             total + (holdsSeveralSubmissions(question) ? stored.length : 1),
           0,
         ),
-        results: showResults ? results(room, question, token) : [],
+        results: showResults ? results(room, question, token, host) : [],
       };
     }),
   };

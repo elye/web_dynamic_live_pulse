@@ -27,6 +27,21 @@ const QnaSettings: EditorSection = ({ draft, setDraft }) => {
           }
         />
       </label>
+      <label>
+        <span>
+          <b>Show participant names</b>
+          <small>
+            Display each participant’s name on their questions for everyone.
+          </small>
+        </span>
+        <input
+          type="checkbox"
+          checked={draft.showSubmitterNames === true}
+          onChange={(event) =>
+            setDraft({ ...draft, showSubmitterNames: event.target.checked })
+          }
+        />
+      </label>
       <fieldset className="qna-voting-settings">
         <legend>Voting</legend>
         <div

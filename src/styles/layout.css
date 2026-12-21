@@ -394,6 +394,36 @@
   font-size: 12px;
 }
 
+.cohost-copy-toast {
+  box-sizing: border-box;
+  bottom: 48px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 20px;
+  border-radius: 28px;
+  background: #323232;
+  box-shadow: 0 4px 12px #0004;
+  font-size: 14px;
+  pointer-events: none;
+  animation: cohost-toast-visibility 3.5s ease both;
+}
+
+@keyframes cohost-toast-visibility {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cohost-copy-toast {
+    animation: none;
+  }
+}
+
 @media (min-width: 1500px) {
   .sidebar {
     width: 244px;

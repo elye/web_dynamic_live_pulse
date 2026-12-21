@@ -300,6 +300,18 @@
   gap: 5px;
 }
 
+.stage-bottom > .stage-response-count {
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.stage-response-count strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
 .stage-brand {
   font-family: "Manrope", sans-serif;
   font-size: 14px;

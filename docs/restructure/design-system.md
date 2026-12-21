@@ -70,4 +70,4 @@ Focused regression checks live in the existing [editor](../../e2e/editor.spec.ts
 
 Tests produce `test-results/editor-pilot-{390,1440}.png` and `test-results/choice-pilot-{390,1440}.png` for visual review. They are diagnostic screenshots, not golden fixtures. The [plan checkpoint](plan.md#implementation-checkpoints) records baseline and post-change outcomes.
 
-**Acceptance status:** implementation and automated validation are tracked separately from user visual approval. Broader shell/type-family rollout remains gated on pilot acceptance. Real iOS/Android keyboards, Safari, screen readers, complete contrast/zoom audits and server-capacity measurements are not claimed by this pilot.
+**Acceptance status:** the user approved the desktop/mobile pilot and continuation with Phase 3 architecture extraction after the Phase 2 checkpoint. Broader shell/type-family rollout follows the staged plan and still needs its own verification. Real iOS/Android keyboards, Safari, screen readers, complete contrast/zoom audits and server-capacity measurements are not claimed by this pilot.

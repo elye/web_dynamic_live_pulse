@@ -1,5 +1,6 @@
 import { Plus, X } from "lucide-react";
 import { IconButton } from "../../components/IconButton";
+import { OptionRow } from "../../questions/ui/components/OptionRow";
 import { axes } from "../editor/sections/GridAxisEditor";
 import type { AuthorFieldsProps } from "../../questions/ui/author";
 
@@ -85,74 +86,77 @@ export function AuthorOptions({
         )}
       </legend>
       {draft.options.map((option, index) => (
-        <div className="option-editor" key={index}>
-          {multiQuiz ? (
-            <input
-              aria-label={`Option ${index + 1} is correct`}
-              type="checkbox"
-              checked={(draft.corrects ?? []).includes(index)}
-              onChange={(event) =>
-                setCorrects(
-                  event.target.checked
-                    ? [...(draft.corrects ?? []), index]
-                    : (draft.corrects ?? []).filter((item) => item !== index),
-                )
-              }
-            />
-          ) : hasCorrect ? (
-            <input
-              aria-label={`Option ${index + 1} is correct`}
-              type="radio"
-              name="author-correct"
-              checked={draft.correct === index}
-              onChange={() => setDraft({ ...draft, correct: index })}
-            />
-          ) : (
-            <span className={`option-letter color-${index % 4}`}>
-              {String.fromCharCode(65 + index)}
-            </span>
-          )}
-          <input
-            aria-label={`Option ${index + 1}`}
-            required
-            maxLength={100}
-            value={option}
-            onChange={(event) => setOption(section, index, event.target.value)}
-          />
-          <IconButton
-            icon={X}
-            label={`Remove option ${index + 1}`}
-            disabled={draft.options.length <= 2}
-            onClick={() => {
-              const options = draft.options.filter(
-                (_, position) => position !== index,
-              );
-              if (multiQuiz) {
-                const next = (draft.corrects ?? [])
-                  .filter((item) => item !== index)
-                  .map((item) => (item > index ? item - 1 : item));
+        <OptionRow
+          key={index}
+          appearance="legacy"
+          value={option}
+          label={`Option ${index + 1}`}
+          maxLength={100}
+          onValue={(text) => setOption(section, index, text)}
+          prefix={
+            multiQuiz ? (
+              <input
+                aria-label={`Option ${index + 1} is correct`}
+                type="checkbox"
+                checked={(draft.corrects ?? []).includes(index)}
+                onChange={(event) =>
+                  setCorrects(
+                    event.target.checked
+                      ? [...(draft.corrects ?? []), index]
+                      : (draft.corrects ?? []).filter((item) => item !== index),
+                  )
+                }
+              />
+            ) : hasCorrect ? (
+              <input
+                aria-label={`Option ${index + 1} is correct`}
+                type="radio"
+                name="author-correct"
+                checked={draft.correct === index}
+                onChange={() => setDraft({ ...draft, correct: index })}
+              />
+            ) : (
+              <span className={`option-letter color-${index % 4}`}>
+                {String.fromCharCode(65 + index)}
+              </span>
+            )
+          }
+          suffix={
+            <IconButton
+              icon={X}
+              label={`Remove option ${index + 1}`}
+              disabled={draft.options.length <= 2}
+              onClick={() => {
+                const options = draft.options.filter(
+                  (_, position) => position !== index,
+                );
+                if (multiQuiz) {
+                  const next = (draft.corrects ?? [])
+                    .filter((item) => item !== index)
+                    .map((item) => (item > index ? item - 1 : item));
+                  setDraft({
+                    ...draft,
+                    options,
+                    corrects: next,
+                    correct: next.length ? Math.min(...next) : null,
+                  });
+                  return;
+                }
                 setDraft({
                   ...draft,
                   options,
-                  corrects: next,
-                  correct: next.length ? Math.min(...next) : null,
+                  correct: hasCorrect
+                    ? draft.correct === index
+                      ? 0
+                      : draft.correct! > index
+                        ? draft.correct! - 1
+                        : draft.correct
+                    : null,
                 });
-                return;
-              }
-              setDraft({
-                ...draft,
-                options,
-                correct: hasCorrect
-                  ? draft.correct === index
-                    ? 0
-                    : draft.correct! > index
-                      ? draft.correct! - 1
-                      : draft.correct
-                  : null,
-              });
-            }}
-          />
-        </div>
+              }}
+            />
+          }
+        />
       ))}
       {draft.options.length < 6 && (
         <button

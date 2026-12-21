@@ -5,5 +5,5 @@ import { type QuestionInput } from "../../ui/input";
 export const input: QuestionInput = {
   ...choiceBehaviour,
   correctAnswerLabel: "The lie",
-  Input: () => <ChoiceInput twoColumns={false} />,
+  Input: (props) => <ChoiceInput {...props} twoColumns={false} />,
 };

@@ -4,5 +4,5 @@ import { type QuestionInput } from "../../ui/input";
 
 export const input: QuestionInput = {
   ...choiceBehaviour,
-  Input: () => <ChoiceInput />,
+  Input: ChoiceInput,
 };

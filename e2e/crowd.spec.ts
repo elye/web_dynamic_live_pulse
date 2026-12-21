@@ -1,6 +1,110 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/test";
 
+test("shared option rows preserve player limits and correct-answer reindexing", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "New session", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Players write the questions", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", {
+      name: /^Multiple choice quiz Choose the correct answer/,
+    })
+    .click();
+  await page
+    .getByRole("button", { name: "Invite audience", exact: true })
+    .click();
+  const link = await page
+    .getByRole("dialog")
+    .getByLabel("Participant link", { exact: true })
+    .inputValue();
+  await page.getByRole("button", { name: "Close dialog", exact: true }).click();
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const player = await context.newPage();
+  try {
+    await player.goto(`/join?code=${new URL(link).searchParams.get("code")}`);
+    await player.getByLabel("Your name", { exact: true }).fill("Alex");
+    await player
+      .getByRole("button", { name: "Join the room", exact: true })
+      .click();
+    await expect(page.locator(".lobby-count strong")).toHaveText("1");
+    await page
+      .getByRole("button", {
+        name: "Ask players to write questions",
+        exact: true,
+      })
+      .click();
+    const submit = player.getByRole("button", {
+      name: "Submit my question",
+      exact: true,
+    });
+    await expect(submit).toBeDisabled();
+    await player
+      .getByRole("textbox", { name: /Your question/ })
+      .fill("Which choices fit?");
+    await player
+      .getByRole("checkbox", { name: /Allow multiple answers/ })
+      .check();
+    await player
+      .getByRole("textbox", { name: "Option 1", exact: true })
+      .fill("First");
+    await player
+      .getByRole("textbox", { name: "Option 2", exact: true })
+      .fill("Remove this");
+    await player
+      .getByRole("button", { name: "Add option", exact: true })
+      .click();
+    await expect(submit).toBeDisabled();
+    const third = player.getByRole("textbox", {
+      name: "Option 3",
+      exact: true,
+    });
+    await expect(third).toHaveAttribute("maxlength", "100");
+    await third.fill("Last");
+    await player
+      .getByRole("checkbox", { name: "Option 3 is correct", exact: true })
+      .check();
+    await player
+      .getByRole("button", { name: "Remove option 2", exact: true })
+      .click();
+    await expect(
+      player.getByRole("textbox", { name: "Option 2", exact: true }),
+    ).toHaveValue("Last");
+    await expect(
+      player.getByRole("checkbox", {
+        name: "Option 2 is correct",
+        exact: true,
+      }),
+    ).toBeChecked();
+    await expect(
+      player.getByRole("button", { name: "Remove option 1", exact: true }),
+    ).toBeDisabled();
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(player.getByText(/Your question is in/)).toBeVisible();
+    await player.reload();
+    await expect(
+      player.getByRole("textbox", { name: "Option 2", exact: true }),
+    ).toHaveValue("Last");
+    await expect(
+      player.getByRole("checkbox", {
+        name: "Option 2 is correct",
+        exact: true,
+      }),
+    ).toBeChecked();
+  } finally {
+    await context.close();
+  }
+});
+
 function silentWav() {
   const rate = 8000;
   const data = Buffer.alloc(rate * 2);

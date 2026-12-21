@@ -1,6 +1,6 @@
 import { Plus, X } from "lucide-react";
 import { IconButton } from "../../../components/IconButton";
-import { Input } from "../../../components/ui/Controls";
+import { OptionRow } from "../../../questions/ui/components/OptionRow";
 import { Button } from "../../../components/ui/Button";
 import { canCompete } from "../../../model";
 import { definitionOf } from "../../../questions";
@@ -82,61 +82,63 @@ export function OptionsEditor({
         )}
       </legend>
       {draft.options.map((option, index) => (
-        <div className="option-editor" key={index}>
-          {multiQuiz ? (
-            <label className="ui-option-control">
-              <input
-                aria-label={`Option ${index + 1} is correct`}
-                type="checkbox"
-                checked={draftCorrects.includes(index)}
-                onChange={(event) =>
-                  setDraftCorrects(
-                    event.target.checked
-                      ? [...draftCorrects, index]
-                      : draftCorrects.filter((item) => item !== index),
-                  )
-                }
+        <OptionRow
+          key={index}
+          value={option}
+          label={`Option ${index + 1}`}
+          maxLength={rule.maxLength}
+          placeholder={placeholder?.(draft.correct === index)}
+          onValue={(text) =>
+            setDraft({
+              ...draft,
+              options: draft.options.map((value, position) =>
+                position === index ? text : value,
+              ),
+            })
+          }
+          prefix={
+            multiQuiz ? (
+              <label className="ui-option-control">
+                <input
+                  aria-label={`Option ${index + 1} is correct`}
+                  type="checkbox"
+                  checked={draftCorrects.includes(index)}
+                  onChange={(event) =>
+                    setDraftCorrects(
+                      event.target.checked
+                        ? [...draftCorrects, index]
+                        : draftCorrects.filter((item) => item !== index),
+                    )
+                  }
+                />
+              </label>
+            ) : hasCorrectAnswer ? (
+              <label className="ui-option-control">
+                <input
+                  aria-label={`Option ${index + 1} is ${correctLabel}`}
+                  type="radio"
+                  name="correct"
+                  checked={draft.correct === index}
+                  onChange={() => setDraft({ ...draft, correct: index })}
+                />
+              </label>
+            ) : (
+              <span className={`option-letter color-${index % 4}`}>
+                {String.fromCharCode(65 + index)}
+              </span>
+            )
+          }
+          suffix={
+            resizable && (
+              <IconButton
+                icon={X}
+                label={`Remove option ${index + 1}`}
+                disabled={draft.options.length <= rule.min}
+                onClick={() => removeOption(index)}
               />
-            </label>
-          ) : hasCorrectAnswer ? (
-            <label className="ui-option-control">
-              <input
-                aria-label={`Option ${index + 1} is ${correctLabel}`}
-                type="radio"
-                name="correct"
-                checked={draft.correct === index}
-                onChange={() => setDraft({ ...draft, correct: index })}
-              />
-            </label>
-          ) : (
-            <span className={`option-letter color-${index % 4}`}>
-              {String.fromCharCode(65 + index)}
-            </span>
-          )}
-          <Input
-            aria-label={`Option ${index + 1}`}
-            required
-            maxLength={rule.maxLength}
-            placeholder={placeholder?.(draft.correct === index)}
-            value={option}
-            onChange={(event) =>
-              setDraft({
-                ...draft,
-                options: draft.options.map((text, position) =>
-                  position === index ? event.target.value : text,
-                ),
-              })
-            }
-          />
-          {resizable && (
-            <IconButton
-              icon={X}
-              label={`Remove option ${index + 1}`}
-              disabled={draft.options.length <= rule.min}
-              onClick={() => removeOption(index)}
-            />
-          )}
-        </div>
+            )
+          }
+        />
       ))}
       {resizable && draft.options.length < rule.max && (
         <Button

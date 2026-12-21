@@ -469,7 +469,18 @@ Unchecked tasks remain **future work**. `[Source:]` identifies the existing beha
 - Full `npm run test:e2e`: **70 passed, the same one pre-existing crowd selector failure**. No new failure. Subsequent dialog-body/scroll refinement: all **16** focused editor/layout/required/slider cases passed.
 - Final `npm run build` (including `tsc -b`) passed; lint passed with the same five warnings, no new warning.
 - Inspected 390px/1440px editor and participant screenshots, including maximum-length question/choice text and selection/keyboard focus. Checked core token contrast on white: ordinary text 11.65:1, secondary text 6.08:1, control borders 3.32:1, primary action 8.77:1 and focus outline 6.81:1. This is not a complete screen-wide accessibility audit.
-- T003–T006 are implemented. T007's code and automated checks are complete, but its **user visual acceptance remains pending**. Phases 3–8 remain unimplemented; legacy shells, thumbnails and projection deliberately retain their prior styling.
+- T003–T007 are complete. The user **approved the desktop/mobile pilot and continuation with Phase 3 architecture extraction** after the Phase 2 checkpoint. Legacy shells, thumbnails and projection deliberately retain their prior styling until their planned stages.
+
+**Phase 3 — stable model, transport and question UI boundaries.** T008–T013 are complete; this is a structural checkpoint, not the broader UI rollout.
+
+- Extracted session/room DTOs, templates, JSON backup and CSV serialization into `src/sessions/`; browser storage/download effects now live in `src/services/storage/`. `src/model.ts` remains compatible. Existing storage keys, valid-empty-library behavior and the host's persistence owner are unchanged.
+- Extracted typed command/ack mappings, the singleton socket, listener cleanup and role recovery into `src/services/live/`, with `src/live.ts` as a compatibility facade. All 13 commands, five notifications, 6000ms timeout, credential precedence and no-retry behavior remain unchanged.
+- Added optional participant input bindings, a context-free choice renderer and a shared option row for host/player authoring. The controller still owns raw drafts and question-ID/reset-round identity; caller-specific option limits, correctness and reindexing remain with callers. Other type inputs intentionally retain their context bridge. Registries, definitions and scaffold templates need no changes.
+- `npm test`: **194 passed**, zero failures/skips (24 new session/transport cases). Golden fixture unchanged.
+- Focused integrated browser run: **18 passed**. Includes new player-authoring correctness/reindex/reload coverage and desktop/mobile choice reset-round checks, plus import/export, required questions and bulk deletion.
+- Full `npm run test:e2e`: **71 passed, the same one pre-existing failure**, exit 1. The named baseline exception is `player-made sessions keep shared host media through authoring and play`, whose `/Multiple choice/` selector is unchanged (now line 154 after adding the new test). No new failures. The full suite is not claimed green.
+- `npm run build` (including `tsc -b`) passed; lint passed with the same five baseline warnings. Test-owned servers were used; no deployment, package upgrade, storage migration or wire-format change.
+- Phases 4–8 remain future work: host workspace, broader question-family styling, presentation, measured rendering improvements and final acceptance. This stage improves code boundaries, not multi-server capacity.
 
 ### Phase 1 — Freeze the baseline and compatibility ledger
 
@@ -498,7 +509,7 @@ Unchecked tasks remain **future work**. `[Source:]` identifies the existing beha
 
 **P2.3 — Approve one representative pilot before broad adoption.**
 
-- [ ] T007 [Plan:2.3] Apply primitives to one existing edit-question dialog and one participant choice input; compare at 390px and 1440px with longest valid labels, error/disabled/selected states and keyboard focus. Record approved examples in `docs/restructure/design-system.md`; add only focused layout/accessibility regression cases to existing E2E files. [Source: src/features/editor/QuestionEditor.tsx] [Source: src/features/participant/question/inputs/ChoiceInput.tsx] [Source: e2e/editor.spec.ts] [Source: e2e/layout.spec.ts]
+- [x] T007 [Plan:2.3] Apply primitives to one existing edit-question dialog and one participant choice input; compare at 390px and 1440px with longest valid labels, error/disabled/selected states and keyboard focus. Record approved examples in `docs/restructure/design-system.md`; add only focused layout/accessibility regression cases to existing E2E files. [Source: src/features/editor/QuestionEditor.tsx] [Source: src/features/participant/question/inputs/ChoiceInput.tsx] [Source: e2e/editor.spec.ts] [Source: e2e/layout.spec.ts]
 
 **Exit gate:** visual pilot accepted, ordinary inputs readable, controls reachable by keyboard/touch, no form-semantic change. Do not expand a rejected pilot across the whole app.
 
@@ -508,18 +519,18 @@ Unchecked tasks remain **future work**. `[Source:]` identifies the existing beha
 
 **P3.1 — Separate pure session data from browser persistence/effects.**
 
-- [ ] T008 [Plan:3.1] Extract session DTOs/templates/backup codecs into `src/sessions/types.ts`, `templates.ts` and `backup.ts`, retaining `src/model.ts` exports. Preserve omitted/default fields and canonical import identities. [Source: src/model.ts] [Source: src/aiPrompt.ts]
-- [ ] T009 [Plan:3.1] Move browser reads/writes/download effects to `src/services/storage/`; keep exact keys, empty-list/malformed-data distinction, hosted-room credentials and existing backup error messages. Leave one persistence owner. [Source: src/model.ts] [Source: src/features/host/useHostController.ts]
+- [x] T008 [Plan:3.1] Extract session DTOs/templates/backup codecs into `src/sessions/types.ts`, `templates.ts` and `backup.ts`, retaining `src/model.ts` exports. Preserve omitted/default fields and canonical import identities. [Source: src/model.ts] [Source: src/aiPrompt.ts]
+- [x] T009 [Plan:3.1] Move browser reads/writes/download effects to `src/services/storage/`; keep exact keys, empty-list/malformed-data distinction, hosted-room credentials and existing backup error messages. Leave one persistence owner. [Source: src/model.ts] [Source: src/features/host/useHostController.ts]
 
 **P3.2 — Type the existing live boundary; do not redesign the protocol.**
 
-- [ ] T010 [Plan:3.2] Add event-specific command/ack types in `src/services/live/` and adapt `src/live.ts` as a compatibility facade; derive each payload and omission from actual handlers, retaining all events and the 6000ms timeout. [Source: src/live.ts] [Source: server/index.mjs]
-- [ ] T011 [Plan:3.2] Isolate role recovery/subscription cleanup behind `src/services/live/` hooks while retaining one socket instance; verify co-host keys, participant recovery, reset/deleted/expired notifications and no auto-retry on unknown mutation outcome. [Source: src/live.ts] [Source: src/features/participant/useParticipantController.ts]
+- [x] T010 [Plan:3.2] Add event-specific command/ack types in `src/services/live/` and adapt `src/live.ts` as a compatibility facade; derive each payload and omission from actual handlers, retaining all events and the 6000ms timeout. [Source: src/live.ts] [Source: server/index.mjs]
+- [x] T011 [Plan:3.2] Isolate role recovery/subscription cleanup behind `src/services/live/` hooks while retaining one socket instance; verify co-host keys, participant recovery, reset/deleted/expired notifications and no auto-retry on unknown mutation outcome. [Source: src/live.ts] [Source: src/features/participant/useParticipantController.ts]
 
 **P3.3 — Decouple visual type seams from feature contexts incrementally.**
 
-- [ ] T012 [Plan:3.3] Introduce additive controlled role bindings under `src/questions/ui/bindings/` and optional input props in `src/questions/ui/input.ts`; bridge existing callers first. Preserve `Screen`, `Input`, `resolve`, `isReady`, `remember` and ID/reset-round draft ownership. [Source: src/questions/ui/input.ts] [Source: src/features/participant/question/AnswerForm.tsx] [Source: src/features/participant/useParticipantController.ts]
-- [ ] T013 [Plan:3.3] Extract reusable visual family components under `src/questions/ui/components/` through existing registry consumers; keep type logic and label/field validation in their current definitions. Align scaffold templates only if the additive UI contract requires it, keeping six files and automatic registration intact. [Source: src/features/editor/sections/OptionsEditor.tsx] [Source: src/features/crowd/authorFields.tsx] [Source: scripts/question-templates/]
+- [x] T012 [Plan:3.3] Introduce additive controlled role bindings under `src/questions/ui/bindings/` and optional input props in `src/questions/ui/input.ts`; bridge existing callers first. Preserve `Screen`, `Input`, `resolve`, `isReady`, `remember` and ID/reset-round draft ownership. [Source: src/questions/ui/input.ts] [Source: src/features/participant/question/AnswerForm.tsx] [Source: src/features/participant/useParticipantController.ts]
+- [x] T013 [Plan:3.3] Extract reusable visual family components under `src/questions/ui/components/` through existing registry consumers; keep type logic and label/field validation in their current definitions. Align scaffold templates only if the additive UI contract requires it, keeping six files and automatic registration intact. [Source: src/features/editor/sections/OptionsEditor.tsx] [Source: src/features/crowd/authorFields.tsx] [Source: scripts/question-templates/]
 
 **Exit gate:** imports/exports, backup round-trips, Node-side question imports and existing live contracts pass unchanged; no extra socket listener or storage writer.
 

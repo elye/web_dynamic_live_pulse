@@ -107,6 +107,16 @@ for (const width of [390, 1440]) {
         height: 844,
       });
       await expect(choices.nth(1)).toHaveAttribute("aria-pressed", "true");
+      await page
+        .getByRole("button", { name: "Reset question", exact: true })
+        .click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Reset question", exact: true })
+        .click();
+      await expect(choices.nth(1)).toHaveAttribute("aria-pressed", "false");
+      await expect(submit).toBeDisabled();
+      await choices.nth(1).click();
       await submit.click();
       await expect(submit).toHaveCount(0);
     } finally {

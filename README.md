@@ -332,10 +332,10 @@ Conventions:
 - `Host` and `Participant` each build one controller hook (state, derived values, actions) and share it through context. Screens and sections read what they need with `useHost()` or `useParticipant()`.
 - Dependencies point downward: `features/*` may import `components/`, `constants/`, `hooks/` and `model.ts`. Those shared folders never import from `features/`. Features import each other only for shared visuals such as `results/` and `lobby/`.
 - Files that export components export only components. Keep constants and helpers in separate `.ts` files so fast refresh keeps working.
-- Stylesheets are plain global CSS. Class names are unique across files, so a rule lives in the file of the feature that owns the component. `styles/index.css` imports them in a fixed order. Later files win ties with equal specificity, and `motion.css` must stay last.
+- Stylesheets are plain global CSS. Feature rules live with their owning surface; shared tokens and opt-in `ui-*` primitives live in `styles/tokens.css` and `styles/ui/`. `styles/index.css` fixes the cascade: tokens, existing feature styles, motion, dark slides, then scoped UI primitives/adapters. Later files win ties with equal specificity. New UI styles must preserve reduced-motion behavior and must not restyle audience projection accidentally.
 - E2E specs import `test` and `expect` from `e2e/helpers/test.ts`. That `test` installs the cloud canvas probe on every page. Host specs call `gotoStudio(page)` from `e2e/helpers/studio.ts`, because the app opens on **My sessions** rather than inside a session.
 
-The proposed next-stage ownership and responsive UI changes are documented in the [architecture and UI restructure plan](docs/restructure/plan.md). This is a plan, not a description of changes already implemented; it preserves the question architecture below.
+The [architecture and UI restructure plan](docs/restructure/plan.md) tracks the staged work and validation. The first [shared UI foundation and pilot](docs/restructure/design-system.md) improves the Edit question dialog and participant choice controls; the broader shell/controller restructure remains planned. All stages preserve the question architecture below.
 
 ## Question Architecture
 

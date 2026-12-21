@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap");
 
 /* Order matters: later files override earlier ones with equal specificity. */
+@import "./tokens.css";
 @import "./base.css";
 @import "./layout.css";
 @import "./buttons.css";
@@ -21,3 +22,6 @@
 @import "./match.css";
 @import "./motion.css";
 @import "./dark.css";
+/* Opt-in application surfaces; keep projection and legacy cascade unchanged. */
+@import "./ui/controls.css";
+@import "./ui/pilot.css";

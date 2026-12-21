@@ -54,6 +54,14 @@ test("scored questions can stay required in every reveal mode", async ({
   await expect(
     prompt.getByRole("button", { name: "No", exact: true }),
   ).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(
+    prompt.getByRole("button", { name: "Yes", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    prompt.getByRole("button", { name: "No", exact: true }),
+  ).toBeFocused();
   const dialogHeightWithPrompt = await editorDialog.evaluate(
     (dialog) => dialog.getBoundingClientRect().height,
   );

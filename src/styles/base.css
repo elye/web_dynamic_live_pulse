@@ -10,13 +10,6 @@
   -moz-osx-font-smoothing: grayscale;
   font-weight: 400;
   font-size: 14px;
-  --ink: #213e34;
-  --muted: #829088;
-  --line: #e6ebe7;
-  --green: #245344;
-  --mint: #d8f1df;
-  --coral: #f48371;
-  --paper: #fff;
   letter-spacing: 0;
   color-scheme: light;
 }

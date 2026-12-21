@@ -1,0 +1,199 @@
+/* Opt-in primitives; no selectors here change an unmigrated surface. */
+.ui-surface {
+  color: var(--ui-ink);
+  font-size: var(--ui-text);
+  line-height: var(--ui-line-height);
+  color-scheme: light;
+}
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  min-height: var(--ui-target);
+  min-width: var(--ui-target);
+  padding: 10px var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font-size: var(--ui-label);
+  font-weight: 650;
+  line-height: var(--ui-line-height);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ui-button--primary {
+  background: var(--ui-accent);
+  color: #fff;
+  border-color: var(--ui-accent);
+}
+
+.ui-button--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ui-accent);
+}
+
+.ui-button:hover:not(:disabled) {
+  background: var(--ui-subtle);
+  border-color: var(--ui-accent);
+}
+
+.ui-button--primary:hover:not(:disabled) {
+  color: #fff;
+  background: var(--ui-accent-hover);
+}
+
+.ui-button:disabled {
+  opacity: 1;
+  color: #637168;
+  background: #edf0ed;
+  border-color: #d2dad4;
+}
+
+.ui-icon-button.icon-button {
+  width: var(--ui-target);
+  height: var(--ui-target);
+  padding: 0;
+  color: var(--ui-muted);
+}
+
+.ui-control {
+  display: block;
+  width: 100%;
+  min-height: var(--ui-target);
+  padding: 10px var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+  font-size: var(--ui-text);
+  line-height: var(--ui-line-height);
+}
+
+.ui-control:disabled {
+  background: var(--ui-subtle);
+  color: var(--ui-muted);
+}
+
+.ui-control[aria-invalid="true"] {
+  border-color: var(--ui-danger);
+}
+
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.ui-field > label {
+  font-size: var(--ui-label);
+  font-weight: 650;
+  color: var(--ui-ink);
+}
+
+.ui-field-description,
+.ui-field-error {
+  font-size: var(--ui-caption);
+  line-height: var(--ui-line-height);
+  color: var(--ui-muted);
+}
+
+.ui-field-error {
+  color: var(--ui-danger);
+}
+
+.ui-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  min-height: var(--ui-target);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  font-size: var(--ui-label);
+  cursor: pointer;
+}
+
+.ui-toggle > input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--ui-accent);
+}
+
+.ui-toggle > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.ui-toggle small {
+  color: var(--ui-muted);
+  font-size: var(--ui-caption);
+  line-height: var(--ui-line-height);
+}
+
+.ui-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding-top: var(--ui-space-4);
+  border-top: 1px solid var(--line);
+}
+
+.ui-notice,
+.ui-empty-state {
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  font-size: var(--ui-text);
+  line-height: var(--ui-line-height);
+  color: var(--ui-ink);
+  background: var(--ui-subtle);
+  overflow-wrap: anywhere;
+}
+
+.ui-notice--error {
+  color: var(--ui-danger);
+  border-color: var(--ui-danger);
+}
+
+.ui-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-3);
+  text-align: center;
+}
+
+.ui-empty-state h3 {
+  font-size: 20px;
+}
+
+.ui-button:focus-visible,
+.ui-control:focus-visible,
+.ui-toggle > input:focus-visible,
+.ui-surface :is(button, input, textarea, select, a):focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button,
+  .ui-surface button {
+    transition: none;
+  }
+  .ui-button:not(:disabled):active,
+  .ui-surface button:not(:disabled):active {
+    transform: none;
+  }
+}

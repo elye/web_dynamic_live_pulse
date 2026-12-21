@@ -10,7 +10,7 @@ export function ChoiceInput({ twoColumns = true }: { twoColumns?: boolean }) {
   const selectedOptions = pickedOptions(currentAnswer);
   return (
     <div
-      className={`answer-options ${twoColumns && question.options.length >= 4 ? "two-col" : ""}`}
+      className={`answer-options ui-choice-options ui-surface ${twoColumns && question.options.length >= 4 ? "two-col" : ""}`}
     >
       {isMultiple && (
         <small className="multi-hint">Select all that apply</small>
@@ -40,7 +40,11 @@ export function ChoiceInput({ twoColumns = true }: { twoColumns?: boolean }) {
               {String.fromCharCode(65 + index)}
             </span>
             <span>{option}</span>
-            {chosen && <Check size={20} />}
+            <Check
+              size={20}
+              aria-hidden="true"
+              style={{ visibility: chosen ? "visible" : "hidden" }}
+            />
           </button>
         );
       })}

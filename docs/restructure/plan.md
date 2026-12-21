@@ -2,7 +2,7 @@
 
 **Date:** 21 December 2026  
 **Baseline inspected:** `b577643`  
-**Status:** Implementation approved in local, verified commits. Phase 1 baseline recorded; Phase 2 pilot is next.
+**Status:** Phase 1 baseline committed. Phase 2 foundations and pilot implemented and verified against the baseline; visual acceptance is pending before broader adoption.
 
 ## 1. Recommendation and scope
 
@@ -462,6 +462,15 @@ Unchecked tasks remain **future work**. `[Source:]` identifies the existing beha
 - An earlier run was interrupted by the workspace restart; a resumed run lost its reused server (connection refused). Neither is accepted as product evidence; the fresh-server result above is authoritative.
 - Chromium automation is not a real-device Safari or assistive-technology audit. Server capacity/load claims remain out of scope.
 
+**Phase 2 — shared foundations and pilot.** See [implemented conventions](design-system.md). Added domain-free controls and tokens without globally resizing the app; migrated the editor shell/fields, participant choices and shared Send response action. Registry behavior, numeric transient input, state ownership and existing terminology remain unchanged. Native dialog cleanup now restores opener focus. Header/actions remain outside the editor's scroll region.
+
+- Five new browser regressions first exposed undersized controls/readability, then passed. Existing required-confirmation coverage now also checks keyboard focus cycling.
+- `npm test`: 170 passed, zero failures/skips; golden fixture unchanged.
+- Full `npm run test:e2e`: **70 passed, the same one pre-existing crowd selector failure**. No new failure. Subsequent dialog-body/scroll refinement: all **16** focused editor/layout/required/slider cases passed.
+- Final `npm run build` (including `tsc -b`) passed; lint passed with the same five warnings, no new warning.
+- Inspected 390px/1440px editor and participant screenshots, including maximum-length question/choice text and selection/keyboard focus. Checked core token contrast on white: ordinary text 11.65:1, secondary text 6.08:1, control borders 3.32:1, primary action 8.77:1 and focus outline 6.81:1. This is not a complete screen-wide accessibility audit.
+- T003–T006 are implemented. T007's code and automated checks are complete, but its **user visual acceptance remains pending**. Phases 3–8 remain unimplemented; legacy shells, thumbnails and projection deliberately retain their prior styling.
+
 ### Phase 1 — Freeze the baseline and compatibility ledger
 
 **Depends on:** implementation approval. **Requirements:** REQ-001, REQ-009, REQ-010. **Inputs:** sections 2, 6 and 7; current question definitions, actual server handlers, supplied bulk-deletion expectations.
@@ -479,13 +488,13 @@ Unchecked tasks remain **future work**. `[Source:]` identifies the existing beha
 
 **P2.1 — Establish semantic tokens and ownership without a global visual jump.**
 
-- [ ] T003 [Plan:2.1] Introduce `src/styles/tokens.css` and explicit surface scopes through `src/styles/index.css`; first map existing values, then apply the approved readable scale to migrated primitives only. [Source: src/styles/base.css] [Source: src/styles/index.css] [Source: src/styles/dark.css]
-- [ ] T004 [Plan:2.1] Define shared spacing, typography, focus, touch-target and overlay conventions in `docs/restructure/design-system.md`; document thumbnail/projection exceptions and font-loading behavior. [Source: src/styles/buttons.css] [Source: src/styles/participant.css]
+- [x] T003 [Plan:2.1] Introduce `src/styles/tokens.css` and explicit surface scopes through `src/styles/index.css`; first map existing values, then apply the approved readable scale to migrated primitives only. [Source: src/styles/base.css] [Source: src/styles/index.css] [Source: src/styles/dark.css]
+- [x] T004 [Plan:2.1] Define shared spacing, typography, focus, touch-target and overlay conventions in `docs/restructure/design-system.md`; document thumbnail/projection exceptions and font-loading behavior. [Source: src/styles/buttons.css] [Source: src/styles/participant.css]
 
 **P2.2 — Build composable controls around existing native semantics.**
 
-- [ ] T005 [Plan:2.2] Add `src/components/ui/Button.tsx`, `Field.tsx`, controlled text/select/toggle primitives and adapt existing `IconButton.tsx`/`NumberInput.tsx` with compatibility exports; create scoped styles under `src/styles/ui/`. Preserve form submission and numeric transient-input behavior. [Source: src/components/IconButton.tsx] [Source: src/components/NumberInput.tsx] [Source: src/styles/buttons.css]
-- [ ] T006 [Plan:2.2] Evolve `src/components/Modal.tsx` into shared dialog compositions and unify Notice/EmptyState/ActionBar; preserve native focus behavior, Cancel/Escape, nested confirmation and error announcements. [Source: src/components/Modal.tsx] [Source: src/components/Prompt.tsx] [Source: src/components/Toast.tsx]
+- [x] T005 [Plan:2.2] Add `src/components/ui/Button.tsx`, `Field.tsx`, controlled text/select/toggle primitives and adapt existing `IconButton.tsx`/`NumberInput.tsx` with compatibility exports; create scoped styles under `src/styles/ui/`. Preserve form submission and numeric transient-input behavior. [Source: src/components/IconButton.tsx] [Source: src/components/NumberInput.tsx] [Source: src/styles/buttons.css]
+- [x] T006 [Plan:2.2] Evolve `src/components/Modal.tsx` into shared dialog compositions and unify Notice/EmptyState/ActionBar; preserve native focus behavior, Cancel/Escape, nested confirmation and error announcements. [Source: src/components/Modal.tsx] [Source: src/components/Prompt.tsx] [Source: src/components/Toast.tsx]
 
 **P2.3 — Approve one representative pilot before broad adoption.**
 

@@ -1,5 +1,134 @@
 import { expect, test } from "./helpers/test";
 import { gotoStudio, openStudio } from "./helpers/studio";
+import { noOverflow } from "./helpers/layout";
+
+for (const width of [390, 1440]) {
+  test(`editor pilot keeps readable controls and draft through resize at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoStudio(page);
+    const edit = page.getByRole("button", {
+      name: "Edit question",
+      exact: true,
+    });
+    await edit.click();
+    const dialog = page.getByRole("dialog", { name: "Edit question" });
+    const type = dialog.getByLabel("Question type");
+    await type.selectOption("poll");
+    const title = dialog.getByRole("textbox", {
+      name: "Your question",
+      exact: true,
+    });
+    const longTitle = "A longer question about our team's priorities. "
+      .repeat(5)
+      .slice(0, 200);
+    await title.fill(longTitle);
+    const option = dialog.getByRole("textbox", {
+      name: "Option 1",
+      exact: true,
+    });
+    await option.fill("");
+    const save = dialog.getByRole("button", {
+      name: "Save question",
+      exact: true,
+    });
+    await expect(save).toBeDisabled();
+    await option.fill(
+      "A detailed option for everyone to consider carefully. "
+        .repeat(2)
+        .slice(0, 100),
+    );
+    await expect(save).toBeEnabled();
+    for (const control of [
+      type,
+      option,
+      save,
+      dialog.getByRole("button", { name: "Close dialog" }),
+      dialog.getByRole("button", { name: "More settings" }),
+    ]) {
+      const box = await control.boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+    }
+    expect(
+      await title.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+    ).toBeGreaterThanOrEqual(16);
+    await noOverflow(page);
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await page.screenshot({
+      path: `test-results/editor-pilot-${width}.png`,
+      fullPage: true,
+      animations: "disabled",
+    });
+    await page.setViewportSize({
+      width: width === 390 ? 1440 : 390,
+      height: 844,
+    });
+    await expect(title).toHaveValue(longTitle);
+    await save.click();
+    await edit.click();
+    await expect(title).toHaveValue(longTitle);
+    await title.fill("Unsaved draft");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(edit).toBeFocused();
+    await edit.click();
+    await expect(title).toHaveValue(longTitle);
+    await page.keyboard.press("Escape");
+  });
+}
+
+test("editor numeric pilot preserves transient text and native validation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoStudio(page);
+  await page
+    .getByRole("button", { name: "Edit question", exact: true })
+    .click();
+  await page.getByLabel("Question type").selectOption("slider");
+  const minimum = page.getByRole("spinbutton", {
+    name: "Minimum",
+    exact: true,
+  });
+  await minimum.fill("01");
+  await expect(minimum).toHaveValue("01");
+  await minimum.fill("");
+  await expect(minimum).toHaveValue("");
+  await page
+    .getByRole("button", { name: "Save question", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Edit question" }),
+  ).toBeVisible();
+  await expect(minimum).toBeFocused();
+  await minimum.fill("-2");
+  const maximum = page.getByRole("spinbutton", {
+    name: "Maximum",
+    exact: true,
+  });
+  await maximum.fill("-3");
+  await expect(
+    page.getByRole("button", { name: "Save question", exact: true }),
+  ).toBeDisabled();
+  await expect(page.getByRole("alert")).toContainText(
+    "Use a valid slider range",
+  );
+  expect(
+    await minimum.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  ).toBeGreaterThanOrEqual(16);
+  await maximum.fill("10");
+  await page
+    .getByRole("button", { name: "Save question", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Edit question", exact: true })
+    .click();
+  await expect(minimum).toHaveValue("-2");
+});
 
 test("edit, duplicate, reorder, delete, and save a question on a LAN-compatible host", async ({
   page,

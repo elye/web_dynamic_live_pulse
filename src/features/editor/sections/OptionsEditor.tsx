@@ -1,5 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { IconButton } from "../../../components/IconButton";
+import { Input } from "../../../components/ui/Controls";
+import { Button } from "../../../components/ui/Button";
 import { canCompete } from "../../../model";
 import { definitionOf } from "../../../questions";
 import type {
@@ -82,32 +84,36 @@ export function OptionsEditor({
       {draft.options.map((option, index) => (
         <div className="option-editor" key={index}>
           {multiQuiz ? (
-            <input
-              aria-label={`Option ${index + 1} is correct`}
-              type="checkbox"
-              checked={draftCorrects.includes(index)}
-              onChange={(event) =>
-                setDraftCorrects(
-                  event.target.checked
-                    ? [...draftCorrects, index]
-                    : draftCorrects.filter((item) => item !== index),
-                )
-              }
-            />
+            <label className="ui-option-control">
+              <input
+                aria-label={`Option ${index + 1} is correct`}
+                type="checkbox"
+                checked={draftCorrects.includes(index)}
+                onChange={(event) =>
+                  setDraftCorrects(
+                    event.target.checked
+                      ? [...draftCorrects, index]
+                      : draftCorrects.filter((item) => item !== index),
+                  )
+                }
+              />
+            </label>
           ) : hasCorrectAnswer ? (
-            <input
-              aria-label={`Option ${index + 1} is ${correctLabel}`}
-              type="radio"
-              name="correct"
-              checked={draft.correct === index}
-              onChange={() => setDraft({ ...draft, correct: index })}
-            />
+            <label className="ui-option-control">
+              <input
+                aria-label={`Option ${index + 1} is ${correctLabel}`}
+                type="radio"
+                name="correct"
+                checked={draft.correct === index}
+                onChange={() => setDraft({ ...draft, correct: index })}
+              />
+            </label>
           ) : (
             <span className={`option-letter color-${index % 4}`}>
               {String.fromCharCode(65 + index)}
             </span>
           )}
-          <input
+          <Input
             aria-label={`Option ${index + 1}`}
             required
             maxLength={rule.maxLength}
@@ -133,16 +139,15 @@ export function OptionsEditor({
         </div>
       ))}
       {resizable && draft.options.length < rule.max && (
-        <button
-          type="button"
-          className="text-button"
+        <Button
+          variant="ghost"
           onClick={() =>
             setDraft({ ...draft, options: [...draft.options, ""] })
           }
         >
           <Plus size={16} />
           Add option
-        </button>
+        </Button>
       )}
     </fieldset>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useState, type InputHTMLAttributes } from "react";
+import { Input } from "./ui/Controls";
 
 /**
  * A number field that keeps what the user typed (empty, "-", "01") while only
@@ -7,10 +8,12 @@ import { useEffect, useState, type InputHTMLAttributes } from "react";
 export function NumberInput({
   value,
   onValue,
+  appearance = "legacy",
   ...props
 }: {
   value: number;
   onValue: (value: number) => void;
+  appearance?: "standard" | "legacy";
 } & Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "value" | "onChange" | "type"
@@ -20,8 +23,9 @@ export function NumberInput({
     setText((current) => (Number(current) === value ? current : String(value)));
   }, [value]);
   return (
-    <input
+    <Input
       {...props}
+      appearance={appearance}
       type="number"
       value={text}
       onChange={(event) => {

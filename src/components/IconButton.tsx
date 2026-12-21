@@ -6,17 +6,19 @@ export function IconButton({
   onClick,
   disabled = false,
   className = "",
+  appearance = "legacy",
 }: {
   icon: LucideIcon;
   label: string;
   onClick: () => void;
   disabled?: boolean;
   className?: string;
+  appearance?: "standard" | "legacy";
 }) {
   return (
     <button
       type="button"
-      className={`icon-button ${className}`}
+      className={`icon-button ${appearance === "standard" ? "ui-button ui-button--ghost ui-icon-button" : ""} ${className}`}
       aria-label={label}
       title={label}
       onClick={onClick}

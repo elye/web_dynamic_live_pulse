@@ -394,8 +394,9 @@
   font-size: 12px;
 }
 
-.cohost-copy-toast {
+.transient-toast {
   box-sizing: border-box;
+  z-index: 1000;
   bottom: 48px;
   max-width: calc(100vw - 32px);
   padding: 14px 20px;
@@ -404,10 +405,10 @@
   box-shadow: 0 4px 12px #0004;
   font-size: 14px;
   pointer-events: none;
-  animation: cohost-toast-visibility 3.5s ease both;
+  animation: toast-visibility 3.5s ease both;
 }
 
-@keyframes cohost-toast-visibility {
+@keyframes toast-visibility {
   0%,
   100% {
     opacity: 0;
@@ -419,7 +420,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cohost-copy-toast {
+  .transient-toast {
     animation: none;
   }
 }

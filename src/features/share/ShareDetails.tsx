@@ -1,7 +1,9 @@
 import { Check, Copy, ExternalLink, Link, Users } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { IconButton } from "../../components/IconButton";
+import { Toast } from "../../components/Toast";
+import { useToast } from "../../hooks/useToast";
 import { request } from "../../live";
 import { readStored, store } from "../../model";
 import { useJoinUrl } from "../../hooks/useJoinUrl";
@@ -21,7 +23,7 @@ export function ShareDetails({
   canInviteCohost?: boolean;
   cohostConnected?: boolean;
 }) {
-  const [copied, setCopied] = useState(false);
+  const { toast, showToast, clearToast } = useToast();
   const [copyError, setCopyError] = useState("");
   const [cohostKey, setCohostKey] = useState(() =>
     credentials
@@ -30,15 +32,6 @@ export function ShareDetails({
   );
   const [cohostError, setCohostError] = useState("");
   const [cohostBusy, setCohostBusy] = useState(false);
-  const [cohostCopied, setCohostCopied] = useState(false);
-  const [toastVersion, setToastVersion] = useState(0);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-    },
-    [],
-  );
   const linkInput = useRef<HTMLInputElement>(null);
   const cohostInput = useRef<HTMLInputElement>(null);
   const url = useJoinUrl(code, nameless);
@@ -50,9 +43,9 @@ export function ShareDetails({
     setCopyError("");
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
+      showToast("Link copied");
     } catch {
-      setCopied(false);
+      clearToast();
       linkInput.current?.focus();
       linkInput.current?.select();
       setCopyError("Copy the link from the field below.");
@@ -62,8 +55,7 @@ export function ShareDetails({
     if (!credentials) return;
     setCohostBusy(true);
     setCohostError("");
-    setCohostCopied(false);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
+    clearToast();
     try {
       const reply = await request("room:cohost-link", credentials);
       if (!reply.key)
@@ -78,14 +70,11 @@ export function ShareDetails({
     }
   }
   async function copyCohostLink(link = cohostUrl) {
-    setCohostCopied(false);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
+    clearToast();
     try {
       await navigator.clipboard.writeText(link);
       setCohostError("");
-      setToastVersion((version) => version + 1);
-      setCohostCopied(true);
-      toastTimer.current = setTimeout(() => setCohostCopied(false), 3500);
+      showToast("Co-host link copied");
     } catch {
       cohostInput.current?.focus();
       cohostInput.current?.select();
@@ -119,13 +108,13 @@ export function ShareDetails({
           onFocus={(event) => event.target.select()}
         />
         <IconButton
-          icon={copied ? Check : Copy}
+          icon={toast?.text === "Link copied" ? Check : Copy}
           label="Copy participant link"
           onClick={copy}
         />
       </label>
       <p className="copy-feedback" role="status">
-        {copyError || (copied ? "Link copied" : "")}
+        {copyError}
       </p>
       <p className="muted small">
         On a local server, participants need the same Wi-Fi.
@@ -139,16 +128,7 @@ export function ShareDetails({
         Open participant view
         <ExternalLink size={16} />
       </a>
-      {cohostCopied && (
-        <div
-          key={toastVersion}
-          className="toast cohost-copy-toast"
-          role="status"
-        >
-          <Check size={17} />
-          Co-host link copied
-        </div>
-      )}
+      <Toast message={toast} portal={inline} />
       {canInviteCohost && !inline && (
         <section className="cohost-invite" aria-label="Co-host invitation">
           <h3>

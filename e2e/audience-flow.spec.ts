@@ -272,10 +272,10 @@ test("two audiences answer all types, reconnect, receive reveals, and finish wit
       }),
     ).toBeVisible();
     await expect(page.locator(".result-response-count")).toHaveText([
-      "2 responses",
-      "1 responses",
-      "1 responses",
-      "1 responses",
+      "2 / 2 responded",
+      "1 / 2 responded",
+      "1 / 2 responded",
+      "1 / 2 responded",
     ]);
     await expect(page.locator(".stats-band")).toContainText("5");
     const downloadEvent = page.waitForEvent("download");

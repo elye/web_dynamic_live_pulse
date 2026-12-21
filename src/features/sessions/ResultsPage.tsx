@@ -79,7 +79,8 @@ export function ResultsPage({ room }: { room: Room | null }) {
                 </span>
                 <h2>{question.title}</h2>
                 <p className="result-response-count">
-                  {question.responses || 0} responses
+                  {question.respondents ?? 0} /{" "}
+                  {question.eligibleParticipants ?? 0} responded
                 </p>
                 {question.revealMode === "afterSession" && !room.ended ? (
                   <p className="muted">

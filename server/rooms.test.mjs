@@ -72,6 +72,57 @@ test("title and description slides never accept responses and preserve content",
   rooms.delete(room.code);
 });
 
+test("question participation counts track access and distinct respondents", () => {
+  const room = createRoom("Participation", [
+    { type: "cloud", title: "Words", options: [], maxSubmissions: 3 },
+    { type: "poll", title: "Required", options: ["A", "B"], required: true },
+    { type: "poll", title: "Missed", options: ["A", "B"] },
+    { type: "poll", title: "Current", options: ["A", "B"] },
+  ]);
+  const early = joinRoom(room, "Early");
+  controlRoom(room, room.hostToken, "start");
+  submitVote(room, early, room.questions[0].id, "first");
+  submitVote(room, early, room.questions[0].id, "second");
+  controlRoom(room, room.hostToken, "select", 1);
+  submitVote(room, early, room.questions[1].id, 0);
+  controlRoom(room, room.hostToken, "select", 2);
+  const late = joinRoom(room, "Late");
+  const counts = () =>
+    snapshot(room, true).questions.map(
+      ({ respondents, eligibleParticipants }) => [
+        respondents,
+        eligibleParticipants,
+      ],
+    );
+  assert.deepEqual(counts(), [
+    [1, 1],
+    [1, 2],
+    [0, 1],
+    [0, 0],
+  ]);
+  assert.equal(snapshot(room, true).questions[0].responses, 2);
+
+  controlRoom(room, room.hostToken, "select", 3);
+  submitVote(room, late, room.questions[1].id, 1);
+  assert.deepEqual(counts(), [
+    [1, 1],
+    [2, 2],
+    [0, 1],
+    [0, 2],
+  ]);
+  submitVote(room, late, room.questions[3].id, 0);
+  controlRoom(room, room.hostToken, "select", 0);
+  assert.deepEqual(counts(), [
+    [1, 2],
+    [2, 2],
+    [0, 1],
+    [1, 2],
+  ]);
+  controlRoom(room, room.hostToken, "reset");
+  assert.deepEqual(counts()[0], [0, 2]);
+  rooms.delete(room.code);
+});
+
 test("participants who miss a required question can answer it after the presenter advances", () => {
   const room = createRoom("Required catch-up", [
     { type: "poll", title: "Required", options: ["A", "B"], required: true },

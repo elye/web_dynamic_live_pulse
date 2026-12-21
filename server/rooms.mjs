@@ -237,6 +237,7 @@ export function createRoom(title, questions, crowdKind, nameless = false) {
     ended: false,
     hearts: 0,
     participants: new Map(),
+    questionParticipants: new Map(),
     peerPraiseTargets: new Map(),
     votes: new Map(),
     upvotes: new Map(),
@@ -316,6 +317,20 @@ function assignNewPeerPraisePlayer(room, token) {
   }
 }
 
+function recordQuestionAccess(room, token) {
+  if (!room.started || room.ended) return;
+  const queue = room.requiredQueues.get(token) ?? [];
+  const questionIds = queue.length ? queue : [room.questions[room.active].id];
+  for (const questionId of questionIds) {
+    let participants = room.questionParticipants.get(questionId);
+    if (!participants) {
+      participants = new Set();
+      room.questionParticipants.set(questionId, participants);
+    }
+    participants.add(token);
+  }
+}
+
 export function joinRoom(room, name, token, now = Date.now()) {
   if (token && room.participants.has(token)) {
     const member = room.participants.get(token);
@@ -358,6 +373,7 @@ export function joinRoom(room, name, token, now = Date.now()) {
     questionTimes.set(memberToken, now);
     room.requiredOpenedAt.set(questionId, questionTimes);
   }
+  recordQuestionAccess(room, memberToken);
   return memberToken;
 }
 
@@ -467,6 +483,7 @@ export function submitVote(room, token, questionId, value, now = Date.now()) {
       questionTimes.set(token, now);
       room.requiredOpenedAt.set(nextRequiredQuestionId, questionTimes);
     }
+    recordQuestionAccess(room, token);
   }
 }
 
@@ -733,6 +750,9 @@ export function controlRoom(room, token, action, index, now = Date.now()) {
     room.accepting = false;
     room.revealed = true;
   } else throw new Error("Unknown room action.");
+  if (action === "start" || action === "select")
+    for (const memberToken of room.participants.keys())
+      recordQuestionAccess(room, memberToken);
 }
 
 function results(room, question, viewerToken) {
@@ -862,6 +882,9 @@ export function snapshot(room, host = false, token) {
               corrects: unveiled ? question.corrects : [],
             }
           : {}),
+        respondents: room.votes.get(question.id).size,
+        eligibleParticipants:
+          room.questionParticipants.get(question.id)?.size ?? 0,
         responses: [...room.votes.get(question.id).values()].reduce(
           (total, stored) =>
             total + (holdsSeveralSubmissions(question) ? stored.length : 1),

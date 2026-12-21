@@ -83,6 +83,8 @@ export type QuestionRecord = {
   /** The participant-specific name assigned for a peer praise question. */
   assignedTo?: string;
   responses?: number;
+  respondents?: number;
+  eligibleParticipants?: number;
   results?: ResultRow[];
 };
 

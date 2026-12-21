@@ -105,6 +105,24 @@ test("two audiences answer all types, reconnect, receive reveals, and finish wit
         participant.getByText("Live results", { exact: true }),
       ).toBeVisible();
     }
+    await expect(page.locator(".stage-response-count")).toContainText(
+      "2 responses",
+    );
+    await expect(page.locator(".stage-response-count")).toContainText(
+      "2 joined",
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await noOverflow(page);
+    const footer = page.locator(".question-stage .stage-bottom");
+    const countBox = (await footer
+      .locator(".stage-response-count")
+      .boundingBox())!;
+    const pageBox = (await footer
+      .locator(":scope > span")
+      .last()
+      .boundingBox())!;
+    expect(countBox.x + countBox.width).toBeLessThanOrEqual(pageBox.x);
+    await page.setViewportSize({ width: 1440, height: 1000 });
     await expect(page.locator(".cloud-word")).toContainText("inspired");
     await expect(page.locator(".cloud-word")).toHaveAttribute(
       "title",
@@ -253,6 +271,13 @@ test("two audiences answer all types, reconnect, receive reveals, and finish wit
         exact: true,
       }),
     ).toBeVisible();
+    await expect(page.locator(".result-response-count")).toHaveText([
+      "2 / 2 responded",
+      "1 / 2 responded",
+      "1 / 2 responded",
+      "1 / 2 responded",
+    ]);
+    await expect(page.locator(".stats-band")).toContainText("5");
     const downloadEvent = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export CSV", exact: true }).click();
     const download = await downloadEvent;

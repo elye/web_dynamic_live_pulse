@@ -1,6 +1,91 @@
 import { expect, test } from "./helpers/test";
 import { gotoStudio } from "./helpers/studio";
 
+test("generating and replacing a co-host link copies the new link", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoStudio(page);
+  await page.getByRole("button", { name: "Present live", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Invite co-host", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const link = dialog.getByRole("textbox", {
+    name: "Co-host link",
+    exact: true,
+  });
+  const toast = dialog.locator('.toast[role="status"]');
+
+  await dialog
+    .getByRole("button", { name: "Generate co-host link", exact: true })
+    .click();
+  await expect(toast).toHaveText("Co-host link copied");
+  await expect(toast).toBeVisible();
+  const toastBox = (await toast.boundingBox())!;
+  expect(toastBox.x).toBeGreaterThanOrEqual(0);
+  expect(toastBox.x + toastBox.width).toBeLessThanOrEqual(390);
+  expect(toastBox.y + toastBox.height).toBeLessThanOrEqual(844);
+  const firstLink = await link.inputValue();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    firstLink,
+  );
+  await expect(toast).toHaveCount(0, { timeout: 5000 });
+  await dialog
+    .getByRole("button", { name: "Copy co-host link", exact: true })
+    .click();
+  await expect(toast).toHaveText("Co-host link copied");
+
+  await dialog
+    .getByRole("button", { name: "Generate a new co-host link", exact: true })
+    .click();
+  await expect(link).not.toHaveValue(firstLink);
+  await expect(toast).toHaveText("Co-host link copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await link.inputValue(),
+  );
+});
+
+test("a generated co-host link remains available when clipboard access fails", async ({
+  page,
+}) => {
+  await gotoStudio(page);
+  await page.getByRole("button", { name: "Present live", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Invite co-host", exact: true })
+    .click();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      value: () => Promise.reject(new Error("Clipboard blocked")),
+      configurable: true,
+    }),
+  );
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByRole("button", { name: "Generate co-host link", exact: true })
+    .click();
+  const link = dialog.getByRole("textbox", {
+    name: "Co-host link",
+    exact: true,
+  });
+  await expect(link).toHaveValue(/cohost=/);
+  await expect(dialog.locator('.toast[role="status"]')).toHaveCount(0);
+  await expect(dialog.locator(".cohost-invite").getByRole("status")).toHaveText(
+    "Copy the link from the field below.",
+  );
+  await dialog
+    .getByRole("button", { name: "Copy co-host link", exact: true })
+    .click();
+  await expect(link).toBeFocused();
+  expect(
+    await link.evaluate((element: HTMLInputElement) =>
+      element.value.slice(element.selectionStart!, element.selectionEnd!),
+    ),
+  ).toBe(await link.inputValue());
+});
+
 test("a co-host joins through a private link and can continue after the host leaves", async ({
   page,
   browser,
@@ -282,3 +367,106 @@ test("the co-host sees the final report and the ended invite reports no active s
     await revisitContext.close();
   }
 });
+
+for (const { ending, fullscreen } of [
+  { ending: "host", fullscreen: ["cohost"] },
+  { ending: "cohost", fullscreen: ["host"] },
+  { ending: "host", fullscreen: ["host", "cohost"] },
+] as const) {
+  test(`${ending} ends the session while ${fullscreen.join(" and ")} is fullscreen`, async ({
+    page,
+    browser,
+  }) => {
+    await gotoStudio(page);
+    await page
+      .getByRole("button", { name: "Present live", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Invite audience", exact: true })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog
+      .getByRole("button", { name: "Generate co-host link", exact: true })
+      .click();
+    const invite = new URL(
+      await dialog
+        .getByRole("textbox", { name: "Co-host link", exact: true })
+        .inputValue(),
+    );
+    invite.host = new URL(page.url()).host;
+    await dialog
+      .getByRole("button", { name: "Close dialog", exact: true })
+      .click();
+
+    const context = await browser.newContext();
+    try {
+      const cohost = await context.newPage();
+      await cohost.goto(invite.href);
+      await expect(cohost.getByText("Co-hosting Team check-in")).toBeVisible();
+      await page
+        .getByRole("button", { name: "Start questions", exact: true })
+        .click();
+      const presenters = { host: page, cohost };
+      for (const role of fullscreen) {
+        await presenters[role]
+          .getByRole("button", { name: "Full screen", exact: true })
+          .click();
+        await expect(presenters[role].locator(".slide-only")).toBeVisible();
+        await expect
+          .poll(() =>
+            presenters[role].evaluate(() => !!document.fullscreenElement),
+          )
+          .toBe(true);
+      }
+      const ender = presenters[ending];
+      if (fullscreen.length === 2) {
+        const controls = ender.locator(".fullscreen-bar");
+        await ender.mouse.move(50, 50);
+        for (const label of [
+          "Next question",
+          "Next question",
+          "Show results",
+          "Show ranking",
+          "Next question",
+          "Show podium",
+        ]) {
+          await controls
+            .getByRole("button", { name: label, exact: true })
+            .last()
+            .click();
+        }
+        await ender
+          .getByRole("button", { name: "Reveal the final podium", exact: true })
+          .click();
+        await controls
+          .getByRole("button", { name: "Finish session", exact: true })
+          .click();
+      } else {
+        await ender
+          .getByRole("button", { name: "End session", exact: true })
+          .click();
+      }
+      await ender
+        .getByRole("dialog")
+        .getByRole("button", { name: "End session", exact: true })
+        .click();
+      for (const presenter of [page, cohost]) {
+        await expect(
+          presenter.getByRole("heading", {
+            name: "Every response counts.",
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect(presenter.locator(".slide-only-shell")).toHaveCount(0);
+        await expect
+          .poll(() => presenter.evaluate(() => !!document.fullscreenElement))
+          .toBe(false);
+        await expect(
+          presenter.getByRole("button", { name: "Export CSV", exact: true }),
+        ).toBeVisible();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}

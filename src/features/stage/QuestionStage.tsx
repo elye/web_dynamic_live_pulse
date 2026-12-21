@@ -169,8 +169,9 @@ export function QuestionStage({
             <Eye size={12} /> Sample responses
           </span>
         ) : (
-          <span>
-            <Users size={14} /> {question.responses || 0} responses
+          <span className="stage-response-count">
+            <Users size={16} />
+            <strong>{question.responses || 0} responses</strong>
             {code && (
               <>
                 <span className="faded">·</span> {totalPlayers} joined

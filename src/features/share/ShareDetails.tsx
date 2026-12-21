@@ -1,6 +1,6 @@
 import { Check, Copy, ExternalLink, Link, Users } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconButton } from "../../components/IconButton";
 import { request } from "../../live";
 import { readStored, store } from "../../model";
@@ -30,6 +30,15 @@ export function ShareDetails({
   );
   const [cohostError, setCohostError] = useState("");
   const [cohostBusy, setCohostBusy] = useState(false);
+  const [cohostCopied, setCohostCopied] = useState(false);
+  const [toastVersion, setToastVersion] = useState(0);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    [],
+  );
   const linkInput = useRef<HTMLInputElement>(null);
   const cohostInput = useRef<HTMLInputElement>(null);
   const url = useJoinUrl(code, nameless);
@@ -53,22 +62,30 @@ export function ShareDetails({
     if (!credentials) return;
     setCohostBusy(true);
     setCohostError("");
+    setCohostCopied(false);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
     try {
       const reply = await request("room:cohost-link", credentials);
       if (!reply.key)
         throw new Error("The server did not return a co-host key.");
       setCohostKey(reply.key);
       store(`pulse:cohost-invite:${code}`, reply.key);
+      await copyCohostLink(`${url}&cohost=${encodeURIComponent(reply.key)}`);
     } catch (failure) {
       setCohostError((failure as Error).message);
     } finally {
       setCohostBusy(false);
     }
   }
-  async function copyCohostLink() {
+  async function copyCohostLink(link = cohostUrl) {
+    setCohostCopied(false);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
     try {
-      await navigator.clipboard.writeText(cohostUrl);
-      setCohostError("Co-host link copied");
+      await navigator.clipboard.writeText(link);
+      setCohostError("");
+      setToastVersion((version) => version + 1);
+      setCohostCopied(true);
+      toastTimer.current = setTimeout(() => setCohostCopied(false), 3500);
     } catch {
       cohostInput.current?.focus();
       cohostInput.current?.select();
@@ -122,6 +139,16 @@ export function ShareDetails({
         Open participant view
         <ExternalLink size={16} />
       </a>
+      {cohostCopied && (
+        <div
+          key={toastVersion}
+          className="toast cohost-copy-toast"
+          role="status"
+        >
+          <Check size={17} />
+          Co-host link copied
+        </div>
+      )}
       {canInviteCohost && !inline && (
         <section className="cohost-invite" aria-label="Co-host invitation">
           <h3>

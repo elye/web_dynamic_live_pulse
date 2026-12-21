@@ -78,6 +78,10 @@ export function ResultsPage({ room }: { room: Room | null }) {
                   {question.author ? ` · by ${question.author}` : ""}
                 </span>
                 <h2>{question.title}</h2>
+                <p className="result-response-count">
+                  {question.respondents ?? 0} /{" "}
+                  {question.eligibleParticipants ?? 0} responded
+                </p>
                 {question.revealMode === "afterSession" && !room.ended ? (
                   <p className="muted">
                     Results are private until the session ends. Only the

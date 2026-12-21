@@ -98,6 +98,7 @@ export const qna = defineQuestion({
         .map((text, index) => ({
           id: env.submissionIds[index],
           text,
+          ...(env.isViewer?.(env.tokens[index]) ? { isOwn: true } : {}),
           ...(question.showSubmitterNames
             ? { author: env.participantName(env.tokens[index]) }
             : {}),

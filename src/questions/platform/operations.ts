@@ -281,7 +281,7 @@ export function aggregateResults(
   entries: Iterable<[string, unknown]>,
   env: Pick<
     ResultsEnv,
-    "upvotes" | "myUpvotes" | "targetName" | "participantName"
+    "upvotes" | "myUpvotes" | "isViewer" | "targetName" | "participantName"
   >,
 ): ResultRow[] {
   const definition = definitionOf(question.type)!;

@@ -1452,6 +1452,32 @@ test("Q&A names are included only when enabled and follow each submission", () =
   }
 });
 
+test("Q&A marks only the viewer's own submissions, regardless of name visibility", () => {
+  for (const showSubmitterNames of [false, true]) {
+    const room = createRoom("Own questions", [
+      { type: "qna", title: "Questions", options: [], showSubmitterNames },
+    ]);
+    const first = joinRoom(room, "Alex");
+    const second = joinRoom(room, "Alex");
+    controlRoom(room, room.hostToken, "start");
+    const id = room.questions[0].id;
+    submitVote(room, first, id, "First");
+    submitVote(room, first, id, "Second");
+    submitVote(room, second, id, "Third");
+    const rows = snapshot(room, false, first).questions[0].results;
+    submitUpvote(room, first, id, rows[2].id, 1);
+    const marked = (host, viewer) =>
+      snapshot(room, host, viewer)
+        .questions[0].results.filter((row) => row.isOwn)
+        .map((row) => row.text);
+    assert.deepEqual(marked(false, first), ["First", "Second"]);
+    assert.deepEqual(marked(false, second), ["Third"]);
+    assert.deepEqual(marked(true, first), []);
+    assert.deepEqual(marked(false), []);
+    rooms.delete(room.code);
+  }
+});
+
 test("Q&A total voting mode shares a stackable limit across all submissions", () => {
   const room = createRoom("Shared-budget Q&A", [
     {

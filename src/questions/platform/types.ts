@@ -14,6 +14,7 @@ export type ResultRow = {
   id?: string;
   target?: string;
   myVote?: number;
+  isOwn?: boolean;
   author?: string;
 };
 
@@ -149,6 +150,8 @@ export type ResultsEnv = {
   submissionIds: string[];
   upvotes(submissionId: string): number;
   myUpvotes?: (submissionId: string) => number;
+  /** Whether the response belongs to the participant viewing these results. */
+  isViewer?: (token: string) => boolean;
   targetName(token: string): string;
   participantName(token: string): string;
 };

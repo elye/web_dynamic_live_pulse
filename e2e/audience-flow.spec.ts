@@ -196,11 +196,22 @@ test("two audiences answer all types, reconnect, receive reveals, and finish wit
     await expect(page.locator(".poll-results.counts-hidden")).toContainText(
       "Saturn",
     );
-    await expect(page.locator(".response-hidden-note")).toContainText("1");
+    await expect(page.locator(".stage-response-count")).toContainText(
+      "1 responses",
+    );
+    await expect(page.locator(".stage-response-count")).toContainText(
+      "2 joined",
+    );
+    await expect(page.locator(".response-hidden-note")).toHaveText(
+      "Results stay hidden until the host clicks Reveal results.",
+    );
     await page
       .getByRole("button", { name: "Reveal results", exact: true })
       .click();
     await expect(audience.locator(".correct-answer")).toContainText("Saturn");
+    const answerBadge = page.locator(".answer-badge");
+    await expect(answerBadge).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(answerBadge).toHaveCSS("background-color", "rgb(63, 122, 44)");
     await noOverflow(audience);
     await audience.screenshot({
       path: "test-results/participant-mobile.png",

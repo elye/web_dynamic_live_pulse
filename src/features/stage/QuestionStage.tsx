@@ -63,7 +63,6 @@ export function QuestionStage({
       : hidden
         ? "The host has hidden the responses for now."
         : "Results stay hidden until the host clicks Reveal results.";
-  const responseSummary = `${question.responses || 0} of ${totalPlayers} ${totalPlayers === 1 ? "player" : "players"} responded`;
   return (
     <section
       className={`question-stage theme-${theme} ${code && showQr ? "has-qr" : ""}`}
@@ -135,13 +134,10 @@ export function QuestionStage({
         traits.optionsVisibleWhenHidden || traits.frameVisibleWhenHidden ? (
           <>
             <ResultsVisual question={question} fit concealed />
-            <p className="response-hidden-note">
-              <strong>{responseSummary}</strong>. {hiddenNote}
-            </p>
+            <p className="response-hidden-note">{hiddenNote}</p>
           </>
         ) : (
           <div className="response-hidden">
-            <strong className="response-summary">{responseSummary}</strong>
             <p>{hiddenNote}</p>
           </div>
         )

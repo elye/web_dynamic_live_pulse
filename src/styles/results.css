@@ -317,7 +317,7 @@
   opacity: 0.6;
 }
 
-.answer-badge {
+.poll-row.is-answer .answer-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -763,16 +763,6 @@
   text-align: center;
 }
 
-.response-hidden strong {
-  font-size: 84px;
-  line-height: 1;
-  font-weight: 700;
-}
-
-.response-hidden .response-summary {
-  font-size: 32px;
-}
-
 .response-hidden h3 {
   font-size: 24px;
   font-weight: 650;
@@ -788,11 +778,6 @@
   font-size: 14px;
   opacity: 0.7;
   margin: 0 0 6px;
-}
-
-.response-hidden-note strong {
-  font-size: 1.3em;
-  font-weight: 700;
 }
 
 .poll-results.counts-hidden .poll-row {

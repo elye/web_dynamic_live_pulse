@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { request, useLive } from "../../live";
 import {
   newSession,
@@ -88,6 +88,26 @@ export function useHostController(cohostMode = false) {
     restoreSessionRoom,
   );
   const { room, connected, error, setError } = live;
+  const roomCode = room?.code;
+  const roomEnded = room?.ended;
+  const previousRoom = useRef<{ code: string; ended: boolean } | null>(null);
+  useEffect(() => {
+    const previous = previousRoom.current;
+    if (
+      roomEnded &&
+      previous &&
+      previous.code === roomCode &&
+      !previous.ended
+    ) {
+      setPresenting(false);
+      setPage("results");
+      setModal(null);
+    }
+    previousRoom.current =
+      roomCode && roomEnded !== undefined
+        ? { code: roomCode, ended: roomEnded }
+        : null;
+  }, [roomCode, roomEnded]);
   const session =
     sessions.find((item) => item.id === sessionId) ||
     sessions[0] ||

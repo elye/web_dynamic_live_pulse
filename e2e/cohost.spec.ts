@@ -282,3 +282,106 @@ test("the co-host sees the final report and the ended invite reports no active s
     await revisitContext.close();
   }
 });
+
+for (const { ending, fullscreen } of [
+  { ending: "host", fullscreen: ["cohost"] },
+  { ending: "cohost", fullscreen: ["host"] },
+  { ending: "host", fullscreen: ["host", "cohost"] },
+] as const) {
+  test(`${ending} ends the session while ${fullscreen.join(" and ")} is fullscreen`, async ({
+    page,
+    browser,
+  }) => {
+    await gotoStudio(page);
+    await page
+      .getByRole("button", { name: "Present live", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Invite audience", exact: true })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog
+      .getByRole("button", { name: "Generate co-host link", exact: true })
+      .click();
+    const invite = new URL(
+      await dialog
+        .getByRole("textbox", { name: "Co-host link", exact: true })
+        .inputValue(),
+    );
+    invite.host = new URL(page.url()).host;
+    await dialog
+      .getByRole("button", { name: "Close dialog", exact: true })
+      .click();
+
+    const context = await browser.newContext();
+    try {
+      const cohost = await context.newPage();
+      await cohost.goto(invite.href);
+      await expect(cohost.getByText("Co-hosting Team check-in")).toBeVisible();
+      await page
+        .getByRole("button", { name: "Start questions", exact: true })
+        .click();
+      const presenters = { host: page, cohost };
+      for (const role of fullscreen) {
+        await presenters[role]
+          .getByRole("button", { name: "Full screen", exact: true })
+          .click();
+        await expect(presenters[role].locator(".slide-only")).toBeVisible();
+        await expect
+          .poll(() =>
+            presenters[role].evaluate(() => !!document.fullscreenElement),
+          )
+          .toBe(true);
+      }
+      const ender = presenters[ending];
+      if (fullscreen.length === 2) {
+        const controls = ender.locator(".fullscreen-bar");
+        await ender.mouse.move(50, 50);
+        for (const label of [
+          "Next question",
+          "Next question",
+          "Show results",
+          "Show ranking",
+          "Next question",
+          "Show podium",
+        ]) {
+          await controls
+            .getByRole("button", { name: label, exact: true })
+            .last()
+            .click();
+        }
+        await ender
+          .getByRole("button", { name: "Reveal the final podium", exact: true })
+          .click();
+        await controls
+          .getByRole("button", { name: "Finish session", exact: true })
+          .click();
+      } else {
+        await ender
+          .getByRole("button", { name: "End session", exact: true })
+          .click();
+      }
+      await ender
+        .getByRole("dialog")
+        .getByRole("button", { name: "End session", exact: true })
+        .click();
+      for (const presenter of [page, cohost]) {
+        await expect(
+          presenter.getByRole("heading", {
+            name: "Every response counts.",
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect(presenter.locator(".slide-only-shell")).toHaveCount(0);
+        await expect
+          .poll(() => presenter.evaluate(() => !!document.fullscreenElement))
+          .toBe(false);
+        await expect(
+          presenter.getByRole("button", { name: "Export CSV", exact: true }),
+        ).toBeVisible();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}

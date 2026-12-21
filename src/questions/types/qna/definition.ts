@@ -9,13 +9,30 @@ export const qna = defineQuestion({
   tagline: "Submit and upvote live questions.",
   traits: { revealMode: false, resultsAlwaysVisible: true, upvotes: true },
   options: null,
-  settings: ["maxSubmissions", "upvoteMode", "upvoteLimit", "totalUpvoteLimit"],
+  settings: [
+    "maxSubmissions",
+    "upvoteMode",
+    "upvoteLimit",
+    "totalUpvoteLimit",
+    "showSubmitterNames",
+  ],
   create: () => ({
     title: "Ask us anything",
     options: [],
     correct: null,
   }),
-  parse({ maxSubmissions, upvoteMode, upvoteLimit, totalUpvoteLimit }) {
+  parse({
+    maxSubmissions,
+    upvoteMode,
+    upvoteLimit,
+    totalUpvoteLimit,
+    showSubmitterNames,
+  }) {
+    if (
+      showSubmitterNames !== undefined &&
+      typeof showSubmitterNames !== "boolean"
+    )
+      throw new Error("Q&A show submitter names must be true or false.");
     if (
       maxSubmissions !== undefined &&
       (typeof maxSubmissions !== "number" ||
@@ -51,6 +68,7 @@ export const qna = defineQuestion({
       ...(upvoteMode === undefined ? {} : { upvoteMode }),
       ...(upvoteLimit === undefined ? {} : { upvoteLimit }),
       ...(totalUpvoteLimit === undefined ? {} : { totalUpvoteLimit }),
+      ...(showSubmitterNames === undefined ? {} : { showSubmitterNames }),
     };
   },
   serialize: ({
@@ -58,11 +76,13 @@ export const qna = defineQuestion({
     upvoteMode,
     upvoteLimit,
     totalUpvoteLimit,
+    showSubmitterNames,
   }) => ({
     ...(maxSubmissions === undefined ? {} : { maxSubmissions }),
     ...(upvoteMode === undefined ? {} : { upvoteMode }),
     ...(upvoteLimit === undefined ? {} : { upvoteLimit }),
     ...(totalUpvoteLimit === undefined ? {} : { totalUpvoteLimit }),
+    ...(showSubmitterNames === undefined ? {} : { showSubmitterNames }),
   }),
   answer: {
     parse: (_question, value) => parseText(value, 280),
@@ -73,11 +93,14 @@ export const qna = defineQuestion({
       Array.isArray(stored) ? stored.length > 0 : stored !== undefined,
   },
   results: {
-    aggregate: (_question, values, env) =>
+    aggregate: (question, values, env) =>
       (values as string[])
         .map((text, index) => ({
           id: env.submissionIds[index],
           text,
+          ...(question.showSubmitterNames
+            ? { author: env.participantName(env.tokens[index]) }
+            : {}),
           count: env.upvotes(env.submissionIds[index]),
           ...(env.myUpvotes
             ? { myVote: env.myUpvotes(env.submissionIds[index]) }
@@ -97,6 +120,6 @@ export const qna = defineQuestion({
     purpose:
       "Open Q&A. Participants may submit questions and independently upvote any submitted question without submitting one themselves. Results are always live.",
     rules:
-      "options: []. correct: null. No revealMode. Optional maxSubmissions: integer 1-10, default 3, maximum questions each participant may submit. Optional upvoteMode: 'perQuestion' or 'total'; missing means 'perQuestion'. In perQuestion mode, optional upvoteLimit: integer 1-3, default 1, maximum vote weight per submitted question. In total mode, optional totalUpvoteLimit: integer 1-5, default 3, maximum total votes per participant across all submitted questions; votes may be stacked on one submission.",
+      "options: []. correct: null. No revealMode. Optional showSubmitterNames: boolean, default false; when true, show the participant's name on their posts. Optional maxSubmissions: integer 1-10, default 3, maximum questions each participant may submit. Optional upvoteMode: 'perQuestion' or 'total'; missing means 'perQuestion'. In perQuestion mode, optional upvoteLimit: integer 1-3, default 1, maximum vote weight per submitted question. In total mode, optional totalUpvoteLimit: integer 1-5, default 3, maximum total votes per participant across all submitted questions; votes may be stacked on one submission.",
   },
 });

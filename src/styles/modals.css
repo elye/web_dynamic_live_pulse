@@ -171,7 +171,8 @@ textarea {
   flex-direction: column;
 }
 
-.qna-settings-editor input[type="radio"] {
+.qna-settings-editor input[type="radio"],
+.qna-settings-editor input[type="checkbox"] {
   width: auto;
   min-width: auto;
   padding: 0;

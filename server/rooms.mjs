@@ -772,6 +772,7 @@ function results(room, question, viewerToken) {
       : {}),
     targetName: (token) =>
       room.participants.get(assignments?.get(token))?.name ?? "",
+    participantName: (token) => room.participants.get(token)?.name ?? "",
   });
 }
 

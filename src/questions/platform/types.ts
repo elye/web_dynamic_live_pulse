@@ -14,6 +14,7 @@ export type ResultRow = {
   id?: string;
   target?: string;
   myVote?: number;
+  author?: string;
 };
 
 export type SimulatedUpvoteOpportunity = {
@@ -66,6 +67,8 @@ export type QuestionRecord = {
   showRanking?: boolean;
   /** Maximum Q&A questions or word-cloud contributions one participant can submit. */
   maxSubmissions?: number;
+  /** Q&A: show the submitting participant's name on each post. */
+  showSubmitterNames?: boolean;
   /** Q&A: per-entry vote weighting or a shared budget across all entries. */
   upvoteMode?: "perQuestion" | "total";
   /** Q&A: maximum vote weight a participant can assign to one entry in per-question mode. */
@@ -147,6 +150,7 @@ export type ResultsEnv = {
   upvotes(submissionId: string): number;
   myUpvotes?: (submissionId: string) => number;
   targetName(token: string): string;
+  participantName(token: string): string;
 };
 
 export type DefinitionAnswer<Q extends QuestionRecord = QuestionRecord> = {

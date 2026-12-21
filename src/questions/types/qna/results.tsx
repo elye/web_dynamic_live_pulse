@@ -33,7 +33,12 @@ export const results: QuestionResults = {
             return (
               <div className="qna-entry" key={item.id ?? index}>
                 <MessageCircleQuestion size={18} />
-                <p>{item.text}</p>
+                <div className="qna-entry-content">
+                  <p>{item.text}</p>
+                  {question.showSubmitterNames && item.author ? (
+                    <small className="qna-entry-author">{item.author}</small>
+                  ) : null}
+                </div>
                 {onUpvote && item.id ? (
                   <div className="qna-vote-controls">
                     <button
@@ -78,8 +83,8 @@ export const results: QuestionResults = {
     );
   },
   previewRows: () => [
-    { id: "1", text: "What’s next for the roadmap?", count: 6 },
-    { id: "2", text: "Can we see this in action?", count: 3 },
+    { id: "1", text: "What’s next for the roadmap?", count: 6, author: "Alex" },
+    { id: "2", text: "Can we see this in action?", count: 3, author: "Sam" },
   ],
   emptyText: "Submitted questions will appear here as they arrive.",
   total: (_question, rows) => rows.length,

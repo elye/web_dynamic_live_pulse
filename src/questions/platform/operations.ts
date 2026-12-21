@@ -279,7 +279,10 @@ export function scoreShare(question: QuestionRecord, answer: unknown) {
 export function aggregateResults(
   question: QuestionRecord,
   entries: Iterable<[string, unknown]>,
-  env: Pick<ResultsEnv, "upvotes" | "myUpvotes" | "targetName">,
+  env: Pick<
+    ResultsEnv,
+    "upvotes" | "myUpvotes" | "targetName" | "participantName"
+  >,
 ): ResultRow[] {
   const definition = definitionOf(question.type)!;
   const tokens: string[] = [];

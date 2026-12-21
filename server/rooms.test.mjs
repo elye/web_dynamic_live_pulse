@@ -1421,6 +1421,37 @@ test("Q&A allows multiple submissions and configurable per-question vote weight"
   rooms.delete(room.code);
 });
 
+test("Q&A names are included only when enabled and follow each submission", () => {
+  for (const showSubmitterNames of [undefined, false, true]) {
+    const room = createRoom("Names", [
+      { type: "qna", title: "Questions", options: [], showSubmitterNames },
+    ]);
+    const alex = joinRoom(room, "Alex");
+    const sam = joinRoom(room, "Sam");
+    controlRoom(room, room.hostToken, "start");
+    const id = room.questions[0].id;
+    submitVote(room, alex, id, "First");
+    submitVote(room, alex, id, "Second");
+    submitVote(room, sam, id, "Third");
+    const rows = snapshot(room, false, sam).questions[0].results;
+    submitUpvote(room, sam, id, rows[2].id, 1);
+    for (const host of [true, false]) {
+      const results = snapshot(room, host, sam).questions[0].results;
+      assert.deepEqual(
+        results.map(({ text, author }) => [text, author]),
+        [
+          ["Third", showSubmitterNames ? "Sam" : undefined],
+          ["First", showSubmitterNames ? "Alex" : undefined],
+          ["Second", showSubmitterNames ? "Alex" : undefined],
+        ],
+      );
+      if (!showSubmitterNames)
+        assert.ok(results.every((row) => !("author" in row)));
+    }
+    rooms.delete(room.code);
+  }
+});
+
 test("Q&A total voting mode shares a stackable limit across all submissions", () => {
   const room = createRoom("Shared-budget Q&A", [
     {

@@ -1054,6 +1054,11 @@
   font-size: 13px;
 }
 
+.qna-name-notice {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
 .participant-reveal .qna-entry,
 .qna-session .qna-entry {
   font-size: 13px;

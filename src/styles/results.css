@@ -588,10 +588,20 @@
   opacity: 0.55;
 }
 
-.qna-entry p {
-  overflow-wrap: anywhere;
+.qna-entry-content {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qna-entry p {
   margin: 0;
+}
+
+.qna-entry-author {
+  display: block;
+  font-size: 0.7em;
+  opacity: 0.7;
 }
 
 .qna-upvote-count {

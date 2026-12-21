@@ -1,6 +1,8 @@
 import { type ComponentType } from "react";
 import { type Answer } from "../platform/types.ts";
 import { type Question } from "../registry";
+import type { QuestionInputProps } from "./bindings/participant";
+export type { QuestionInputProps } from "./bindings/participant";
 
 /** What the player's form holds before it is sent; the shape depends on the question type. */
 export type AnswerValue = string | number | number[] | { x: number; y: number };
@@ -31,7 +33,10 @@ type InputBase = {
 /** How a player answers a question type on their own device. */
 export type QuestionInput = InputBase &
   (
-    | { /** The form fields. */ Input: ComponentType; Screen?: undefined }
+    | {
+        /** The form fields. */ Input: ComponentType<QuestionInputProps>;
+        Screen?: undefined;
+      }
     | {
         /** Replaces the whole answering flow, for types with nothing to submit. */
         Screen: ComponentType;

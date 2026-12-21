@@ -1,6 +1,43 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { importSession, newSession, serializeSession } from "../src/model.ts";
+import { serializeResults } from "../src/sessions/results.ts";
+
+test("backup byte limit counts UTF-8 bytes at the import boundary", () => {
+  const data = JSON.parse(serializeSession(newSession("blank")));
+  const base = JSON.stringify({ ...data, padding: "" });
+  const remaining = 128 * 1024 - new TextEncoder().encode(base).byteLength;
+  const padding =
+    "é".repeat(Math.floor(remaining / 2)) + " ".repeat(remaining % 2);
+  const atLimit = JSON.stringify({ ...data, padding });
+  assert.equal(new TextEncoder().encode(atLimit).byteLength, 128 * 1024);
+  assert.equal(importSession(atLimit).title, data.title);
+  assert.throws(
+    () => importSession(JSON.stringify({ ...data, padding: padding + "é" })),
+    /128 KB/,
+  );
+});
+
+test("pure results serialization preserves target labels and spreadsheet escaping", () => {
+  const [question] = newSession().questions;
+  const csv = serializeResults({
+    title: '=A1,"quoted"',
+    questions: [
+      {
+        ...question,
+        title: "Line one\nLine two",
+        results: [
+          { text: "+answer", count: 2 },
+          { text: 'Great "work"', count: 1, target: "Alex" },
+        ],
+      },
+    ],
+  });
+  assert.equal(
+    csv,
+    '"Session","Question","Type","Response","Count"\r\n"\'=A1,""quoted""","Line one\nLine two","Word cloud","\'+answer","2"\r\n"\'=A1,""quoted""","Line one\nLine two","Word cloud","For Alex: Great ""work""","1"',
+  );
+});
 
 test("session JSON round-trips all question types without credentials, results, or IDs", () => {
   const original = newSession();

@@ -1,0 +1,228 @@
+/* Transitional adapters for registry sections inside the pilot dialog only. */
+.modal.ui-dialog {
+  width: 600px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: var(--ui-space-5);
+  border-radius: var(--ui-radius-large);
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-dialog);
+  scroll-padding-block: var(--ui-space-4);
+}
+
+.modal.ui-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal.ui-dialog.wide {
+  width: 950px;
+}
+
+.ui-dialog .modal-heading {
+  flex-shrink: 0;
+  gap: var(--ui-space-4);
+  margin-bottom: var(--ui-space-5);
+  padding-bottom: var(--ui-space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.ui-dialog .modal-heading h2 {
+  font-size: var(--ui-heading);
+  color: var(--ui-ink);
+}
+
+.ui-dialog .editor-form {
+  min-height: 0;
+  gap: var(--ui-space-4);
+}
+
+.ui-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-5);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ui-space-2);
+  margin: calc(-1 * var(--ui-space-2));
+  scroll-padding-block: var(--ui-space-3);
+}
+
+.ui-dialog .editor-form :is(label, legend) {
+  font-size: var(--ui-label);
+  line-height: var(--ui-line-height);
+}
+
+.ui-dialog .editor-form :is(small, legend span, .field-error) {
+  font-size: var(--ui-caption);
+  line-height: var(--ui-line-height);
+  opacity: 1;
+  color: var(--ui-muted);
+}
+
+.ui-dialog .editor-form .field-error {
+  color: var(--ui-danger);
+}
+
+.ui-dialog
+  .editor-form
+  :is(
+    input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
+    textarea,
+    select
+  ) {
+  min-height: var(--ui-target);
+  padding: 10px var(--ui-space-3);
+  font-size: var(--ui-text);
+  line-height: var(--ui-line-height);
+  border-radius: var(--ui-radius);
+  border-color: var(--ui-border);
+}
+
+.ui-dialog .editor-form .text-button,
+.ui-dialog .editor-form .icon-button {
+  min-height: var(--ui-target);
+  min-width: var(--ui-target);
+  font-size: var(--ui-label);
+  color: var(--ui-accent);
+}
+
+.ui-dialog .editor-form .icon-button {
+  width: var(--ui-target);
+  height: var(--ui-target);
+}
+
+.ui-dialog .more-settings-toggle {
+  align-self: flex-start;
+}
+
+.ui-dialog .ui-action-bar {
+  flex-shrink: 0;
+  padding-top: var(--ui-space-4);
+  background: var(--ui-surface);
+}
+
+.ui-dialog .editor-more-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-4);
+  background: var(--ui-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius);
+}
+
+.ui-dialog .option-editor {
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-3);
+}
+
+.ui-dialog .option-editor > input:not([type="radio"]):not([type="checkbox"]) {
+  width: 0;
+}
+
+.ui-dialog .option-letter {
+  width: 32px;
+  height: 32px;
+  font-size: var(--ui-label);
+}
+
+.ui-option-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-dialog .ui-option-control {
+  flex: 0 0 var(--ui-target);
+  width: var(--ui-target);
+  height: var(--ui-target);
+  cursor: pointer;
+}
+
+.ui-dialog .prompt-card {
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  border-radius: var(--ui-radius-large);
+}
+
+.ui-dialog .prompt-card p {
+  font-size: var(--ui-text);
+}
+
+.ui-dialog .prompt-actions .button {
+  min-width: var(--ui-target);
+  min-height: var(--ui-target);
+  font-size: var(--ui-label);
+}
+
+.answer-options.ui-choice-options {
+  gap: var(--ui-space-3);
+}
+
+.ui-choice-options .multi-hint {
+  font-size: var(--ui-label);
+  color: var(--ui-muted);
+  font-weight: 550;
+}
+
+.ui-choice-options .answer-option,
+.ui-choice-options.two-col .answer-option {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  min-height: 64px;
+  font-size: var(--ui-text);
+  line-height: var(--ui-line-height);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+}
+
+.ui-choice-options.two-col .answer-option {
+  flex-basis: calc(50% - 6px);
+}
+
+.ui-choice-options .answer-option > span:nth-child(2),
+.ui-choice-options.two-col .answer-option > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-choice-options.two-col .answer-option > svg {
+  position: static;
+}
+
+.ui-choice-options .answer-option.chosen {
+  border-color: var(--ui-accent);
+  background: var(--ui-selected);
+  box-shadow: 0 0 0 1px var(--ui-accent);
+}
+
+.ui-choice-options .option-letter {
+  width: 32px;
+  height: 32px;
+  font-size: var(--ui-label);
+  color: var(--ui-ink);
+}
+
+.ui-choice-options .answer-option.chosen > svg {
+  color: var(--ui-accent);
+}
+
+@media (max-width: 540px) {
+  .modal.ui-dialog {
+    padding: var(--ui-space-4);
+  }
+  .ui-choice-options.two-col .answer-option {
+    flex-basis: 100%;
+  }
+  .ui-dialog .ui-action-bar > button {
+    flex: 1;
+  }
+}

@@ -1,3 +1,6 @@
+import { useId } from "react";
+import { Field } from "../../../components/ui/Field";
+import { Textarea } from "../../../components/ui/Controls";
 import { definitionOf } from "../../../questions";
 import type { EditorSectionProps } from "../../../questions/ui/editor";
 
@@ -7,6 +10,7 @@ export function TitleFields({
   setDraft,
   label = "Your question",
 }: EditorSectionProps & { label?: string }) {
+  const id = useId();
   const fixedTitle = definitionOf(draft.type).fixedTitle;
   return fixedTitle ? (
     <div className="fixed-question">
@@ -14,9 +18,9 @@ export function TitleFields({
       <p>{fixedTitle}</p>
     </div>
   ) : (
-    <label>
-      {label}
-      <textarea
+    <Field label={label} htmlFor={id}>
+      <Textarea
+        id={id}
         autoFocus
         required
         maxLength={200}
@@ -24,6 +28,6 @@ export function TitleFields({
         onChange={(event) => setDraft({ ...draft, title: event.target.value })}
         rows={3}
       />
-    </label>
+    </Field>
   );
 }

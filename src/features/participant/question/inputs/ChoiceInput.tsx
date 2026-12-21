@@ -1,49 +1,21 @@
-import { Check } from "lucide-react";
-import { pickedOptions } from "../../../../questions/ui/choiceInput";
-import { useParticipant } from "../../ParticipantContext";
+import type { QuestionInputProps } from "../../../../questions/ui/bindings/participant";
+import { ChoiceOptions } from "../../../../questions/ui/components/ChoiceOptions";
+import { useInputBinding } from "../useInputBinding";
 
-export function ChoiceInput({ twoColumns = true }: { twoColumns?: boolean }) {
-  const { setAnswer, setAnswerQuestion, question, currentAnswer, room } =
-    useParticipant();
-  if (!room || !question) return null;
-  const isMultiple = question.multiple === true;
-  const selectedOptions = pickedOptions(currentAnswer);
-  return (
-    <div
-      className={`answer-options ${twoColumns && question.options.length >= 4 ? "two-col" : ""}`}
-    >
-      {isMultiple && (
-        <small className="multi-hint">Select all that apply</small>
-      )}
-      {question.options.map((option, index) => {
-        const chosen = isMultiple
-          ? selectedOptions.includes(index)
-          : currentAnswer === index;
-        return (
-          <button
-            type="button"
-            key={index}
-            className={`answer-option ${chosen ? "chosen" : ""}`}
-            onClick={() => {
-              setAnswer(
-                isMultiple
-                  ? chosen
-                    ? selectedOptions.filter((item) => item !== index)
-                    : [...selectedOptions, index]
-                  : index,
-              );
-              setAnswerQuestion(question.id);
-            }}
-            aria-pressed={chosen}
-          >
-            <span className={`option-letter color-${index % 4}`}>
-              {String.fromCharCode(65 + index)}
-            </span>
-            <span>{option}</span>
-            {chosen && <Check size={20} />}
-          </button>
-        );
-      })}
-    </div>
+type Props = QuestionInputProps & { twoColumns?: boolean };
+
+/** Compatibility bridge for type inputs that have not yet received bindings. */
+export function ChoiceInput({ bindings, twoColumns = true }: Props) {
+  return bindings ? (
+    <ChoiceOptions bindings={bindings} twoColumns={twoColumns} />
+  ) : (
+    <ContextChoiceInput twoColumns={twoColumns} />
   );
+}
+
+function ContextChoiceInput({ twoColumns }: { twoColumns: boolean }) {
+  const bindings = useInputBinding();
+  return bindings ? (
+    <ChoiceOptions bindings={bindings} twoColumns={twoColumns} />
+  ) : null;
 }

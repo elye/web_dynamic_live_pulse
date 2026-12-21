@@ -1,0 +1,36 @@
+/* Legacy aliases stay stable; the readable scale is opt-in during migration. */
+:root {
+  --ink: #213e34;
+  --muted: #829088;
+  --line: #e6ebe7;
+  --green: #245344;
+  --mint: #d8f1df;
+  --coral: #f48371;
+  --paper: #fff;
+
+  --ui-ink: #213e34;
+  --ui-muted: #52675c;
+  --ui-surface: #fff;
+  --ui-subtle: #f4f7f4;
+  --ui-border: #7d9284;
+  --ui-accent: #245344;
+  --ui-accent-hover: #173f2e;
+  --ui-selected: #edf6ee;
+  --ui-danger: #a13229;
+  --ui-focus: #23664f;
+  --ui-text: 16px;
+  --ui-label: 14px;
+  --ui-caption: 13px;
+  --ui-heading: 22px;
+  --ui-line-height: 1.5;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 24px;
+  --ui-space-6: 32px;
+  --ui-target: 44px;
+  --ui-radius: 10px;
+  --ui-radius-large: 16px;
+  --ui-shadow-dialog: 0 24px 80px #142a3329;
+}

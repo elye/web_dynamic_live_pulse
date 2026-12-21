@@ -1,6 +1,9 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Modal } from "../../components/Modal";
+import { Button } from "../../components/ui/Button";
+import { ActionBar } from "../../components/ui/Feedback";
+import { DialogBody } from "../../components/ui/DialogBody";
 import { usePrompt } from "../../components/usePrompt";
 import { canCompete, hasRevealMode, type Question } from "../../model";
 import { traitsOf } from "../../questions";
@@ -63,54 +66,54 @@ export function QuestionEditor({
   }
 
   return (
-    <Modal title="Edit question" onClose={onClose}>
+    <Modal title="Edit question" onClose={onClose} appearance="standard">
       {prompt}
       <form onSubmit={submit} className="editor-form">
-        <TypeSelect {...section} />
-        <Title {...section} />
-        {fields.map((Section, index) => (
-          <Section key={index} {...section} />
-        ))}
-        {hasMoreSettings && (
-          <button
-            type="button"
-            className="text-button more-settings-toggle"
-            aria-expanded={showMore}
-            aria-controls="editor-more-settings"
-            onClick={() => setShowMore(!showMore)}
-          >
-            <ChevronDown size={16} />
-            More settings
-          </button>
-        )}
-        {hasMoreSettings && showMore && (
-          <div id="editor-more-settings" className="editor-more-settings">
-            <ScoringOptions {...section} />
-            {traitsOf(draft.type).collectsAnswers && (
-              <RequiredQuestionEditor
-                {...section}
-                onRequiredChange={setRequired}
-              />
-            )}
-            {settings.map((Section, index) => (
-              <Section key={index} {...section} />
-            ))}
-            <RevealModeEditor {...section} />
-          </div>
-        )}
-        <div className="modal-actions">
-          <button className="button secondary" type="button" onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            className="button primary"
+        <DialogBody>
+          <TypeSelect {...section} />
+          <Title {...section} />
+          {fields.map((Section, index) => (
+            <Section key={index} {...section} />
+          ))}
+          {hasMoreSettings && (
+            <Button
+              variant="ghost"
+              className="more-settings-toggle"
+              aria-expanded={showMore}
+              aria-controls="editor-more-settings"
+              onClick={() => setShowMore(!showMore)}
+            >
+              <ChevronDown size={16} />
+              More settings
+            </Button>
+          )}
+          {hasMoreSettings && showMore && (
+            <div id="editor-more-settings" className="editor-more-settings">
+              <ScoringOptions {...section} />
+              {traitsOf(draft.type).collectsAnswers && (
+                <RequiredQuestionEditor
+                  {...section}
+                  onRequiredChange={setRequired}
+                />
+              )}
+              {settings.map((Section, index) => (
+                <Section key={index} {...section} />
+              ))}
+              <RevealModeEditor {...section} />
+            </div>
+          )}
+        </DialogBody>
+        <ActionBar>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            variant="primary"
             type="submit"
             disabled={!isDraftSavable(draft)}
           >
-            <Check size={16} />
+            <Check size={16} aria-hidden="true" />
             Save question
-          </button>
-        </div>
+          </Button>
+        </ActionBar>
       </form>
     </Modal>
   );

@@ -1,0 +1,473 @@
+{
+  "metadata":
+    {
+      "generated": "2026-12-21",
+      "source_spec": "docs/restructure/plan.md#requirements-normalized-from-the-request",
+      "target_plan": "docs/restructure/plan.md",
+    },
+  "summary":
+    {
+      "total_requirements": 10,
+      "covered_requirements": 10,
+      "missing_requirements": 0,
+      "coverage_percentage": 100,
+    },
+  "requirements":
+    [
+      {
+        "req_id": "REQ-001",
+        "req_description": "Functionality and terminology parity",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "1.1",
+                  "description": "Establish reproducible behavior and visual evidence.",
+                },
+                {
+                  "item_id": "3.1",
+                  "description": "Separate pure session data from browser persistence/effects.",
+                },
+                {
+                  "item_id": "3.2",
+                  "description": "Type the existing live boundary; do not redesign the protocol.",
+                },
+                {
+                  "item_id": "3.3",
+                  "description": "Decouple visual type seams from feature contexts incrementally.",
+                },
+                {
+                  "item_id": "5.1",
+                  "description": "Standardize host and player forms without merging their policies.",
+                },
+                {
+                  "item_id": "5.2",
+                  "description": "Isolate participant draft/connection/screen state.",
+                },
+                {
+                  "item_id": "5.3",
+                  "description": "Roll out shared framing by visual family, preserving specialized controls.",
+                },
+                {
+                  "item_id": "6.1",
+                  "description": "One prop-driven presentation layer with explicit display context.",
+                },
+                {
+                  "item_id": "6.2",
+                  "description": "Align reusable results, lobby and scoring views.",
+                },
+                {
+                  "item_id": "8.1",
+                  "description": "Complete parity, responsive and accessibility acceptance.",
+                },
+                {
+                  "item_id": "8.2",
+                  "description": "Document the implemented architecture and close the migration.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-002",
+        "req_description": "Session/question/presentation boundaries",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "3.1",
+                  "description": "Separate pure session data from browser persistence/effects.",
+                },
+                {
+                  "item_id": "3.3",
+                  "description": "Decouple visual type seams from feature contexts incrementally.",
+                },
+                {
+                  "item_id": "4.1",
+                  "description": "Split host lifetimes and library ownership.",
+                },
+                {
+                  "item_id": "6.1",
+                  "description": "One prop-driven presentation layer with explicit display context.",
+                },
+                {
+                  "item_id": "6.2",
+                  "description": "Align reusable results, lobby and scoring views.",
+                },
+                {
+                  "item_id": "8.2",
+                  "description": "Document the implemented architecture and close the migration.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-003",
+        "req_description": "Maintainability and update isolation",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "3.1",
+                  "description": "Separate pure session data from browser persistence/effects.",
+                },
+                {
+                  "item_id": "3.2",
+                  "description": "Type the existing live boundary; do not redesign the protocol.",
+                },
+                {
+                  "item_id": "3.3",
+                  "description": "Decouple visual type seams from feature contexts incrementally.",
+                },
+                {
+                  "item_id": "4.1",
+                  "description": "Split host lifetimes and library ownership.",
+                },
+                {
+                  "item_id": "5.2",
+                  "description": "Isolate participant draft/connection/screen state.",
+                },
+                {
+                  "item_id": "7.1",
+                  "description": "Confirm useful state/render isolation.",
+                },
+                {
+                  "item_id": "7.2",
+                  "description": "Finish the ownership transition, not a second permanent styling layer.",
+                },
+                {
+                  "item_id": "8.2",
+                  "description": "Document the implemented architecture and close the migration.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-004",
+        "req_description": "Shared visual system",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "2.1",
+                  "description": "Establish semantic tokens and ownership without a global visual jump.",
+                },
+                {
+                  "item_id": "2.2",
+                  "description": "Build composable controls around existing native semantics.",
+                },
+                {
+                  "item_id": "2.3",
+                  "description": "Approve one representative pilot before broad adoption.",
+                },
+                {
+                  "item_id": "4.2",
+                  "description": "Recompose the host UI, not a scaled desktop screenshot.",
+                },
+                {
+                  "item_id": "5.1",
+                  "description": "Standardize host and player forms without merging their policies.",
+                },
+                {
+                  "item_id": "5.2",
+                  "description": "Isolate participant draft/connection/screen state.",
+                },
+                {
+                  "item_id": "5.3",
+                  "description": "Roll out shared framing by visual family, preserving specialized controls.",
+                },
+                {
+                  "item_id": "6.1",
+                  "description": "One prop-driven presentation layer with explicit display context.",
+                },
+                {
+                  "item_id": "6.2",
+                  "description": "Align reusable results, lobby and scoring views.",
+                },
+                {
+                  "item_id": "7.2",
+                  "description": "Finish the ownership transition, not a second permanent styling layer.",
+                },
+                {
+                  "item_id": "8.1",
+                  "description": "Complete parity, responsive and accessibility acceptance.",
+                },
+                {
+                  "item_id": "8.2",
+                  "description": "Document the implemented architecture and close the migration.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-005",
+        "req_description": "Readable font/spacing/alignment",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "2.1",
+                  "description": "Establish semantic tokens and ownership without a global visual jump.",
+                },
+                {
+                  "item_id": "2.2",
+                  "description": "Build composable controls around existing native semantics.",
+                },
+                {
+                  "item_id": "2.3",
+                  "description": "Approve one representative pilot before broad adoption.",
+                },
+                {
+                  "item_id": "4.2",
+                  "description": "Recompose the host UI, not a scaled desktop screenshot.",
+                },
+                {
+                  "item_id": "5.1",
+                  "description": "Standardize host and player forms without merging their policies.",
+                },
+                {
+                  "item_id": "5.2",
+                  "description": "Isolate participant draft/connection/screen state.",
+                },
+                {
+                  "item_id": "5.3",
+                  "description": "Roll out shared framing by visual family, preserving specialized controls.",
+                },
+                {
+                  "item_id": "6.1",
+                  "description": "One prop-driven presentation layer with explicit display context.",
+                },
+                {
+                  "item_id": "6.2",
+                  "description": "Align reusable results, lobby and scoring views.",
+                },
+                {
+                  "item_id": "7.2",
+                  "description": "Finish the ownership transition, not a second permanent styling layer.",
+                },
+                {
+                  "item_id": "8.1",
+                  "description": "Complete parity, responsive and accessibility acceptance.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-006",
+        "req_description": "Desktop/mobile/accessibility",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "2.1",
+                  "description": "Establish semantic tokens and ownership without a global visual jump.",
+                },
+                {
+                  "item_id": "2.2",
+                  "description": "Build composable controls around existing native semantics.",
+                },
+                {
+                  "item_id": "2.3",
+                  "description": "Approve one representative pilot before broad adoption.",
+                },
+                {
+                  "item_id": "4.2",
+                  "description": "Recompose the host UI, not a scaled desktop screenshot.",
+                },
+                {
+                  "item_id": "5.1",
+                  "description": "Standardize host and player forms without merging their policies.",
+                },
+                {
+                  "item_id": "5.2",
+                  "description": "Isolate participant draft/connection/screen state.",
+                },
+                {
+                  "item_id": "5.3",
+                  "description": "Roll out shared framing by visual family, preserving specialized controls.",
+                },
+                {
+                  "item_id": "6.1",
+                  "description": "One prop-driven presentation layer with explicit display context.",
+                },
+                {
+                  "item_id": "6.2",
+                  "description": "Align reusable results, lobby and scoring views.",
+                },
+                {
+                  "item_id": "7.2",
+                  "description": "Finish the ownership transition, not a second permanent styling layer.",
+                },
+                {
+                  "item_id": "8.1",
+                  "description": "Complete parity, responsive and accessibility acceptance.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-007",
+        "req_description": "Specialized presentation",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "6.1",
+                  "description": "One prop-driven presentation layer with explicit display context.",
+                },
+                {
+                  "item_id": "6.2",
+                  "description": "Align reusable results, lobby and scoring views.",
+                },
+                {
+                  "item_id": "7.2",
+                  "description": "Finish the ownership transition, not a second permanent styling layer.",
+                },
+                {
+                  "item_id": "8.1",
+                  "description": "Complete parity, responsive and accessibility acceptance.",
+                },
+                {
+                  "item_id": "8.2",
+                  "description": "Document the implemented architecture and close the migration.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-008",
+        "req_description": "Consistent question UI",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "2.2",
+                  "description": "Build composable controls around existing native semantics.",
+                },
+                {
+                  "item_id": "2.3",
+                  "description": "Approve one representative pilot before broad adoption.",
+                },
+                {
+                  "item_id": "3.3",
+                  "description": "Decouple visual type seams from feature contexts incrementally.",
+                },
+                {
+                  "item_id": "5.1",
+                  "description": "Standardize host and player forms without merging their policies.",
+                },
+                {
+                  "item_id": "5.2",
+                  "description": "Isolate participant draft/connection/screen state.",
+                },
+                {
+                  "item_id": "5.3",
+                  "description": "Roll out shared framing by visual family, preserving specialized controls.",
+                },
+                {
+                  "item_id": "6.1",
+                  "description": "One prop-driven presentation layer with explicit display context.",
+                },
+                {
+                  "item_id": "6.2",
+                  "description": "Align reusable results, lobby and scoring views.",
+                },
+                {
+                  "item_id": "8.1",
+                  "description": "Complete parity, responsive and accessibility acceptance.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-009",
+        "req_description": "Storage/live/deletion compatibility",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "1.1",
+                  "description": "Establish reproducible behavior and visual evidence.",
+                },
+                {
+                  "item_id": "3.1",
+                  "description": "Separate pure session data from browser persistence/effects.",
+                },
+                {
+                  "item_id": "3.2",
+                  "description": "Type the existing live boundary; do not redesign the protocol.",
+                },
+                {
+                  "item_id": "4.1",
+                  "description": "Split host lifetimes and library ownership.",
+                },
+                {
+                  "item_id": "5.1",
+                  "description": "Standardize host and player forms without merging their policies.",
+                },
+                {
+                  "item_id": "5.2",
+                  "description": "Isolate participant draft/connection/screen state.",
+                },
+                {
+                  "item_id": "5.3",
+                  "description": "Roll out shared framing by visual family, preserving specialized controls.",
+                },
+                {
+                  "item_id": "8.1",
+                  "description": "Complete parity, responsive and accessibility acceptance.",
+                },
+              ],
+          },
+      },
+      {
+        "req_id": "REQ-010",
+        "req_description": "Reversible, verified delivery",
+        "plan_mapping":
+          {
+            "items":
+              [
+                {
+                  "item_id": "1.1",
+                  "description": "Establish reproducible behavior and visual evidence.",
+                },
+                {
+                  "item_id": "7.1",
+                  "description": "Confirm useful state/render isolation.",
+                },
+                {
+                  "item_id": "7.2",
+                  "description": "Finish the ownership transition, not a second permanent styling layer.",
+                },
+                {
+                  "item_id": "8.1",
+                  "description": "Complete parity, responsive and accessibility acceptance.",
+                },
+                {
+                  "item_id": "8.2",
+                  "description": "Document the implemented architecture and close the migration.",
+                },
+              ],
+          },
+      },
+    ],
+  "missing_requirements": [],
+  "orphan_plan_items": [],
+  "validation":
+    {
+      "passed": true,
+      "errors": [],
+      "warnings":
+        [
+          "Traceability only; application implementation and runtime verification have not started.",
+        ],
+    },
+}

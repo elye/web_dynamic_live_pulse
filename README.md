@@ -284,8 +284,8 @@ The prompt is built in `src/aiPrompt.ts` and always lists every slide type the a
 
 When you add a new slide type:
 
-1. Add it to `Kind`, `labels`, and `newQuestion` in `src/model.ts`, and to the validation in `importSession` (and the server validation in `server/rooms.mjs`).
-2. Add an entry for it to `slideSpecs` in `src/aiPrompt.ts`. `slideSpecs` is typed as `Record<Kind, SlideSpec>`, so `tsc` and `npm run build` fail until you do. Describe when to use it and the exact field rules the importer enforces.
+1. Use the [question scaffold](#add-a-question-type), then complete the type's definition and UI seams. `Kind`, labels, creation, import validation and serialization derive from the registered definition; do not add branches to `model.ts` or the session codecs.
+2. Describe the purpose, accepted fields and exact validation rules in the definition's `prompt` metadata. `src/aiPrompt.ts` builds its type descriptions and example JSON from the definitions. Review its hand-written general guidance and starter requests when the type introduces a new use case.
 
 The survey, quiz, and presentation groups in the prompt come from `kindsByCategory()` and each type's declared traits. `server/ai-prompt.test.mjs` checks that every type appears in the prompt, that every type is classified exactly once, that the embedded example imports successfully, and that the user's request is appended.
 
@@ -309,7 +309,12 @@ Open http://localhost:3001. Express serves the production build, API, and Socket
 ```text
 src/
   main.tsx, App.tsx, Pulse.tsx   Entry points; Pulse picks Host or Participant by URL
-  model.ts, live.ts, aiPrompt.ts Session types and import / export, socket client, AI prompt text
+  model.ts, live.ts              Compatibility facades for session and live-client imports
+  aiPrompt.ts                    Definition-driven AI prompt text
+  sessions/                      Session/room DTOs, templates, JSON backup and CSV serialization
+  services/
+    storage/                     Browser storage and download effects
+    live/                        Typed commands, singleton socket, subscriptions and role recovery
   questions/                     Question platform plus one folder per question type (see below)
   components/                    Small UI pieces used by several features
   constants/                     Static data (question kinds, hints, reactions)
@@ -330,10 +335,14 @@ Conventions:
 
 - Each file has one job and stays under about 400 lines.
 - `Host` and `Participant` each build one controller hook (state, derived values, actions) and share it through context. Screens and sections read what they need with `useHost()` or `useParticipant()`.
-- Dependencies point downward: `features/*` may import `components/`, `constants/`, `hooks/` and `model.ts`. Those shared folders never import from `features/`. Features import each other only for shared visuals such as `results/` and `lobby/`.
+- Dependencies point downward: `features/*` may import `components/`, `constants/`, `hooks/`, `sessions/` and `services/`. Those shared folders never import from `features/`. `model.ts` and `live.ts` keep existing imports compatible during the staged migration. Features import each other only for shared visuals such as `results/` and `lobby/`.
+- `sessions/` contains data contracts and serialization, with no browser storage or download effects. `services/storage/` owns those effects, not persistence scheduling: the host controller remains the single owner of session-library writes. Session IDs and live room codes are distinct identities; Survey, Quiz and Presentation remain derived categories, not separate saved schemas.
+- `services/live/` keeps one socket, event-specific command/ack contracts and listener-specific cleanup. Recovery keeps the existing role credentials and invite precedence. Do not retry mutations after the 6000ms timeout: their outcome may be unknown. Never share personalized room snapshots across roles or participants.
 - Files that export components export only components. Keep constants and helpers in separate `.ts` files so fast refresh keeps working.
-- Stylesheets are plain global CSS. Class names are unique across files, so a rule lives in the file of the feature that owns the component. `styles/index.css` imports them in a fixed order. Later files win ties with equal specificity, and `motion.css` must stay last.
+- Stylesheets are plain global CSS. Feature rules live with their owning surface; shared tokens and opt-in `ui-*` primitives live in `styles/tokens.css` and `styles/ui/`. `styles/index.css` fixes the cascade: tokens, existing feature styles, motion, dark slides, then scoped UI primitives/adapters. Later files win ties with equal specificity. New UI styles must preserve reduced-motion behavior and must not restyle audience projection accidentally.
 - E2E specs import `test` and `expect` from `e2e/helpers/test.ts`. That `test` installs the cloud canvas probe on every page. Host specs call `gotoStudio(page)` from `e2e/helpers/studio.ts`, because the app opens on **My sessions** rather than inside a session.
+
+The [architecture and UI restructure plan](docs/restructure/plan.md) tracks the staged work and validation. The first [shared UI foundation and pilot](docs/restructure/design-system.md) improves the Edit question dialog and participant choice controls; the broader shell/controller restructure remains planned. All stages preserve the question architecture below.
 
 ## Question Architecture
 
@@ -401,6 +410,10 @@ Room and session lifecycle, participants and tokens, one answer per question (or
 | Blank draft, title label, fields, `isValid` for player authoring                           | `author.tsx`                      |
 
 Type-specific settings (such as `pollDisplay` or `sliderMin`) are read and written only by that type's own files. Shared helpers live beside the families that use them: `features/results/pollFamily.tsx`, `features/results/TextResults.tsx`, `features/crowd/authorFields.tsx`.
+
+Participant `Input` components may receive optional controlled `bindings` from `questions/ui/bindings/participant.ts`: the displayed question, raw touched answer and update callback. The feature adapter keeps question-ID/reset-round ownership in the participant controller; resolving answers, readiness, remembered defaults and custom `Screen` behavior stay unchanged. Choice-family inputs use the context-free `questions/ui/components/ChoiceOptions.tsx`; other families retain their context bridge until migrated. Optional bindings keep existing types and scaffold templates compatible.
+
+`questions/ui/components/OptionRow.tsx` shares the native text field and row layout between host and player authoring. Callers still own option limits, correct-answer controls, removal/reindexing and validation. Shared presentation must not absorb type policy or import feature controllers.
 
 ### Shared code rules
 

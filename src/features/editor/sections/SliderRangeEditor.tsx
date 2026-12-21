@@ -1,6 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { IconButton } from "../../../components/IconButton";
 import { NumberInput } from "../../../components/NumberInput";
+import { Notice } from "../../../components/ui/Feedback";
 
 type SliderRange = {
   sliderMin?: number;
@@ -115,10 +116,10 @@ export function SliderRangeEditor<T extends SliderRange & SliderChoices>({
         )}
       </div>
       {!isSliderRangeValid(draft) && (
-        <small className="field-error">
+        <Notice tone="error" className="field-error">
           Use a valid slider range and up to 3 unique alternative answers, each
           1 to 80 characters.
-        </small>
+        </Notice>
       )}
     </fieldset>
   );

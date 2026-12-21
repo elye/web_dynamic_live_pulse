@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ArrowRight,
   Cloud,
@@ -29,6 +30,15 @@ export function LibraryPage() {
     confirmDeleteSession,
   } = useHost();
   const isLive = !!room && !room.ended;
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const visibleSessions = sessions.filter((item) =>
+    item.title.toLowerCase().includes(search.toLowerCase()),
+  );
+  const selectedSessions = sessions.filter((item) => selectedIds.has(item.id));
+  const allVisibleSelected =
+    visibleSessions.length > 0 &&
+    visibleSessions.every((item) => selectedIds.has(item.id));
   return (
     <main className="library">
       <div className="page-heading">
@@ -100,68 +110,129 @@ export function LibraryPage() {
               />
             </label>
           </div>
-          <div className="session-grid">
-            {sessions
-              .filter((item) =>
-                item.title.toLowerCase().includes(search.toLowerCase()),
-              )
-              .map((item) => (
-                <article className="session-card" key={item.id}>
+          {sessions.length > 0 && (
+            <div className="session-selection-actions">
+              <button
+                className="button secondary"
+                disabled={busy}
+                onClick={() => {
+                  setSelecting(!selecting);
+                  setSelectedIds(new Set());
+                }}
+              >
+                {selecting ? "Done selecting" : "Select sessions"}
+              </button>
+              {selecting && (
+                <>
+                  <label className="session-selection-label">
+                    <input
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      disabled={!visibleSessions.length || busy}
+                      onChange={(event) => {
+                        const checked = event.target.checked;
+                        setSelectedIds((previous) => {
+                          const next = new Set(previous);
+                          for (const item of visibleSessions) {
+                            if (checked) next.add(item.id);
+                            else next.delete(item.id);
+                          }
+                          return next;
+                        });
+                      }}
+                    />
+                    Select all visible
+                  </label>
                   <button
-                    className="session-card-open"
-                    aria-label={`Open ${item.title}`}
-                    disabled={isLive}
-                    onClick={() => {
-                      setSessionId(item.id);
-                      setSelected(0);
-                      setPage("studio");
-                    }}
+                    className="button danger"
+                    disabled={!selectedSessions.length || busy}
+                    onClick={() => confirmDeleteSession(selectedSessions)}
                   >
-                    <div className={`session-card-art theme-${item.theme}`}>
-                      <Cloud size={30} />
-                      <span>{item.title}</span>
-                      <span className="tiny-pulse">pulse.</span>
-                    </div>
-                    <div className="session-card-info">
-                      <span className="draft-tag">
-                        {item.hostedRooms?.some(
-                          (entry) => entry.code === room?.code,
-                        )
-                          ? room?.ended
-                            ? "ENDED"
-                            : "LIVE"
-                          : item.hostedRooms?.length
-                            ? "HOSTED"
-                            : "DRAFT"}
-                      </span>
-                      <h3>{item.title}</h3>
-                      <p>
-                        {item.questions.length} questions
-                        <span>
-                          Edited{" "}
-                          {new Date(item.updated).toLocaleDateString(
-                            undefined,
-                            { month: "short", day: "numeric" },
-                          )}
-                        </span>
-                      </p>
-                    </div>
+                    <Trash2 size={16} />
+                    Delete selected ({selectedSessions.length})
                   </button>
-                  <div className="session-card-actions">
-                    <IconButton
-                      icon={Download}
-                      label={`Export ${item.title} as JSON`}
-                      onClick={() => exportSession(item)}
-                    />
-                    <IconButton
-                      icon={Trash2}
-                      label={`Delete ${item.title}`}
-                      disabled={busy}
-                      onClick={() => confirmDeleteSession(item)}
-                    />
+                </>
+              )}
+            </div>
+          )}
+          <div className="session-grid">
+            {visibleSessions.map((item) => (
+              <article className="session-card" key={item.id}>
+                <button
+                  className="session-card-open"
+                  aria-label={`Open ${item.title}`}
+                  disabled={isLive}
+                  onClick={() => {
+                    setSessionId(item.id);
+                    setSelected(0);
+                    setPage("studio");
+                  }}
+                >
+                  <div className={`session-card-art theme-${item.theme}`}>
+                    <Cloud size={30} />
+                    <span>{item.title}</span>
+                    <span className="tiny-pulse">pulse.</span>
                   </div>
-                </article>
-              ))}
+                  <div className="session-card-info">
+                    <span className="draft-tag">
+                      {item.hostedRooms?.some(
+                        (entry) => entry.code === room?.code,
+                      )
+                        ? room?.ended
+                          ? "ENDED"
+                          : "LIVE"
+                        : item.hostedRooms?.length
+                          ? "HOSTED"
+                          : "DRAFT"}
+                    </span>
+                    <h3>{item.title}</h3>
+                    <p>
+                      {item.questions.length} questions
+                      <span>
+                        Edited{" "}
+                        {new Date(item.updated).toLocaleDateString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                    </p>
+                  </div>
+                </button>
+                <div className="session-card-actions">
+                  {selecting && (
+                    <label className="session-selection-label session-card-select">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${item.title}`}
+                        checked={selectedIds.has(item.id)}
+                        disabled={busy}
+                        onChange={(event) => {
+                          const checked = event.target.checked;
+                          setSelectedIds((previous) => {
+                            const next = new Set(previous);
+                            if (checked) next.add(item.id);
+                            else next.delete(item.id);
+                            return next;
+                          });
+                        }}
+                      />
+                      Select
+                    </label>
+                  )}
+                  <IconButton
+                    icon={Download}
+                    label={`Export ${item.title} as JSON`}
+                    onClick={() => exportSession(item)}
+                  />
+                  <IconButton
+                    icon={Trash2}
+                    label={`Delete ${item.title}`}
+                    disabled={busy}
+                    onClick={() => confirmDeleteSession(item)}
+                  />
+                </div>
+              </article>
+            ))}
           </div>
           {!sessions.some((item) =>
             item.title.toLowerCase().includes(search.toLowerCase()),

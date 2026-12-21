@@ -51,7 +51,9 @@ export function useHostController(cohostMode = false) {
     | "crowd"
     | null
   >(null);
-  const [deletingSession, setDeletingSession] = useState<Session | null>(null);
+  const [deletingSession, setDeletingSession] = useState<Session[] | null>(
+    null,
+  );
   const [deleteError, setDeleteError] = useState("");
   const [emptySession] = useState(() => newSession("blank"));
   const [editing, setEditing] = useState<Question | null>(null);
@@ -207,18 +209,22 @@ export function useHostController(cohostMode = false) {
     setPage("studio");
     setModal(null);
   }
-  function confirmDeleteSession(item: Session) {
+  function confirmDeleteSession(item: Session | Session[]) {
     setDeleteError("");
-    setDeletingSession(item);
+    setDeletingSession(Array.isArray(item) ? item : [item]);
   }
   async function deleteSession() {
-    if (!deletingSession) return;
+    if (!deletingSession?.length) return;
     setBusy(true);
     setDeleteError("");
     const credentials = live.credentials();
-    const hostedRooms = [...(deletingSession.hostedRooms || [])];
+    const deletingIds = new Set(deletingSession.map((item) => item.id));
+    const hostedRooms = deletingSession.flatMap(
+      (item) => item.hostedRooms || [],
+    );
     if (
-      credentials?.sessionId === deletingSession.id &&
+      credentials?.sessionId &&
+      deletingIds.has(credentials.sessionId) &&
       !hostedRooms.some((entry) => entry.code === credentials.code)
     )
       hostedRooms.push({ code: credentials.code, token: credentials.token });
@@ -227,11 +233,10 @@ export function useHostController(cohostMode = false) {
       hostedRooms.some((entry) => entry.code === credentials.code);
     try {
       if (hostedRooms.length) await request("room:delete", { hostedRooms });
-      const remaining = sessions.filter(
-        (item) => item.id !== deletingSession.id,
-      );
-      const nextId =
-        session.id === deletingSession.id ? remaining[0]?.id || "" : session.id;
+      const remaining = sessions.filter((item) => !deletingIds.has(item.id));
+      const nextId = deletingIds.has(session.id)
+        ? remaining[0]?.id || ""
+        : session.id;
       store("pulse:sessions", remaining);
       store("pulse:selected", nextId);
       setSessions(remaining);
@@ -244,7 +249,9 @@ export function useHostController(cohostMode = false) {
       setDeletingSession(null);
       setPresenting(false);
       setPage("sessions");
-      setNotice("Session deleted");
+      setNotice(
+        deletingSession.length === 1 ? "Session deleted" : "Sessions deleted",
+      );
     } catch (failure) {
       setDeleteError((failure as Error).message);
     } finally {

@@ -1,0 +1,479 @@
+{
+  "metadata":
+    {
+      "generated": "2026-12-21",
+      "source_plan": "docs/restructure/plan.md",
+      "target_tasks": "docs/restructure/plan.md#9-phased-implementation-and-task-breakdown",
+    },
+  "summary":
+    {
+      "total_plan_items": 18,
+      "covered_plan_items": 18,
+      "missing_plan_items": 0,
+      "coverage_percentage": 100,
+      "total_tasks_generated": 35,
+      "orphan_tasks": 0,
+    },
+  "phases":
+    [
+      {
+        "phase_id": "Phase-1",
+        "items":
+          [
+            {
+              "item_id": "1.1",
+              "description": "Establish reproducible behavior and visual evidence.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T001",
+                    "description": "Confirm the compatibility ledger against current code at implementation start; record any baseline drift in `docs/restructure/plan.md`, including registry kinds, role-specific routes, persisted/ephemeral settings and error labels. [Source: README.md] [Source: src/questions/registry.ts] [Source: src/live.ts]",
+                  },
+                  {
+                    "task_id": "T002",
+                    "description": "Run the existing baseline commands and capture deterministic desktop/mobile examples using `e2e/layout.spec.ts`, `e2e/fullscreen.spec.ts` and `e2e/helpers/`; retain the supplied session-deletion expectations and record failures separately. Do not update golden fixtures. [Source: e2e/layout.spec.ts] [Source: server/questions.golden.test.mjs]",
+                  },
+                ],
+            },
+          ],
+      },
+      {
+        "phase_id": "Phase-2",
+        "items":
+          [
+            {
+              "item_id": "2.1",
+              "description": "Establish semantic tokens and ownership without a global visual jump.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T003",
+                    "description": "Introduce `src/styles/tokens.css` and explicit surface scopes through `src/styles/index.css`; first map existing values, then apply the approved readable scale to migrated primitives only. [Source: src/styles/base.css] [Source: src/styles/index.css] [Source: src/styles/dark.css]",
+                  },
+                  {
+                    "task_id": "T004",
+                    "description": "Define shared spacing, typography, focus, touch-target and overlay conventions in `docs/restructure/design-system.md`; document thumbnail/projection exceptions and font-loading behavior. [Source: src/styles/buttons.css] [Source: src/styles/participant.css]",
+                  },
+                ],
+            },
+            {
+              "item_id": "2.2",
+              "description": "Build composable controls around existing native semantics.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T005",
+                    "description": "Add `src/components/ui/Button.tsx`, `Field.tsx`, controlled text/select/toggle primitives and adapt existing `IconButton.tsx`/`NumberInput.tsx` with compatibility exports; create scoped styles under `src/styles/ui/`. Preserve form submission and numeric transient-input behavior. [Source: src/components/IconButton.tsx] [Source: src/components/NumberInput.tsx] [Source: src/styles/buttons.css]",
+                  },
+                  {
+                    "task_id": "T006",
+                    "description": "Evolve `src/components/Modal.tsx` into shared dialog compositions and unify Notice/EmptyState/ActionBar; preserve native focus behavior, Cancel/Escape, nested confirmation and error announcements. [Source: src/components/Modal.tsx] [Source: src/components/Prompt.tsx] [Source: src/components/Toast.tsx]",
+                  },
+                ],
+            },
+            {
+              "item_id": "2.3",
+              "description": "Approve one representative pilot before broad adoption.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T007",
+                    "description": "Apply primitives to one existing edit-question dialog and one participant choice input; compare at 390px and 1440px with longest valid labels, error/disabled/selected states and keyboard focus. Record approved examples in `docs/restructure/design-system.md`; add only focused layout/accessibility regression cases to existing E2E files. [Source: src/features/editor/QuestionEditor.tsx] [Source: src/features/participant/question/inputs/ChoiceInput.tsx] [Source: e2e/editor.spec.ts] [Source: e2e/layout.spec.ts]",
+                  },
+                ],
+            },
+          ],
+      },
+      {
+        "phase_id": "Phase-3",
+        "items":
+          [
+            {
+              "item_id": "3.1",
+              "description": "Separate pure session data from browser persistence/effects.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T008",
+                    "description": "Extract session DTOs/templates/backup codecs into `src/sessions/types.ts`, `templates.ts` and `backup.ts`, retaining `src/model.ts` exports. Preserve omitted/default fields and canonical import identities. [Source: src/model.ts] [Source: src/aiPrompt.ts]",
+                  },
+                  {
+                    "task_id": "T009",
+                    "description": "Move browser reads/writes/download effects to `src/services/storage/`; keep exact keys, empty-list/malformed-data distinction, hosted-room credentials and existing backup error messages. Leave one persistence owner. [Source: src/model.ts] [Source: src/features/host/useHostController.ts]",
+                  },
+                ],
+            },
+            {
+              "item_id": "3.2",
+              "description": "Type the existing live boundary; do not redesign the protocol.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T010",
+                    "description": "Add event-specific command/ack types in `src/services/live/` and adapt `src/live.ts` as a compatibility facade; derive each payload and omission from actual handlers, retaining all events and the 6000ms timeout. [Source: src/live.ts] [Source: server/index.mjs]",
+                  },
+                  {
+                    "task_id": "T011",
+                    "description": "Isolate role recovery/subscription cleanup behind `src/services/live/` hooks while retaining one socket instance; verify co-host keys, participant recovery, reset/deleted/expired notifications and no auto-retry on unknown mutation outcome. [Source: src/live.ts] [Source: src/features/participant/useParticipantController.ts]",
+                  },
+                ],
+            },
+            {
+              "item_id": "3.3",
+              "description": "Decouple visual type seams from feature contexts incrementally.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T012",
+                    "description": "Introduce additive controlled role bindings under `src/questions/ui/bindings/` and optional input props in `src/questions/ui/input.ts`; bridge existing callers first. Preserve `Screen`, `Input`, `resolve`, `isReady`, `remember` and ID/reset-round draft ownership. [Source: src/questions/ui/input.ts] [Source: src/features/participant/question/AnswerForm.tsx] [Source: src/features/participant/useParticipantController.ts]",
+                  },
+                  {
+                    "task_id": "T013",
+                    "description": "Extract reusable visual family components under `src/questions/ui/components/` through existing registry consumers; keep type logic and label/field validation in their current definitions. Align scaffold templates only if the additive UI contract requires it, keeping six files and automatic registration intact. [Source: src/features/editor/sections/OptionsEditor.tsx] [Source: src/features/crowd/authorFields.tsx] [Source: scripts/question-templates/]",
+                  },
+                ],
+            },
+          ],
+      },
+      {
+        "phase_id": "Phase-4",
+        "items":
+          [
+            {
+              "item_id": "4.1",
+              "description": "Split host lifetimes and library ownership.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T014",
+                    "description": "Extract focused workspace/content and live-command hooks into `src/features/host/controllers/`, keeping `useHostController.ts` as a composition facade; preserve co-host synthetic sessions, credential association, reset/end/restart side effects and async busy/error cleanup. [Source: src/features/host/useHostController.ts] [Source: src/features/host/HostContext.tsx]",
+                  },
+                  {
+                    "task_id": "T015",
+                    "description": "Move library/template workflow ownership toward `src/features/sessions/` while preserving search-independent selection, atomic room authorization before draft deletion and Cancel/reload behavior; adapt host routes without renaming navigation. [Source: src/features/host/library/LibraryPage.tsx] [Source: src/features/host/library/TemplateChoices.tsx] [Source: src/features/host/modals/DeleteSessionModal.tsx]",
+                  },
+                ],
+            },
+            {
+              "item_id": "4.2",
+              "description": "Recompose the host UI, not a scaled desktop screenshot.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T016",
+                    "description": "Apply shared page headers/action groups and mobile labelled navigation to the existing host shell; retain My sessions/Templates/Results and all import/AI/session operations. [Source: src/features/host/layout/Sidebar.tsx] [Source: src/features/host/layout/TopBar.tsx] [Source: src/styles/layout.css] [Source: src/styles/library.css]",
+                  },
+                  {
+                    "task_id": "T017",
+                    "description": "Rebuild responsive studio layout and readable question navigation; consolidate action placement, keep up/down controls, live reorder restrictions, selection identity and all settings reachable. [Source: src/features/host/studio/StudioPage.tsx] [Source: src/features/host/studio/QuestionRail.tsx] [Source: src/features/host/studio/CanvasToolbar.tsx] [Source: src/styles/studio.css] [Source: src/styles/rail.css]",
+                  },
+                ],
+            },
+          ],
+      },
+      {
+        "phase_id": "Phase-5",
+        "items":
+          [
+            {
+              "item_id": "5.1",
+              "description": "Standardize host and player forms without merging their policies.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T018",
+                    "description": "Adopt shared fields/dialog sections in `src/features/editor/QuestionEditor.tsx` and section components; preserve More settings, required/reveal confirmation, type-switch defaults and valid-save conditions. [Source: src/features/editor/QuestionEditor.tsx] [Source: src/features/editor/sections/]",
+                  },
+                  {
+                    "task_id": "T019",
+                    "description": "Adopt the same controlled option/range/axis visuals in player authoring, keeping its own limits, storage recovery and authorability rules; avoid double-persisting restored drafts. [Source: src/features/crowd/AuthorQuestion.tsx] [Source: src/features/crowd/authorFields.tsx] [Source: src/questions/ui/author.ts]",
+                  },
+                ],
+            },
+            {
+              "item_id": "5.2",
+              "description": "Isolate participant draft/connection/screen state.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T020",
+                    "description": "Extract focused hooks/selectors into `src/features/participant/controllers/` behind the existing controller; preserve reset-round ownership, required-queue projection, custom screen precedence and acknowledgement-driven answer memory. [Source: src/features/participant/useParticipantController.ts] [Source: src/features/participant/question/QuestionScreen.tsx]",
+                  },
+                  {
+                    "task_id": "T021",
+                    "description": "Apply the participant shell, field scale, status feedback and safe mobile action layout across join/lobby/question/submitted/finished pages; retain identity editing, reactions and own-answer cards. [Source: src/features/participant/JoinPage.tsx] [Source: src/features/participant/ParticipantHeader.tsx] [Source: src/features/participant/question/] [Source: src/styles/participant.css]",
+                  },
+                ],
+            },
+            {
+              "item_id": "5.3",
+              "description": "Roll out shared framing by visual family, preserving specialized controls.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T022",
+                    "description": "Migrate text/cloud, choice/quiz/truefalse/twotruths and many-options per-type UI seams to shared framing and bindings; preserve multi-submit/multi-select/search and every state in section 6. [Source: src/questions/types/cloud/] [Source: src/questions/types/text/] [Source: src/questions/types/poll/] [Source: src/questions/types/multi-choice-quiz/] [Source: src/questions/types/truefalse/] [Source: src/questions/types/twotruths/] [Source: src/questions/types/manyoptions/]",
+                  },
+                  {
+                    "task_id": "T023",
+                    "description": "Migrate ranking/match, slider, 100 Points and 2x2 Grid UI seams; preserve payload ordering/coordinates, numeric constraints and accessible alternatives to drag/tap. [Source: src/questions/types/ranking/] [Source: src/questions/types/match/] [Source: src/questions/types/slider/] [Source: src/questions/types/points100/] [Source: src/questions/types/grid2x2/]",
+                  },
+                  {
+                    "task_id": "T024",
+                    "description": "Migrate Q&A, peer praise and Title & description UI seams without flattening their custom Screen/visibility/assignment/non-answer behavior; remove temporary context bridges only after every consumer has migrated. [Source: src/questions/types/qna/] [Source: src/questions/types/peerpraise/] [Source: src/questions/types/slide/]",
+                  },
+                ],
+            },
+          ],
+      },
+      {
+        "phase_id": "Phase-6",
+        "items":
+          [
+            {
+              "item_id": "6.1",
+              "description": "One prop-driven presentation layer with explicit display context.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T025",
+                    "description": "Extract shared stage/results entry surfaces toward `src/presentation/` with compatible old exports; add a typed rendering-context prop that changes layout only. Host-only actions stay outside the renderer; visibility remains authoritative. [Source: src/features/stage/QuestionStage.tsx] [Source: src/features/results/ResultsVisual.tsx] [Source: src/questions/ui/results.ts]",
+                  },
+                  {
+                    "task_id": "T026",
+                    "description": "Rework stage layout/token scopes and media lifetime ownership while preserving slide fill, title fitting, QR, footer, fullscreen keyboard/control hiding, opening/closing covers and music cleanup. [Source: src/features/host/studio/SlideFit.tsx] [Source: src/features/host/studio/FullscreenBar.tsx] [Source: src/features/host/studio/useAdvance.ts] [Source: src/features/host/useSessionMusic.ts] [Source: src/hooks/useFitLines.ts]",
+                  },
+                ],
+            },
+            {
+              "item_id": "6.2",
+              "description": "Align reusable results, lobby and scoring views.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T027",
+                    "description": "Apply common result/legend/empty-state tokens to visual families and per-type results, retaining chart-specific sizing and concealed modes; verify max-content geometry and textual alternatives before retiring old CSS. [Source: src/features/results/] [Source: src/questions/types/] [Source: src/styles/results.css] [Source: src/styles/cloud.css]",
+                  },
+                  {
+                    "task_id": "T028",
+                    "description": "Reuse prop-driven lobby/leaderboard/podium visuals between host, participant and session results; keep role-specific controls, private data and exports outside those views. [Source: src/features/lobby/] [Source: src/features/scoring/] [Source: src/features/sessions/ResultsPage.tsx]",
+                  },
+                ],
+            },
+          ],
+      },
+      {
+        "phase_id": "Phase-7",
+        "items":
+          [
+            {
+              "item_id": "7.1",
+              "description": "Confirm useful state/render isolation.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T029",
+                    "description": "Compare before/after host typing, joins/votes, Q&A updates and dense-cloud runs; tune only demonstrated hot paths in controller providers or visual families. Record workload, render/long-task observations and unresolved server limits in `docs/restructure/design-system.md` or the implementation report; no speculative protocol/cache rewrite. [Source: src/features/host/HostContext.tsx] [Source: src/features/participant/ParticipantContext.tsx] [Source: src/components/WordCloud.tsx]",
+                  },
+                ],
+            },
+            {
+              "item_id": "7.2",
+              "description": "Finish the ownership transition, not a second permanent styling layer.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T030",
+                    "description": "Move remaining migrated styles into owned `src/styles/ui/`, `host/`, `participant/`, `presentation/` and `questions/` files; retire only verified-unused selectors, collapse accidental specificity overrides and reconcile motion/dark order. [Source: src/styles/index.css] [Source: src/styles/participant.css] [Source: src/styles/results.css] [Source: src/styles/motion.css] [Source: src/styles/dark.css]",
+                  },
+                  {
+                    "task_id": "T031",
+                    "description": "Remove compatibility exports/context bridges only after all callers migrate; enforce generic dependency direction and Node-safe question imports with focused boundary checks in the existing test tooling, preserving scaffold/registry guards. [Source: src/model.ts] [Source: src/live.ts] [Source: src/questions/ui/] [Source: server/questions.contract.test.mjs]",
+                  },
+                ],
+            },
+          ],
+      },
+      {
+        "phase_id": "Phase-8",
+        "items":
+          [
+            {
+              "item_id": "8.1",
+              "description": "Complete parity, responsive and accessibility acceptance.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T032",
+                    "description": "Run the final type/lint/unit/build/E2E gate, preserving all golden/question/backup/wire tests and the user-supplied bulk-deletion semantics; report exact failures/skips rather than weakening assertions. [Source: package.json] [Source: server/questions.contract.test.mjs] [Source: server/questions.golden.test.mjs] [Source: e2e/]",
+                  },
+                  {
+                    "task_id": "T033",
+                    "description": "Complete section 7's visual, keyboard, zoom/reflow, contrast and real-mobile review; add a small number of focused regression cases for newly introduced navigation/dialog/input behavior in existing layout/editor specs. Record any unverified platform explicitly. [Source: e2e/layout.spec.ts] [Source: e2e/editor.spec.ts] [Source: e2e/helpers/layout.ts]",
+                  },
+                ],
+            },
+            {
+              "item_id": "8.2",
+              "description": "Document the implemented architecture and close the migration.",
+              "tasks":
+                [
+                  {
+                    "task_id": "T034",
+                    "description": "Update `README.md` and `AGENTS.md` with actual ownership/import/style rules and shared UI guidance; preserve question scaffold instructions and current user terminology. Update `docs/restructure/design-system.md` to describe implemented tokens and exceptions, not aspirational ones. [Source: README.md] [Source: AGENTS.md]",
+                  },
+                  {
+                    "task_id": "T035",
+                    "description": "Mark completed tasks/evidence and any intentionally deferred work in `docs/restructure/plan.md`; verify the repo has no temporary screenshots/scripts, stale facades or changed production storage/protocol/infra accidentally left by the restructure.",
+                  },
+                ],
+            },
+          ],
+      },
+    ],
+  "missing_plan_items": [],
+  "orphan_tasks": [],
+  "upstream_trace":
+    [
+      {
+        "plan_item": "1.1",
+        "source_requirements": ["REQ-001", "REQ-009", "REQ-010"],
+        "tasks": ["T001", "T002"],
+      },
+      {
+        "plan_item": "2.1",
+        "source_requirements": ["REQ-004", "REQ-005", "REQ-006"],
+        "tasks": ["T003", "T004"],
+      },
+      {
+        "plan_item": "2.2",
+        "source_requirements": ["REQ-004", "REQ-005", "REQ-006", "REQ-008"],
+        "tasks": ["T005", "T006"],
+      },
+      {
+        "plan_item": "2.3",
+        "source_requirements": ["REQ-004", "REQ-005", "REQ-006", "REQ-008"],
+        "tasks": ["T007"],
+      },
+      {
+        "plan_item": "3.1",
+        "source_requirements": ["REQ-001", "REQ-002", "REQ-003", "REQ-009"],
+        "tasks": ["T008", "T009"],
+      },
+      {
+        "plan_item": "3.2",
+        "source_requirements": ["REQ-001", "REQ-003", "REQ-009"],
+        "tasks": ["T010", "T011"],
+      },
+      {
+        "plan_item": "3.3",
+        "source_requirements": ["REQ-001", "REQ-002", "REQ-003", "REQ-008"],
+        "tasks": ["T012", "T013"],
+      },
+      {
+        "plan_item": "4.1",
+        "source_requirements": ["REQ-002", "REQ-003", "REQ-009"],
+        "tasks": ["T014", "T015"],
+      },
+      {
+        "plan_item": "4.2",
+        "source_requirements": ["REQ-004", "REQ-005", "REQ-006"],
+        "tasks": ["T016", "T017"],
+      },
+      {
+        "plan_item": "5.1",
+        "source_requirements":
+          ["REQ-001", "REQ-004", "REQ-005", "REQ-006", "REQ-008", "REQ-009"],
+        "tasks": ["T018", "T019"],
+      },
+      {
+        "plan_item": "5.2",
+        "source_requirements":
+          [
+            "REQ-001",
+            "REQ-003",
+            "REQ-004",
+            "REQ-005",
+            "REQ-006",
+            "REQ-008",
+            "REQ-009",
+          ],
+        "tasks": ["T020", "T021"],
+      },
+      {
+        "plan_item": "5.3",
+        "source_requirements":
+          ["REQ-001", "REQ-004", "REQ-005", "REQ-006", "REQ-008", "REQ-009"],
+        "tasks": ["T022", "T023", "T024"],
+      },
+      {
+        "plan_item": "6.1",
+        "source_requirements":
+          [
+            "REQ-001",
+            "REQ-002",
+            "REQ-004",
+            "REQ-005",
+            "REQ-006",
+            "REQ-007",
+            "REQ-008",
+          ],
+        "tasks": ["T025", "T026"],
+      },
+      {
+        "plan_item": "6.2",
+        "source_requirements":
+          [
+            "REQ-001",
+            "REQ-002",
+            "REQ-004",
+            "REQ-005",
+            "REQ-006",
+            "REQ-007",
+            "REQ-008",
+          ],
+        "tasks": ["T027", "T028"],
+      },
+      {
+        "plan_item": "7.1",
+        "source_requirements": ["REQ-003", "REQ-010"],
+        "tasks": ["T029"],
+      },
+      {
+        "plan_item": "7.2",
+        "source_requirements":
+          ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010"],
+        "tasks": ["T030", "T031"],
+      },
+      {
+        "plan_item": "8.1",
+        "source_requirements":
+          [
+            "REQ-001",
+            "REQ-004",
+            "REQ-005",
+            "REQ-006",
+            "REQ-007",
+            "REQ-008",
+            "REQ-009",
+            "REQ-010",
+          ],
+        "tasks": ["T032", "T033"],
+      },
+      {
+        "plan_item": "8.2",
+        "source_requirements":
+          ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-007", "REQ-010"],
+        "tasks": ["T034", "T035"],
+      },
+    ],
+  "validation":
+    {
+      "passed": true,
+      "errors": [],
+      "warnings":
+        [
+          "Tasks remain unchecked; these are coverage checks, not completion evidence.",
+        ],
+    },
+}
